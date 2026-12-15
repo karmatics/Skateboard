@@ -1,0 +1,39 @@
+{
+  "name": "Skateboard",
+  "version": "1.3.0",
+  "description": "Skateboard — 3D Truck CAD, AccuDraw Sketching, Layers & Photo-Behind Alignment Studio",
+  "type": "luno-web-app",
+  "mainClass": "Skateboard",
+  "entrypoint": {
+    "file": "Skateboard.js",
+    "class": "Skateboard",
+    "method": "run"
+  },
+  "main": [
+    "TruckBlockout.js",
+    "SkateboardDocs.js",
+    "Skateboard.js"
+  ],
+  "library": [
+    "DomBasics.js",
+    "UITools.js"
+  ],
+  "lazySlices": {
+    "3d": ["Library/ThreeJSLoader.js", "Library/ModelLoader.js"],
+    "view3d": ["Library/ViewDepth3D.js", "Library/CameraViewTools.js"],
+    "manipulator": ["Library/AccuDrawManipulator.js"],
+    "cad": ["Library/CadSketchBridge.js", "Library/cad/CadLayerManager.js", "Library/CadModules.js"],
+    "inspector": ["Library/GeometryInspector.js"]
+  },
+  "styles": [
+    "starterTemplate.css"
+  ],
+  "visibilitySets": {
+    "lean": [
+      "Skateboard/luno.json",
+      "Skateboard/TruckBlockout.js",
+      "Skateboard/Skateboard.js",
+      "Skateboard/SkateboardDocs.js"
+    ]
+  }
+}
