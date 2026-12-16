@@ -10,73 +10,80 @@
 class TruckBlockout {
 
   static get DEFAULT_PARAMS() {
-      return {
-        // Baseplate (mm) — Standard New School footprint
-        baseWidth: 55.5,
-        baseLength: 76.0,
-        baseThick: 6.0,
-        baseCornerR: 5.5,
-        boltSpacingX: 41.275,
-        boltSpacingZ: 53.975,
+          return {
+            // Baseplate (mm) — Exact scraped dimensions from 4-view Ruckus SVG (New School 41.275 x 53.975)
+            baseWidth: 54.8,
+            baseLength: 74.0,
+            baseThick: 6.1,
+            baseCornerR: 4.2,        // Plan X-Z rounded corner radius
+            baseBottomFilletR: 0.4,  // Sharp edge against skateboard deck (Y = 0)
+            baseTopFilletR: 1.8,     // Larger rounded top edge (Y = 6.1 when upside-down)
+            boltSpacingX: 41.275,
+            boltSpacingZ: 53.975,
 
-        // Uniform ~3/4" (19 mm) Raised Baseplate Casting: Kingpin Pedestal & Pivot Tower (mm)
-        pivotCupZ: 22.5,
-        pivotCupY: 21.0,
-        pivotCupRadius: 6.2,
-        towerBaseWidth: 21.5,   // Sleek ~3/4"–7/8" base width (narrower than 25.4mm bushings!)
-        towerTopWidth: 19.0,    // Uniform 3/4" (19.05 mm) raised spine width front-to-back
-        kingpinSeatH: 14.0,
+            // Raised Baseplate Spine & Two Angled Surfaces (exact Side-View scraped profile)
+            pivotCupZ: 23.0,
+            pivotCupY: 18.8,
+            pivotCupRadius: 6.0,
+            towerBaseWidth: 25.6,    // Width at flange top (Y = 6.1)
+            towerTopWidth: 18.4,     // Width at top of kingpin/pivot spine
+            kingpinSeatH: 17.2,      // Distance along kingpin from flange top (Y=6.1) to bottom bushing seat
 
-        // Kingpin & Bushings (mm / deg)
-        kingpinBaseZ: -18.5,
-        kingpinAngleDeg: 10.5,
-        kingpinLength: 47.0,
-        kingpinRadius: 4.7625,  // 3/8"
-        bottomBushingH: 10.5,
-        bottomBushingR: 12.7,   // 1.0" OD
-        topBushingH: 8.0,
-        topBushingRBottom: 12.4,
-        topBushingRTop: 9.4,
+            // Kingpin & Bushings (mm / deg) — Exact 18.9 deg angle verified across seat & both bushing faces!
+            kingpinBaseZ: -20.95,
+            kingpinAngleDeg: 18.9,
+            kingpinLength: 50.5,
+            kingpinRadius: 4.7625,   // 3/8"
+            bottomBushingH: 10.5,
+            bottomBushingR: 12.7,    // 1.0" OD
+            topBushingH: 8.0,
+            topBushingRBottom: 12.4,
+            topBushingRTop: 9.4,
 
-        // Hanger Bushing Collar Ring (mm)
-        ringOuterR: 17.4,
-        ringInnerR: 10.5,
-        ringThick: 6.6,
-        ringOffsetT: 0.0,
+            // Hanger Bushing Collar Ring (mm)
+            ringOuterR: 16.8,
+            ringInnerR: 10.5,
+            ringThick: 6.6,
+            ringOffsetT: 0.0,
 
-        // Smooth Contiguous Hanger, Flying Buttresses & 5/16" Axle (mm)
-        axleHeight: 48.0,
-        axleOffsetZ: 11.5,
-        hangerWidth: 142.0,
-        axleLength: 203.2,      // 8.0"
-        hangerCenterR: 10.2,
-        hangerEndR: 7.4,
-        wingSpanX: 58.0,
-        axleRadius: 3.96875,    // 5/16"
+            // Axle & Wheels (mm)
+            axleHeight: 46.1,
+            axleOffsetZ: 12.2,
+            hangerWidth: 140.0,
+            axleLength: 203.2,       // 8.0"
+            hangerCenterR: 9.1,
+            hangerEndR: 7.8,
+            wingSpanX: 55.0,
+            axleRadius: 3.96875,     // 5/16"
 
-        // Wheels (mm — crisp circles for now; full surfaced wheels in Step 4)
-        wheelDiameter: 58.0,
-        wheelWidth: 35.0,
-        wheelCenterOffsetX: 90.5,
+            // Wheels (mm)
+            wheelDiameter: 59.5,
+            wheelWidth: 34.6,
+            wheelCenterOffsetX: 87.2,
 
-        // Display modes
-        renderMode: 'solid',       // 'lines' | 'ghost' | 'solid'
-        showFeatureLines: false,
-        wheelStyle: 'rim-circles', // 'two-circles' | 'rim-circles' | 'ghost'
-        flippedForPhoto: true,
-        showDeckGuide: false,
-        showAxes: false,
-        ghostOpacity: 0.28,
-        voxelPitchMM: 1.05
-      };
-    }
+            // Deliberate CAD Construction Controls
+            baseplateStyle: 'parametric', // 'parametric' (Class-A quad loft) | 'construction'
+            hangerStyle: 'parametric',    // 'parametric' (Class-A quad loft) | 'sdf' (legacy)
+            showHanger: true,
+            renderMode: 'solid',
+            showFeatureLines: false,
+            wheelStyle: 'rim-circles',
+            flippedForPhoto: true,
+            showDeckGuide: false,
+            showAxes: false,
+            ghostOpacity: 0.28,
+            voxelPitchMM: 1.05
+          };
+        }
   constructor(params = {}) {
-    this.params = { ...TruckBlockout.DEFAULT_PARAMS, ...params };
-    this.rootGroup = null;
-    this.assemblyGroup = null;
-    this.meshes = [];
-  }
-
+      this.params = { ...TruckBlockout.DEFAULT_PARAMS, ...params };
+      this.rootGroup = null;
+      this.assemblyGroup = null;
+      this.steeringRigGroup = null;
+      this.steeringAxisDir = null;
+      this.steerAngleDeg = 0;
+      this.meshes = [];
+    }
   updateParams(partial = {}) {
     Object.assign(this.params, partial);
   }
@@ -172,106 +179,107 @@ class TruckBlockout {
   }
 
   _makeMaterials(THREE) {
-    const p = this.params;
-    const isLines = p.renderMode === 'lines';
-    const isGhost = p.renderMode === 'ghost';
-    const showLines = isLines || Boolean(p.showFeatureLines);
-    const shadeOp = isGhost ? Math.max(0.08, Math.min(0.78, p.ghostOpacity)) : 1.0;
-    const maps = TruckBlockout._getCastAluminumMaps(THREE);
+      const p = this.params;
+      const isLines = p.renderMode === 'lines';
+      const isGhost = p.renderMode === 'ghost';
+      const showLines = isLines || Boolean(p.showFeatureLines);
+      const shadeOp = isGhost ? Math.max(0.08, Math.min(0.78, p.ghostOpacity)) : 1.0;
+      const maps = TruckBlockout._getCastAluminumMaps(THREE);
 
-    const makeCastAluminum = (hex, roughness = 0.34, metalness = 0.85) => new THREE.MeshStandardMaterial({
-      color: hex,
-      metalness,
-      roughness,
-      bumpMap: maps.bump,
-      bumpScale: 0.00012,
-      transparent: isGhost,
-      opacity: shadeOp,
-      depthWrite: !isGhost
-    });
+      const makeCastAluminum = (hex, roughness = 0.27, metalness = 0.89) => new THREE.MeshPhysicalMaterial({
+        color: hex,
+        metalness,
+        roughness,
+        clearcoat: 0.16,
+        clearcoatRoughness: 0.22,
+        bumpMap: maps.bump,
+        bumpScale: 0.00007,
+        transparent: isGhost,
+        opacity: shadeOp,
+        depthWrite: !isGhost
+      });
 
-    const makeSteel = (hex, roughness = 0.24, metalness = 0.90) => new THREE.MeshStandardMaterial({
-      color: hex,
-      metalness,
-      roughness,
-      transparent: isGhost,
-      opacity: shadeOp,
-      depthWrite: !isGhost
-    });
+      const makeSteel = (hex, roughness = 0.22, metalness = 0.92) => new THREE.MeshStandardMaterial({
+        color: hex,
+        metalness,
+        roughness,
+        transparent: isGhost,
+        opacity: shadeOp,
+        depthWrite: !isGhost
+      });
 
-    const lineAlpha = isLines ? 0.96 : (isGhost ? 0.84 : 0.38);
-    const makeEdge = (hex, opacity = lineAlpha) => new THREE.LineBasicMaterial({
-      color: hex,
-      transparent: opacity < 1,
-      opacity
-    });
+      const lineAlpha = isLines ? 0.96 : (isGhost ? 0.84 : 0.38);
+      const makeEdge = (hex, opacity = lineAlpha) => new THREE.LineBasicMaterial({
+        color: hex,
+        transparent: opacity < 1,
+        opacity
+      });
 
-    return {
-      isLines,
-      isGhost,
-      showLines,
-      shade: {
-        baseplate: makeCastAluminum(0xc2c8d0, 0.37, 0.83),
-        hanger: makeCastAluminum(0xd4d9e0, 0.31, 0.86),
-        steel: makeSteel(0x8a93a0, 0.24, 0.92),
-        chromeWasher: makeSteel(0xd6dee8, 0.15, 0.96),
-        hardware: makeSteel(0x636c78, 0.30, 0.88),
-        pivotCup: new THREE.MeshStandardMaterial({
-          color: 0x161a20,
-          metalness: 0.05,
-          roughness: 0.72,
-          transparent: isGhost,
-          opacity: shadeOp,
-          depthWrite: !isGhost
-        }),
-        bushing: new THREE.MeshPhysicalMaterial({
-          color: 0xcc2c20,
-          metalness: 0.02,
-          roughness: 0.32,
-          clearcoat: 0.35,
-          clearcoatRoughness: 0.28,
-          transparent: isGhost,
-          opacity: shadeOp,
-          depthWrite: !isGhost
-        }),
-        ruckusDecal: new THREE.MeshBasicMaterial({
-          map: maps.ruckus,
+      return {
+        isLines,
+        isGhost,
+        showLines,
+        shade: {
+          baseplate: makeCastAluminum(0xd5dbe3, 0.26, 0.88),
+          hanger: makeCastAluminum(0xdbe1e8, 0.24, 0.90),
+          steel: makeSteel(0x8a93a0, 0.22, 0.92),
+          chromeWasher: makeSteel(0xdce4ee, 0.14, 0.96),
+          hardware: makeSteel(0x636c78, 0.28, 0.88),
+          pivotCup: new THREE.MeshStandardMaterial({
+            color: 0x161a20,
+            metalness: 0.05,
+            roughness: 0.72,
+            transparent: isGhost,
+            opacity: shadeOp,
+            depthWrite: !isGhost
+          }),
+          bushing: new THREE.MeshPhysicalMaterial({
+            color: 0xcc2c20,
+            metalness: 0.02,
+            roughness: 0.30,
+            clearcoat: 0.38,
+            clearcoatRoughness: 0.26,
+            transparent: isGhost,
+            opacity: shadeOp,
+            depthWrite: !isGhost
+          }),
+          ruckusDecal: new THREE.MeshBasicMaterial({
+            map: maps.ruckus,
+            transparent: true,
+            opacity: isGhost ? 0.35 : 0.78,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -2
+          }),
+          wheelGhost: new THREE.MeshStandardMaterial({
+            color: 0x1e232a,
+            metalness: 0.05,
+            roughness: 0.8,
+            transparent: true,
+            opacity: 0.26,
+            depthWrite: false
+          })
+        },
+        edge: {
+          baseplate: makeEdge(0x00f2fe),
+          hanger: makeEdge(0xfacc15),
+          bushing: makeEdge(0xff5e7e),
+          hardware: makeEdge(0xe6edf3),
+          pivotCup: makeEdge(0x3fb950),
+          wheel: makeEdge(0x00f2fe, 0.98),
+          wheelMinor: makeEdge(0x58a6ff, 0.42),
+          axis: makeEdge(0xff9f43, 0.88),
+          deck: makeEdge(0xff4d4f, 0.80)
+        },
+        deckFill: new THREE.MeshBasicMaterial({
+          color: 0xd92626,
           transparent: true,
-          opacity: isGhost ? 0.35 : 0.82,
-          depthWrite: false,
-          polygonOffset: true,
-          polygonOffsetFactor: -2
-        }),
-        wheelGhost: new THREE.MeshStandardMaterial({
-          color: 0x1e232a,
-          metalness: 0.05,
-          roughness: 0.8,
-          transparent: true,
-          opacity: 0.26,
+          opacity: 0.07,
+          side: THREE.DoubleSide,
           depthWrite: false
         })
-      },
-      edge: {
-        baseplate: makeEdge(0x00f2fe),
-        hanger: makeEdge(0xfacc15),
-        bushing: makeEdge(0xff5e7e),
-        hardware: makeEdge(0xe6edf3),
-        pivotCup: makeEdge(0x3fb950),
-        wheel: makeEdge(0x00f2fe, 0.98),
-        wheelMinor: makeEdge(0x58a6ff, 0.42),
-        axis: makeEdge(0xff9f43, 0.88),
-        deck: makeEdge(0xff4d4f, 0.80)
-      },
-      deckFill: new THREE.MeshBasicMaterial({
-        color: 0xd92626,
-        transparent: true,
-        opacity: 0.07,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      })
-    };
-  }
-
+      };
+    }
   // =========================================================================
   // PURE SCALAR ANALYTICAL SDF KERNELS (Zero Allocations!)
   // =========================================================================
@@ -586,139 +594,302 @@ class TruckBlockout {
     }
 
   _buildUnifiedBaseplateSDF(THREE, baseGroup, ctx, mats) {
-      const { p, kpCos, kpSin, pivotAxisDir } = ctx;
-      const bHalfW = p.baseWidth * 0.5;
-      const bHalfL = p.baseLength * 0.5;
-      const bT = p.baseThick;
-      const cornerR = p.baseCornerR;
-      const kpBaseZ = p.kingpinBaseZ;
-      const kpSeatH = p.kingpinSeatH;
-      const pivZ = p.pivotCupZ;
-      const pivY = p.pivotCupY;
-      const cupR = p.pivotCupRadius;
-      const kpBoreR = p.kingpinRadius + 0.45;
+        // Pure Analytical Class-A Quad-Flow Lofted Baseplate (Zero voxel stair-stepping / zero pixel jitter!)
+        const { p, kpCos, kpSin } = ctx;
+        const MM = 0.001;
+        const bHalfW = p.baseWidth * 0.5;
+        const bHalfL = p.baseLength * 0.5;
+        const bT = p.baseThick;
+        const rPlan = Math.max(0.5, Math.min(10, p.baseCornerR || 4.2));
+        const rBot = Math.max(0.05, Math.min(1.5, p.baseBottomFilletR ?? 0.4));
+        const rTop = Math.max(0.25, Math.min(bT * 0.65, p.baseTopFilletR ?? 1.8));
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-      // Uniform sleek ~3/4" (19 mm top, 21.5 mm base) width uninterrupted front-to-back
-      const hwBot = p.towerBaseWidth * 0.5;
-      const hwTop = p.towerTopWidth * 0.5;
-      const pivDx = pivotAxisDir.x, pivDy = pivotAxisDir.y, pivDz = pivotAxisDir.z;
+        // Helper: build indexed BufferGeometry + pure Quad-Only Wireframe BufferGeometry from a [rows][cols] grid
+        const buildQuadLoft = (grid, closedCols = false, uWireStride = 1, vWireStride = 1) => {
+          const nR = grid.length;
+          const nC = grid[0].length;
+          const pos = new Float32Array(nR * nC * 3);
+          const uv = new Float32Array(nR * nC * 2);
 
-      const kpTopY = bT + kpSeatH * kpCos;
-      const kpTopZ = kpBaseZ + kpSeatH * kpSin;
-      const maxTowerH = Math.max(8, Math.max(kpTopY + 3.0, pivY + 2.5) - bT);
+          for (let r = 0; r < nR; r++) {
+            for (let c = 0; c < nC; c++) {
+              const pt = grid[r][c];
+              const idx = r * nC + c;
+              pos[idx * 3]     = pt[0] * MM;
+              pos[idx * 3 + 1] = pt[1] * MM;
+              pos[idx * 3 + 2] = pt[2] * MM;
+              uv[idx * 2]      = (pt[0] + pt[2] * 0.5) * 0.025;
+              uv[idx * 2 + 1]  = (pt[1] + pt[2] * 0.5) * 0.025;
+            }
+          }
 
-      // Exact V-valley ramp geometry matching Image 1's green silhouette:
-      // 1) Left slope = exact Kingpin Seat plane (perpendicular to kingpin, parallel to bottom bushing!)
-      //    (y - bT)*kpCos + (z - kpBaseZ)*kpSin - kpSeatH <= 0
-      //    Notice as z increases (+Z toward center), y decreases cleanly down into the center valley!
-      // 2) Right slope = climbs cleanly UP from the valley (zValley, yValley) to Pivot Tower peak (pivPeakZ, pivPeakY)
-      const zValley = Math.max(kpTopZ + 11.5, (kpTopZ + pivZ) * 0.52);
-      const yValley = bT + (kpSeatH - (zValley - kpBaseZ) * kpSin) / kpCos;
-      const pivPeakZ = pivZ + 4.5;
-      const pivPeakY = pivY + 2.2;
-      const rampDz = Math.max(4.0, pivPeakZ - zValley);
-      const rampDy = Math.max(2.0, pivPeakY - yValley);
-      const rampLen = Math.sqrt(rampDz * rampDz + rampDy * rampDy);
-      // Outward normal of upward-sloping right ramp (pointing up and slightly -Z):
-      const rampNy = rampDz / rampLen;
-      const rampNz = -rampDy / rampLen;
+          const triIndices = [];
+          const quadSegs = [];
+          const cLimit = closedCols ? nC : (nC - 1);
 
-      // Flush front & back drafted walls rising straight from ±bHalfL
-      const endDraft = 0.25;
-      const invNormDraft = 1 / Math.sqrt(1 + endDraft * endDraft);
+          for (let r = 0; r < nR - 1; r++) {
+            for (let c = 0; c < cLimit; c++) {
+              const cNext = (c + 1) % nC;
+              const a0 = r * nC + c;
+              const b0 = (r + 1) * nC + c;
+              const b1 = (r + 1) * nC + cNext;
+              const a1 = r * nC + cNext;
+              triIndices.push(a0, b0, b1, a0, b1, a1);
+            }
+          }
 
-      const baseSDF = (x, y, z) => {
-        const ax = Math.abs(x);
+          // Pure quad U/V flow lines (NO triangle diagonals!)
+          const pushSeg = (iA, iB) => {
+            quadSegs.push(
+              pos[iA * 3], pos[iA * 3 + 1], pos[iA * 3 + 2],
+              pos[iB * 3], pos[iB * 3 + 1], pos[iB * 3 + 2]
+            );
+          };
+          for (let r = 0; r < nR; r++) {
+            if (r === 0 || r === nR - 1 || r % uWireStride === 0) {
+              for (let c = 0; c < cLimit; c++) {
+                pushSeg(r * nC + c, r * nC + ((c + 1) % nC));
+              }
+            }
+          }
+          for (let c = 0; c < nC; c++) {
+            if (c === 0 || c === nC - 1 || c % vWireStride === 0) {
+              for (let r = 0; r < nR - 1; r++) {
+                pushSeg(r * nC + c, (r + 1) * nC + c);
+              }
+            }
+          }
 
-        // A) Rounded Beveled Baseplate Flange (y in [0 .. bT])
-        const qx = ax - (bHalfW - cornerR);
-        const qz = Math.abs(z) - (bHalfL - cornerR);
-        const dRect2D = Math.sqrt((qx > 0 ? qx : 0) ** 2 + (qz > 0 ? qz : 0) ** 2) + Math.min(Math.max(qx, qz), 0) - cornerR;
-        const dPlateY = Math.abs(y - bT * 0.5) - (bT * 0.5 - 0.9);
-        const dxF = dRect2D + 0.9;
-        const dFlange = Math.sqrt((dxF > 0 ? dxF : 0) ** 2 + (dPlateY > 0 ? dPlateY : 0) ** 2) + Math.min(Math.max(dxF, dPlateY), 0) - 0.9;
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+          geo.setIndex(triIndices);
+          geo.computeVertexNormals();
 
-        // B) SINGLE UNIFORM-WIDTH (~3/4") RAISED CENTRAL SPINE FLUSH TO ±bHalfL
-        const hAbove = Math.max(0, y - bT);
-        const hFrac = Math.min(1, hAbove / maxTowerH);
-        const uniformHalfW = hwBot * (1 - hFrac) + hwTop * hFrac;
+          const wireGeo = new THREE.BufferGeometry();
+          wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(quadSegs, 3));
 
-        const dSideX = ax - uniformHalfW;
-        const dBackWall = ((-bHalfL + hAbove * endDraft) - z) * invNormDraft;
-        const dFrontWall = (z - (bHalfL - hAbove * endDraft)) * invNormDraft;
+          return { geo, wireGeo };
+        };
 
-        // Pure tilted Kingpin Seat plane (100% parallel to bottom steel washer & red bushing!)
-        const dKpSeatPlane = (y - bT) * kpCos + (z - kpBaseZ) * kpSin - kpSeatH;
+        // =====================================================================
+        // 1. BASEPLATE FLANGE (Clean Rounded-Rectangle Loft: sharp bottom rBot, smooth top rTop!)
+        // =====================================================================
+        const sampleRoundedRectPerimeter = (inset) => {
+          const hw = Math.max(0.5, bHalfW - inset);
+          const hl = Math.max(0.5, bHalfL - inset);
+          const cr = Math.max(0.25, rPlan - inset * 0.65);
+          const pts = [];
+          const addEdge = (x0, z0, x1, z1, segs) => {
+            for (let i = 0; i < segs; i++) {
+              const t = i / segs;
+              pts.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t]);
+            }
+          };
+          const addArc = (cx, cz, a0, a1, segs) => {
+            for (let i = 0; i < segs; i++) {
+              const a = a0 + ((a1 - a0) * i) / segs;
+              pts.push([cx + Math.cos(a) * cr, cz + Math.sin(a) * cr]);
+            }
+          };
+          // Counter-clockwise in XZ (+X -> +Z -> -X -> -Z) so outward normals face out/up/down cleanly!
+          addArc( hw - cr,  hl - cr, 0,             Math.PI * 0.5, 6);
+          addEdge(hw - cr,  hl,     -hw + cr,       hl,            4);
+          addArc(-hw + cr,  hl - cr, Math.PI * 0.5, Math.PI,       6);
+          addEdge(-hw,      hl - cr,-hw,           -hl + cr,       6);
+          addArc(-hw + cr, -hl + cr, Math.PI,       Math.PI * 1.5, 6);
+          addEdge(-hw + cr,-hl,      hw - cr,      -hl,            4);
+          addArc( hw - cr, -hl + cr, Math.PI * 1.5, Math.PI * 2.0, 6);
+          addEdge(hw,      -hl + cr, hw,            hl - cr,       6);
+          return pts;
+        };
 
-        // Clean upward-sloping Pivot Ramp climbing from center valley to Pivot Tower peak
-        const dPivRampPlane = (y - yValley) * rampNy + (z - zValley) * rampNz;
+        // Profile stations: bottom cap -> sharp rBot bevel -> outer wall -> smooth 5-step rTop round -> flat top cap
+        const flangeProfile = [
+          { inset: bHalfW - 0.8, y: 0.0 },
+          { inset: rBot + 6.0,   y: 0.0 },
+          { inset: rBot,         y: 0.0 },
+          { inset: rBot * 0.29,  y: rBot * 0.29 },
+          { inset: 0.0,          y: rBot },
+          { inset: 0.0,          y: bT - rTop }
+        ];
+        const topArcSteps = 6;
+        for (let k = 1; k <= topArcSteps; k++) {
+          const a = (k / topArcSteps) * Math.PI * 0.5;
+          flangeProfile.push({
+            inset: rTop * (1 - Math.cos(a)),
+            y: (bT - rTop) + rTop * Math.sin(a)
+          });
+        }
+        flangeProfile.push({ inset: rTop + 6.5, y: bT });
+        flangeProfile.push({ inset: bHalfW - 0.8, y: bT });
 
-        // Smooth concave V-valley union: follows tilted Kingpin Seat down into valley, then climbs up to Pivot Tower!
-        let dRoof = this._smin(dKpSeatPlane, dPivRampPlane, 3.6);
-
-        // Gently cap the Pivot Tower peak perpendicular to pivot axis
-        const dPivTopCap = (y - (pivY + 2.0)) * pivDy + (z - pivZ) * pivDz;
-        dRoof = this._smax(dRoof, dPivTopCap, 1.5);
-
-        // Combine side walls, flush drafted end walls, and clean V-valley roof
-        let dHousing = this._smax(dSideX, dBackWall, 1.6);
-        dHousing = this._smax(dHousing, dFrontWall, 1.6);
-        dHousing = this._smax(dHousing, dRoof, 1.3);
-        dHousing = this._smax(dHousing, Math.abs(z) - bHalfL, 0.8);
-
-        // Smooth cast fillet into the flat baseplate shelf
-        let dBase = this._smin(dFlange, dHousing, 2.0);
-        dBase = this._smax(dBase, Math.abs(z) - bHalfL, 0.85);
-        dBase = this._smax(dBase, -y, 0.30);
-
-        // C) Subtract Rounded Blind Pivot Cup Pocket (fully enclosed inside Pivot Tower)
-        const dCupCavity = this._sdTaperedCapsule(
-          ax, y, z,
-          0, pivY - 6.8 * pivDy, pivZ - 6.8 * pivDz,
-          0, pivY + 6.0 * pivDy, pivZ + 6.0 * pivDz,
-          cupR * 0.88, cupR
+        const flangeGrid = flangeProfile.map((st) =>
+          sampleRoundedRectPerimeter(st.inset).map(([x, z]) => [x, st.y, z])
         );
-        dBase = this._smax(dBase, -dCupCavity, 0.65);
+        const flangeLoft = buildQuadLoft(flangeGrid, true, 1, 2);
 
-        // D) Subtract Kingpin Through-Bore
-        const kpy = y - bT;
-        const kpz = z - kpBaseZ;
-        const kpPerpZ = -kpy * kpSin + kpz * kpCos;
-        const kpRad = Math.sqrt(ax * ax + kpPerpZ * kpPerpZ);
-        dBase = this._smax(dBase, -(kpRad - kpBoreR), 0.45);
+        const flangeMesh = new THREE.Mesh(flangeLoft.geo, mats.shade.baseplate);
+        flangeMesh.name = 'Baseplate_Flange';
+        flangeMesh.userData.partName = 'Baseplate_Flange';
+        flangeMesh.userData.cadLayer = 'surfaces';
+        flangeMesh.userData.cadWireColor = 0x38bdf8;
+        flangeMesh.userData.cadQuadWireGeometry = flangeLoft.wireGeo;
+        flangeMesh.castShadow = !mats.isGhost;
+        flangeMesh.receiveShadow = !mats.isGhost;
+        baseGroup.add(flangeMesh);
+        this.meshes.push(flangeMesh);
 
-        return dBase;
-      };
+        // =====================================================================
+        // 2. RAISED CENTRAL SPINE (Pure Analytical Loft Along Exact G1-Tangent Curve!)
+        // =====================================================================
+        const tangentToEdgeCircle = (py, pz, cy, cz, R, side) => {
+          const dy = py - cy, dz = pz - cz, d = Math.hypot(dy, dz);
+          const phi = Math.atan2(dy, dz);
+          const beta = d > R + 1e-4 ? Math.acos(clamp(R / d, -1, 1)) : 0;
+          const alpha = side > 0 ? (phi - beta) : (phi + beta);
+          return { y: cy + R * Math.sin(alpha), z: cz + R * Math.cos(alpha), alpha };
+        };
 
-      const bounds = {
-        minX: -bHalfW, maxX: bHalfW,
-        minY: 0, maxY: Math.max(kpTopY + 4.5, pivY + 3.5) + 1.0,
-        minZ: -bHalfL, maxZ: bHalfL
-      };
+        const filletCornerYZ = (A, B, C, radius, segs = 6) => {
+          const v1y = A[0] - B[0], v1z = A[1] - B[1];
+          const v2y = C[0] - B[0], v2z = C[1] - B[1];
+          const l1 = Math.hypot(v1y, v1z) || 1, l2 = Math.hypot(v2y, v2z) || 1;
+          const u1y = v1y / l1, u1z = v1z / l1, u2y = v2y / l2, u2z = v2z / l2;
+          const halfAng = Math.acos(clamp(u1y * u2y + u1z * u2z, -0.9999, 0.9999)) * 0.5;
+          const tanH = Math.tan(halfAng);
+          if (tanH < 1e-4 || radius < 1e-4) return { t1: B, t2: B, arc: [B] };
+          const tDist = Math.min(radius / tanH, l1 * 0.42, l2 * 0.42);
+          const rAct = tDist * tanH;
+          const t1 = [B[0] + u1y * tDist, B[1] + u1z * tDist];
+          const t2 = [B[0] + u2y * tDist, B[1] + u2z * tDist];
+          const by = u1y + u2y, bz = u1z + u2z, bLen = Math.hypot(by, bz) || 1;
+          const dc = rAct / Math.sin(halfAng);
+          const oy = B[0] + (by / bLen) * dc, oz = B[1] + (bz / bLen) * dc;
+          const a1 = Math.atan2(t1[0] - oy, t1[1] - oz);
+          let a2 = Math.atan2(t2[0] - oy, t2[1] - oz);
+          let diff = a2 - a1;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const arc = [];
+          for (let i = 0; i <= segs; i++) {
+            const a = a1 + (diff * i) / segs;
+            arc.push([oy + rAct * Math.sin(a), oz + rAct * Math.cos(a)]);
+          }
+          return { t1, t2, arc };
+        };
 
-      const { geo, contourGeo } = this._meshSDFSurfaceNets(
-        THREE, baseSDF, bounds, p.voxelPitchMM, mats.showLines, 5
-      );
+        const seatCenterY = bT + p.kingpinSeatH * kpCos;
+        const seatCenterZ = p.kingpinBaseZ + p.kingpinSeatH * kpSin;
+        const kpPeak = [seatCenterY + 12.8 * kpSin, seatCenterZ - 12.8 * kpCos];
+        const valley = [seatCenterY - 22.3 * kpSin, seatCenterZ + 22.3 * kpCos];
 
-      const holder = new THREE.Group();
-      holder.name = 'BaseplateUnifiedCasting';
-      if (!mats.isLines) {
-        const mesh = new THREE.Mesh(geo, mats.shade.baseplate);
-        mesh.name = 'BaseplateUnifiedCasting';
-        mesh.castShadow = !mats.isGhost;
-        mesh.receiveShadow = !mats.isGhost;
-        mesh.userData.partName = 'BaseplateUnifiedCasting';
-        holder.add(mesh);
-        this.meshes.push(mesh);
+        const pivSlope = 0.236;
+        const frontWallSlopeZPerY = -0.325;
+        const cFrontY = bT - rTop, cFrontZ = bHalfL - rTop;
+        const cRearY  = bT - rTop, cRearZ  = -(bHalfL - rTop);
+        const zFrontRef = bHalfL - 0.15;
+        const pivPeakZ = (zFrontRef - frontWallSlopeZPerY * (bT - valley[0] + pivSlope * valley[1])) / (1 - frontWallSlopeZPerY * pivSlope);
+        const pivPeakY = valley[0] + pivSlope * (pivPeakZ - valley[1]);
+        const pivPeak = [pivPeakY, pivPeakZ];
+
+        const rearTan  = tangentToEdgeCircle(kpPeak[0],  kpPeak[1],  cRearY,  cRearZ,  rTop, -1);
+        const frontTan = tangentToEdgeCircle(pivPeak[0], pivPeak[1], cFrontY, cFrontZ, rTop, +1);
+
+        const kpPeakFillet  = filletCornerYZ([rearTan.y, rearTan.z], kpPeak, valley, 2.4, 5);
+        const valleyFillet  = filletCornerYZ(kpPeak, valley, pivPeak, 2.8, 5);
+        const pivPeakFillet = filletCornerYZ(valley, pivPeak, [frontTan.y, frontTan.z], 2.1, 5);
+
+        const subdivSeg = (a, b, n) => {
+          const out = [];
+          for (let i = 1; i < n; i++) {
+            const t = i / n;
+            out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+          }
+          return out;
+        };
+
+        // Assemble ordered longitudinal spine stations from Rear tangent -> Kingpin Seat -> Valley -> Pivot Slope -> Front tangent
+        const spineStationsYZ = [];
+        const pushYZ = (pt) => {
+          if (spineStationsYZ.length > 0) {
+            const prev = spineStationsYZ[spineStationsYZ.length - 1];
+            if (Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) < 0.15) return;
+          }
+          spineStationsYZ.push(pt);
+        };
+
+        const rearStart = [rearTan.y, rearTan.z];
+        const frontEnd  = [frontTan.y, frontTan.z];
+        pushYZ(rearStart);
+        for (const pt of subdivSeg(rearStart, kpPeakFillet.t1, 4)) pushYZ(pt);
+        for (const pt of kpPeakFillet.arc) pushYZ(pt);
+        for (const pt of subdivSeg(kpPeakFillet.t2, valleyFillet.t1, 6)) pushYZ(pt);
+        for (const pt of valleyFillet.arc) pushYZ(pt);
+        for (const pt of subdivSeg(valleyFillet.t2, pivPeakFillet.t1, 5)) pushYZ(pt);
+        for (const pt of pivPeakFillet.arc) pushYZ(pt);
+        for (const pt of subdivSeg(pivPeakFillet.t2, frontEnd, 4)) pushYZ(pt);
+        pushYZ(frontEnd);
+
+        const peakMaxY = Math.max(kpPeak[0], pivPeak[0]);
+        const hwFlange = p.towerBaseWidth * 0.5;
+        const hwTopRef = p.towerTopWidth * 0.5;
+        const spineShoulderR = 1.6;
+        const baseFootFillet = 1.6;
+
+        // Cross-section row across X for each longitudinal station (yTop, z):
+        // Smooth symmetric 11-point U-section from Left Flange -> Left Drafted Wall -> Top Rounded Shoulder -> Crown -> Right Shoulder -> Right Drafted Wall -> Right Flange
+        const spineGrid = spineStationsYZ.map(([yTop, z]) => {
+          const yBase = Math.min(bT, yTop);
+          const h = Math.max(0, yTop - yBase);
+          const fracH = clamp(h / Math.max(1, peakMaxY - bT), 0, 1);
+          const hwTop = hwFlange * (1 - fracH) + hwTopRef * fracH;
+          const rSh = Math.min(spineShoulderR, h * 0.42);
+          const rFt = Math.min(baseFootFillet, h * 0.45);
+          const xFootOuter = hwFlange + rFt;
+          const xFootMid   = hwFlange + rFt * 0.35;
+          const yFootMid   = yBase + rFt * 0.35;
+          const yWallBot   = yBase + rFt;
+          const xWallMid   = (hwFlange + hwTop) * 0.5;
+          const yWallMid   = (yWallBot + (yTop - rSh)) * 0.5;
+          const yShBot     = yTop - rSh;
+          const xShMid     = hwTop - rSh * 0.29;
+          const yShMid     = yTop - rSh * 0.29;
+          const xCrownEdge = Math.max(0.5, hwTop - rSh);
+
+          return [
+            [-xFootOuter, yBase,    z],
+            [-xFootMid,   yFootMid, z],
+            [-hwFlange,   yWallBot, z],
+            [-xWallMid,   yWallMid, z],
+            [-hwTop,      yShBot,   z],
+            [-xShMid,     yShMid,   z],
+            [-xCrownEdge, yTop,     z],
+            [ 0,          yTop,     z],
+            [ xCrownEdge, yTop,     z],
+            [ xShMid,     yShMid,   z],
+            [ hwTop,      yShBot,   z],
+            [ xWallMid,   yWallMid, z],
+            [ hwFlange,   yWallBot, z],
+            [ xFootMid,   yFootMid, z],
+            [ xFootOuter, yBase,    z]
+          ];
+        });
+
+        const spineLoft = buildQuadLoft(spineGrid, false, 1, 1);
+
+        const spineMesh = new THREE.Mesh(spineLoft.geo, mats.shade.baseplate);
+        spineMesh.name = 'Baseplate_Spine';
+        spineMesh.userData.partName = 'Baseplate_Spine';
+        spineMesh.userData.cadLayer = 'surfaces';
+        spineMesh.userData.cadWireColor = 0x00f2fe;
+        spineMesh.userData.cadQuadWireGeometry = spineLoft.wireGeo;
+        spineMesh.castShadow = !mats.isGhost;
+        spineMesh.receiveShadow = !mats.isGhost;
+        baseGroup.add(spineMesh);
+        this.meshes.push(spineMesh);
       }
-      if (mats.showLines && contourGeo) {
-        const lines = new THREE.LineSegments(contourGeo, mats.edge.baseplate);
-        lines.name = 'BaseplateContours';
-        holder.add(lines);
-      }
-      baseGroup.add(holder);
-    }
-
   _buildUnifiedHangerSDF(THREE, hangerGroup, ctx, mats) {
       const { p, kpCos, kpSin, ringY, ringZ, pivZ, pivY, pivotAxisDir } = ctx;
       const MM = 0.001;
@@ -1005,636 +1176,1501 @@ class TruckBlockout {
   }
 
   build(THREE, opts = {}) {
-        const MM = 0.001;
-        const p = this.params;
-        const mats = this._makeMaterials(THREE);
+            const MM = 0.001;
+            const p = this.params;
+            const mats = this._makeMaterials(THREE);
+            const prefix = opts.prefix || '';
+            const surfaceLayer = opts.surfaceLayer || 'surfaces';
+            const hangerLayer = opts.hangerLayer || (prefix ? surfaceLayer : 'hanger_surface');
+            const hardwareLayer = opts.hardwareLayer || 'hardware';
 
-        this.meshes = [];
+            this.meshes = [];
 
-        const root = new THREE.Group();
-        root.name = 'SkateboardTruckRoot';
-        root.userData.isRoomPropRoot = true;
-        root.userData.roomPropId = 'skateboard_truck';
-        root.userData.roomPropLabel = 'Skateboard Truck';
+            const root = new THREE.Group();
+            root.name = prefix ? `${prefix}SkateboardTruckRoot` : 'SkateboardTruckRoot';
+            root.userData.isRoomPropRoot = !opts.prefix;
+            root.userData.roomPropId = 'skateboard_truck';
+            root.userData.roomPropLabel = 'Skateboard Truck';
 
-        const asm = new THREE.Group();
-        asm.name = 'TruckAssembly';
-        root.add(asm);
-        this.assemblyGroup = asm;
+            const asm = new THREE.Group();
+            asm.name = prefix ? `${prefix}TruckAssembly` : 'TruckAssembly';
+            root.add(asm);
+            this.assemblyGroup = asm;
 
-        const bW = p.baseWidth * MM;
-        const bT = p.baseThick * MM;
-        const kpAngleRad = (p.kingpinAngleDeg * Math.PI) / 180;
-        const kpCos = Math.cos(kpAngleRad);
-        const kpSin = Math.sin(kpAngleRad);
-        const kpBaseZ = p.kingpinBaseZ * MM;
-        const kpSeatH = p.kingpinSeatH * MM;
-        const pivZ = p.pivotCupZ * MM;
-        const pivY = p.pivotCupY * MM;
+            const bW = p.baseWidth * MM;
+            const bT = p.baseThick * MM;
+            const kpAngleRad = (p.kingpinAngleDeg * Math.PI) / 180;
+            const kpCos = Math.cos(kpAngleRad);
+            const kpSin = Math.sin(kpAngleRad);
+            const kpBaseZ = p.kingpinBaseZ * MM;
+            const kpSeatH = p.kingpinSeatH * MM;
+            const pivZ = p.pivotCupZ * MM;
+            const pivY = p.pivotCupY * MM;
 
-        const axlePos = new THREE.Vector3(0, p.axleHeight * MM, p.axleOffsetZ * MM);
-        const pivotCupPos = new THREE.Vector3(0, pivY, pivZ);
-        const kpOriginAsm = new THREE.Vector3(0, bT, kpBaseZ);
-        const pivotStartUnderAxle = new THREE.Vector3(0, axlePos.y - 2.5 * MM, axlePos.z + 0.5 * MM);
-        const pivotAxisDir = new THREE.Vector3().subVectors(pivotStartUnderAxle, pivotCupPos).normalize();
+            const axlePos = new THREE.Vector3(0, p.axleHeight * MM, p.axleOffsetZ * MM);
+            const pivotCupPos = new THREE.Vector3(0, pivY, pivZ);
+            const kpOriginAsm = new THREE.Vector3(0, bT, kpBaseZ);
+            const kpAxisVec = new THREE.Vector3(0, kpCos, kpSin);
+            const pivotStartUnderAxle = new THREE.Vector3(0, axlePos.y - 2.5 * MM, axlePos.z + 0.5 * MM);
+            const pivotAxisDir = new THREE.Vector3().subVectors(pivotStartUnderAxle, pivotCupPos).normalize();
 
-        const ringT_mm = this.getComputedRingCenterT();
-        const ringT = ringT_mm * MM;
-        const ringY_mm = p.baseThick + ringT_mm * kpCos;
-        const ringZ_mm = p.kingpinBaseZ + ringT_mm * kpSin;
+            const ringT_mm = this.getComputedRingCenterT();
+            const ringT = ringT_mm * MM;
+            const ringY_mm = p.baseThick + ringT_mm * kpCos;
+            const ringZ_mm = p.kingpinBaseZ + ringT_mm * kpSin;
+            const ringCenterPos = new THREE.Vector3(0, ringY_mm * MM, ringZ_mm * MM);
 
-        const tagLayer = (obj, layerId, wireColor = null) => {
-          if (!obj) return;
-          obj.traverse((child) => {
-            child.userData.cadLayer = layerId;
-            if (wireColor !== null) child.userData.cadWireColor = wireColor;
-          });
-        };
+            // REAL MECHANICAL STEERING AXIS: Pivot Cup Center -> Bushing Collar Ring Center!
+            const steeringAxisVec = new THREE.Vector3().subVectors(ringCenterPos, pivotCupPos).normalize();
+            const steeringRig = new THREE.Group();
+            steeringRig.name = prefix + 'TruckSteeringRig';
+            steeringRig.position.copy(pivotCupPos);
+            steeringRig.userData.pivotPoint = pivotCupPos.clone();
+            steeringRig.userData.steeringAxis = steeringAxisVec.clone();
+            asm.add(steeringRig);
 
-        // ---------------------------------------------------------------------
-        // 1. UNIFORM ~3/4" SINGLE-PIECE BASEPLATE CASTING + BOLTS + PIVOT CUP
-        // ---------------------------------------------------------------------
-        const baseGroup = new THREE.Group();
-        baseGroup.name = 'BaseplateGroup';
-        asm.add(baseGroup);
+            const steeringRigOffset = new THREE.Group();
+            steeringRigOffset.name = prefix + 'TruckSteeringRigOffset';
+            steeringRigOffset.position.copy(pivotCupPos).negate();
+            steeringRig.add(steeringRigOffset);
 
-        this._buildUnifiedBaseplateSDF(THREE, baseGroup, {
-          p, kpAngleRad, kpCos, kpSin, pivotAxisDir
-        }, mats);
-        tagLayer(baseGroup, 'surfaces', 0x00f2fe);
+            this.steeringRigGroup = steeringRig;
+            this.steeringAxisDir = steeringAxisVec;
 
-        if (!mats.isLines) {
-          const decalGeo = new THREE.PlaneGeometry(34 * MM, 8.8 * MM);
-          [-1, 1].forEach((side) => {
-            const stamp = new THREE.Mesh(decalGeo, mats.shade.ruckusDecal);
-            stamp.rotation.x = -Math.PI * 0.5;
-            stamp.rotation.z = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
-            stamp.position.set(side * (bW * 0.5 - 6.8 * MM), bT + 0.20 * MM, 1.5 * MM);
-            stamp.name = side > 0 ? 'RuckusStampRight' : 'RuckusStampLeft';
-            stamp.userData.cadLayer = 'surfaces';
-            stamp.userData.isPickable = false;
-            baseGroup.add(stamp);
-          });
-        }
+            const tagLayer = (obj, layerId, wireColor = null) => {
+              if (!obj) return;
+              obj.traverse((child) => {
+                child.userData.cadLayer = layerId;
+                if (wireColor !== null && child.userData.cadWireColor === undefined) {
+                  child.userData.cadWireColor = wireColor;
+                }
+                if (prefix && child.userData?.partName && !child.userData.partName.startsWith(prefix)) {
+                  child.userData.partName = prefix + child.userData.partName;
+                }
+              });
+            };
 
-        const mountHardwareGroup = new THREE.Group();
-        mountHardwareGroup.name = 'MountHardwareGroup';
-        asm.add(mountHardwareGroup);
+            // 1. Stationary Baseplate Surface
+            if (p.baseplateStyle !== 'construction') {
+              const baseGroup = new THREE.Group();
+              baseGroup.name = prefix + 'BaseplateGroup';
+              asm.add(baseGroup);
 
-        const bx = (p.boltSpacingX * 0.5) * MM;
-        const bz = (p.boltSpacingZ * 0.5) * MM;
-        const mountBoltR = (4.83 * 0.5) * MM;
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], idx) => {
-          const pos = new THREE.Vector3(sx * bx, bT, sz * bz);
-          this._addNylocNut(THREE, 9.525, 4.8, pos, new THREE.Vector3(0, 1, 0), `MountNut_${idx + 1}`, mountHardwareGroup, mats);
+              this._buildUnifiedBaseplateSDF(THREE, baseGroup, {
+                p, kpAngleRad, kpCos, kpSin, pivotAxisDir
+              }, mats);
+              tagLayer(baseGroup, surfaceLayer, 0x38bdf8);
 
-          const boltGeo = new THREE.CylinderGeometry(mountBoltR, mountBoltR, 6.4 * MM, 12);
-          boltGeo.translate(sx * bx, bT + 3.2 * MM, sz * bz);
-          this._addPart(THREE, boltGeo, mats.shade.steel, mats.edge.hardware, `MountBolt_${idx + 1}`, mountHardwareGroup, mats, 28);
-        });
-
-        const cupR = (p.pivotCupRadius - 0.15) * MM;
-        const cupPts = [
-          [cupR * 0.50, -6.2 * MM],
-          [cupR * 0.88, -5.8 * MM],
-          [cupR * 0.96, 1.8 * MM],
-          [cupR * 1.04, 2.5 * MM],
-          [cupR * 0.78, 2.6 * MM],
-          [cupR * 0.74, -4.8 * MM],
-          [cupR * 0.44, -5.2 * MM]
-        ];
-        this._addLathePart(THREE, cupPts, 24, mats.shade.pivotCup, mats.edge.pivotCup, 'PivotCup', mountHardwareGroup, mats, (geo) => {
-          const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), pivotAxisDir);
-          geo.applyQuaternion(q);
-          geo.translate(pivotCupPos.x, pivotCupPos.y, pivotCupPos.z);
-        });
-        tagLayer(mountHardwareGroup, 'hardware', 0x3fb950);
-
-        // ---------------------------------------------------------------------
-        // 2. KINGPIN BOLT + ROUNDED URETHANE BUSHINGS + CUPPED WASHERS + LOCKNUT
-        // ---------------------------------------------------------------------
-        const kpGroup = new THREE.Group();
-        kpGroup.name = 'KingpinGroup';
-        kpGroup.position.copy(kpOriginAsm);
-        kpGroup.rotation.x = kpAngleRad;
-        asm.add(kpGroup);
-
-        const kpLen = p.kingpinLength * MM;
-        const kpR = p.kingpinRadius * MM;
-        const washerT = 1.6 * MM;
-
-        const kpPts = [
-          [0.0001, -1.5 * MM],
-          [kpR, -1.5 * MM],
-          [kpR, kpLen - 9.0 * MM]
-        ];
-        for (let i = 0; i < 7; i++) {
-          const ty = kpLen - 8.5 * MM + i * 1.05 * MM;
-          if (ty > kpLen - 1.2 * MM) break;
-          kpPts.push([kpR * 0.91, ty]);
-          kpPts.push([kpR * 1.01, ty + 0.52 * MM]);
-        }
-        kpPts.push([kpR * 0.84, kpLen]);
-        kpPts.push([0.0001, kpLen]);
-        this._addLathePart(THREE, kpPts, 22, mats.shade.steel, mats.edge.hardware, 'KingpinBolt', kpGroup, mats);
-
-        const bwPts = [
-          [kpR + 0.4 * MM, kpSeatH],
-          [13.4 * MM, kpSeatH],
-          [13.9 * MM, kpSeatH + 0.9 * MM],
-          [13.6 * MM, kpSeatH + washerT + 0.9 * MM],
-          [12.9 * MM, kpSeatH + washerT + 0.9 * MM],
-          [12.8 * MM, kpSeatH + washerT],
-          [kpR + 0.4 * MM, kpSeatH + washerT]
-        ];
-        this._addLathePart(THREE, bwPts, 28, mats.shade.chromeWasher, mats.edge.hardware, 'BottomWasher', kpGroup, mats);
-
-        const botStart = kpSeatH + washerT;
-        const botH = p.bottomBushingH * MM;
-        const botR = p.bottomBushingR * MM;
-        const botPts = [
-          [kpR + 0.3 * MM, botStart],
-          [botR * 0.93, botStart],
-          [botR * 1.01, botStart + botH * 0.16],
-          [botR * 1.03, botStart + botH * 0.50],
-          [botR * 1.01, botStart + botH * 0.84],
-          [botR * 0.93, botStart + botH],
-          [kpR + 0.3 * MM, botStart + botH]
-        ];
-        this._addLathePart(THREE, botPts, 32, mats.shade.bushing, mats.edge.bushing, 'BottomBushing', kpGroup, mats);
-
-        const halfRT = (p.ringThick * 0.5) * MM;
-        const topStart = ringT + halfRT * 0.55;
-        const topH = p.topBushingH * MM;
-        const topRB = p.topBushingRBottom * MM;
-        const topRT = p.topBushingRTop * MM;
-        const topPts = [
-          [kpR + 0.3 * MM, topStart],
-          [topRB * 0.95, topStart],
-          [topRB * 1.01, topStart + topH * 0.16],
-          [(topRB * 0.52 + topRT * 0.48) * 1.02, topStart + topH * 0.52],
-          [topRT * 1.01, topStart + topH * 0.86],
-          [topRT * 0.92, topStart + topH],
-          [kpR + 0.3 * MM, topStart + topH]
-        ];
-        this._addLathePart(THREE, topPts, 32, mats.shade.bushing, mats.edge.bushing, 'TopBushing', kpGroup, mats);
-
-        const twY = topStart + topH;
-        const twPts = [
-          [kpR + 0.3 * MM, twY - 0.1 * MM],
-          [topRT * 0.96, twY - 0.1 * MM],
-          [topRT * 1.06, twY - 1.4 * MM],
-          [topRT * 1.14, twY - 1.1 * MM],
-          [topRT * 1.04, twY + 1.1 * MM],
-          [kpR + 0.3 * MM, twY + 1.8 * MM]
-        ];
-        this._addLathePart(THREE, twPts, 28, mats.shade.chromeWasher, mats.edge.hardware, 'TopCuppedWasher', kpGroup, mats);
-
-        this._addNylocNut(
-          THREE, 14.29, 7.6,
-          new THREE.Vector3(0, twY + 1.8 * MM, 0),
-          new THREE.Vector3(0, 1, 0),
-          'KingpinLocknut', kpGroup, mats
-        );
-        tagLayer(kpGroup, 'hardware', 0xff5e7e);
-
-        // ---------------------------------------------------------------------
-        // 3. UNIFIED HANGER CASTING + 5/16" AXLE & NUTS
-        // ---------------------------------------------------------------------
-        const hangerGroup = new THREE.Group();
-        hangerGroup.name = 'HangerGroup';
-        asm.add(hangerGroup);
-
-        this._buildUnifiedHangerSDF(THREE, hangerGroup, {
-          p, kpCos, kpSin, ringY: ringY_mm, ringZ: ringZ_mm,
-          pivZ: p.pivotCupZ, pivY: p.pivotCupY, pivotAxisDir
-        }, mats);
-        tagLayer(hangerGroup, 'surfaces', 0xfacc15);
-
-        const axleHardwareGroup = new THREE.Group();
-        axleHardwareGroup.name = 'AxleHardwareGroup';
-        asm.add(axleHardwareGroup);
-
-        const halfHanger = (p.hangerWidth * 0.5) * MM;
-        const halfAxle = (p.axleLength * 0.5) * MM;
-        const axleGeo = new THREE.CylinderGeometry(p.axleRadius * MM, p.axleRadius * MM, p.axleLength * MM, 20);
-        axleGeo.rotateZ(Math.PI * 0.5);
-        axleGeo.translate(axlePos.x, axlePos.y, axlePos.z);
-        this._addPart(THREE, axleGeo, mats.shade.steel, mats.edge.hardware, 'AxleRod_5_16', axleHardwareGroup, mats, 25);
-
-        const nutX = Math.min((p.wheelCenterOffsetX + p.wheelWidth * 0.5 + 1.0) * MM, halfAxle - 3.2 * MM);
-        [-1, 1].forEach((side) => {
-          const srGeo = new THREE.CylinderGeometry(6.0 * MM, 6.0 * MM, 0.9 * MM, 18);
-          srGeo.rotateZ(Math.PI * 0.5);
-          srGeo.translate(side * (halfHanger + 0.5 * MM), axlePos.y, axlePos.z);
-          this._addPart(THREE, srGeo, mats.shade.chromeWasher, mats.edge.hardware, side < 0 ? 'SpeedRingLeft' : 'SpeedRingRight', axleHardwareGroup, mats, 24);
-
-          this._addNylocNut(
-            THREE, 12.7, 6.4,
-            new THREE.Vector3(side * (nutX - 3.0 * MM), axlePos.y, axlePos.z),
-            new THREE.Vector3(side, 0, 0),
-            side < 0 ? 'AxleNutLeft' : 'AxleNutRight',
-            axleHardwareGroup, mats
-          );
-        });
-        tagLayer(axleHardwareGroup, 'hardware', 0xe6edf3);
-
-        // ---------------------------------------------------------------------
-        // 4. GUIDES LAYER (Wheels + Optional Deck Footprint)
-        // ---------------------------------------------------------------------
-        const wheelsGroup = new THREE.Group();
-        wheelsGroup.name = 'WheelsBlockoutGroup';
-        asm.add(wheelsGroup);
-
-        const wRadius = (p.wheelDiameter * 0.5) * MM;
-        const wWidth = p.wheelWidth * MM;
-        const wOffsetX = p.wheelCenterOffsetX * MM;
-
-        [-1, 1].forEach((side) => {
-          const cx = side * wOffsetX;
-          const sideLabel = side < 0 ? 'Left' : 'Right';
-
-          if (p.wheelStyle === 'two-circles') {
-            const ring = this._makeCircleLine(THREE, wRadius, 72, mats.edge.wheel);
-            ring.position.set(cx, axlePos.y, axlePos.z);
-            ring.name = `WheelCircle_${sideLabel}`;
-            wheelsGroup.add(ring);
-          } else {
-            const innerX = cx - side * (wWidth * 0.5);
-            const outerX = cx + side * (wWidth * 0.5);
-
-            const outerCircle = this._makeCircleLine(THREE, wRadius, 72, mats.edge.wheel);
-            outerCircle.position.set(outerX, axlePos.y, axlePos.z);
-            outerCircle.name = `WheelOuterCircle_${sideLabel}`;
-            wheelsGroup.add(outerCircle);
-
-            const innerCircle = this._makeCircleLine(THREE, wRadius, 72, mats.edge.wheel);
-            innerCircle.position.set(innerX, axlePos.y, axlePos.z);
-            innerCircle.name = `WheelInnerCircle_${sideLabel}`;
-            wheelsGroup.add(innerCircle);
-
-            const tiePts = [];
-            for (let k = 0; k < 4; k++) {
-              const ang = (k * Math.PI) / 2;
-              const dy = Math.sin(ang) * wRadius;
-              const dz = Math.cos(ang) * wRadius;
-              tiePts.push(
-                new THREE.Vector3(innerX, axlePos.y + dy, axlePos.z + dz),
-                new THREE.Vector3(outerX, axlePos.y + dy, axlePos.z + dz)
-              );
+              if (!mats.isLines) {
+                const decalGeo = new THREE.PlaneGeometry(34 * MM, 8.8 * MM);
+                [-1, 1].forEach((side) => {
+                  const stamp = new THREE.Mesh(decalGeo, mats.shade.ruckusDecal);
+                  stamp.rotation.x = -Math.PI * 0.5;
+                  stamp.rotation.z = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+                  stamp.position.set(side * (bW * 0.5 - 6.8 * MM), bT + 0.12 * MM, 1.5 * MM);
+                  stamp.name = prefix + (side > 0 ? 'RuckusStampRight' : 'RuckusStampLeft');
+                  stamp.userData.cadLayer = surfaceLayer;
+                  stamp.userData.isPickable = false;
+                  baseGroup.add(stamp);
+                });
+              }
             }
-            const tieLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tiePts), mats.edge.wheelMinor);
-            tieLines.name = `WheelWidthLines_${sideLabel}`;
-            wheelsGroup.add(tieLines);
 
-            if (p.wheelStyle === 'ghost') {
-              const ghostGeo = new THREE.CylinderGeometry(wRadius, wRadius, wWidth, 40);
-              ghostGeo.rotateZ(Math.PI * 0.5);
-              const ghostMesh = new THREE.Mesh(ghostGeo, mats.shade.wheelGhost);
-              ghostMesh.position.set(cx, axlePos.y, axlePos.z);
-              ghostMesh.name = `WheelGhost_${sideLabel}`;
-              wheelsGroup.add(ghostMesh);
-            }
-          }
-        });
-        tagLayer(wheelsGroup, 'guides', 0x58a6ff);
+            // Stationary Mounting Screws, Nuts & Pivot Cup
+            const mountHardwareGroup = new THREE.Group();
+            mountHardwareGroup.name = prefix + 'MountHardwareGroup';
+            asm.add(mountHardwareGroup);
 
-        if (p.showDeckGuide) {
-          const halfW = (203.2 * 0.5) * MM;
-          const noseStraightZ = 92 * MM;
-          const noseTipZ = 188 * MM;
-          const tailCutZ = -140 * MM;
+            const bx = (p.boltSpacingX * 0.5) * MM;
+            const bz = (p.boltSpacingZ * 0.5) * MM;
+            const mountBoltR = (4.83 * 0.5) * MM;
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], idx) => {
+              const pos = new THREE.Vector3(sx * bx, bT, sz * bz);
+              this._addNylocNut(THREE, 9.525, 4.8, pos, new THREE.Vector3(0, 1, 0), `${prefix}MountNut_${idx + 1}`, mountHardwareGroup, mats);
 
-          const pts = [];
-          pts.push(new THREE.Vector3(-halfW, -0.5 * MM, tailCutZ));
-          pts.push(new THREE.Vector3(-halfW, -0.5 * MM, noseStraightZ));
-          const segs = 28;
-          for (let i = 0; i <= segs; i++) {
-            const ang = Math.PI - (i / segs) * Math.PI;
-            pts.push(new THREE.Vector3(
-              Math.cos(ang) * halfW,
-              -0.5 * MM,
-              noseStraightZ + Math.sin(ang) * (noseTipZ - noseStraightZ)
-            ));
-          }
-          pts.push(new THREE.Vector3(halfW, -0.5 * MM, tailCutZ));
-          pts.push(new THREE.Vector3(-halfW, -0.5 * MM, tailCutZ));
-
-          const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mats.edge.deck);
-          outline.name = 'DeckFootprintGuide';
-          outline.userData.cadLayer = 'guides';
-          asm.add(outline);
-
-          if (!mats.isLines) {
-            const dShape = new THREE.Shape();
-            pts.forEach((pt, idx) => {
-              if (idx === 0) dShape.moveTo(pt.x, pt.z);
-              else dShape.lineTo(pt.x, pt.z);
+              const boltGeo = new THREE.CylinderGeometry(mountBoltR, mountBoltR, 12.5 * MM, 12);
+              boltGeo.translate(sx * bx, bT + 0.4 * MM, sz * bz);
+              this._addPart(THREE, boltGeo, mats.shade.steel, mats.edge.hardware, `${prefix}MountBolt_${idx + 1}`, mountHardwareGroup, mats, 28);
             });
-            const dGeo = new THREE.ShapeGeometry(dShape);
-            dGeo.rotateX(Math.PI * 0.5);
-            const dFill = new THREE.Mesh(dGeo, mats.deckFill);
-            dFill.position.y = -0.6 * MM;
-            dFill.name = 'DeckFootprintPlane';
-            dFill.userData.cadLayer = 'guides';
-            dFill.userData.isPickable = false;
-            asm.add(dFill);
+
+            const cupR = (p.pivotCupRadius - 0.15) * MM;
+            const cupPts = [
+              [cupR * 0.50, -6.2 * MM],
+              [cupR * 0.88, -5.8 * MM],
+              [cupR * 0.96, 1.8 * MM],
+              [cupR * 1.04, 2.5 * MM],
+              [cupR * 0.78, 2.6 * MM],
+              [cupR * 0.74, -4.8 * MM],
+              [cupR * 0.44, -5.2 * MM]
+            ];
+            this._addLathePart(THREE, cupPts, 24, mats.shade.pivotCup, mats.edge.pivotCup, `${prefix}PivotCup`, mountHardwareGroup, mats, (geo) => {
+              const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), pivotAxisDir);
+              geo.applyQuaternion(q);
+              geo.translate(pivotCupPos.x, pivotCupPos.y, pivotCupPos.z);
+            });
+            tagLayer(mountHardwareGroup, hardwareLayer, 0x3fb950);
+
+            // 2. Stationary Kingpin Bolt + Bushings + Cupped Washers + Locknut
+            const kpGroup = new THREE.Group();
+            kpGroup.name = prefix + 'KingpinGroup';
+            kpGroup.position.copy(kpOriginAsm);
+            kpGroup.rotation.x = kpAngleRad;
+            asm.add(kpGroup);
+
+            const kpLen = p.kingpinLength * MM;
+            const kpR = p.kingpinRadius * MM;
+            const washerT = 1.6 * MM;
+
+            const kpPts = [
+              [0.0001, -4.5 * MM],
+              [kpR, -4.5 * MM],
+              [kpR, kpLen - 9.0 * MM]
+            ];
+            for (let i = 0; i < 7; i++) {
+              const ty = kpLen - 8.5 * MM + i * 1.05 * MM;
+              if (ty > kpLen - 1.2 * MM) break;
+              kpPts.push([kpR * 0.91, ty]);
+              kpPts.push([kpR * 1.01, ty + 0.52 * MM]);
+            }
+            kpPts.push([kpR * 0.84, kpLen]);
+            kpPts.push([0.0001, kpLen]);
+            this._addLathePart(THREE, kpPts, 22, mats.shade.steel, mats.edge.hardware, `${prefix}KingpinBolt`, kpGroup, mats);
+
+            const bwPts = [
+              [kpR + 0.4 * MM, kpSeatH],
+              [13.4 * MM, kpSeatH],
+              [13.9 * MM, kpSeatH + 0.9 * MM],
+              [13.6 * MM, kpSeatH + washerT + 0.9 * MM],
+              [12.9 * MM, kpSeatH + washerT + 0.9 * MM],
+              [12.8 * MM, kpSeatH + washerT],
+              [kpR + 0.4 * MM, kpSeatH + washerT]
+            ];
+            this._addLathePart(THREE, bwPts, 28, mats.shade.chromeWasher, mats.edge.hardware, `${prefix}BottomWasher`, kpGroup, mats);
+
+            const botStart = kpSeatH + washerT;
+            const botH = p.bottomBushingH * MM;
+            const botR = p.bottomBushingR * MM;
+            const botPts = [
+              [kpR + 0.3 * MM, botStart],
+              [botR * 0.93, botStart],
+              [botR * 1.01, botStart + botH * 0.16],
+              [botR * 1.03, botStart + botH * 0.50],
+              [botR * 1.01, botStart + botH * 0.84],
+              [botR * 0.93, botStart + botH],
+              [kpR + 0.3 * MM, botStart + botH]
+            ];
+            this._addLathePart(THREE, botPts, 32, mats.shade.bushing, mats.edge.bushing, `${prefix}BottomBushing`, kpGroup, mats);
+
+            const halfRT = (p.ringThick * 0.5) * MM;
+            const topStart = ringT + halfRT * 0.55;
+            const topH = p.topBushingH * MM;
+            const topRB = p.topBushingRBottom * MM;
+            const topRT = p.topBushingRTop * MM;
+            const topPts = [
+              [kpR + 0.3 * MM, topStart],
+              [topRB * 0.95, topStart],
+              [topRB * 1.01, topStart + topH * 0.16],
+              [(topRB * 0.52 + topRT * 0.48) * 1.02, topStart + topH * 0.52],
+              [topRT * 1.01, topStart + topH * 0.86],
+              [topRT * 0.92, topStart + topH],
+              [kpR + 0.3 * MM, topStart + topH]
+            ];
+            this._addLathePart(THREE, topPts, 32, mats.shade.bushing, mats.edge.bushing, `${prefix}TopBushing`, kpGroup, mats);
+
+            const twY = topStart + topH;
+            const twPts = [
+              [kpR + 0.3 * MM, twY - 0.1 * MM],
+              [topRT * 0.96, twY - 0.1 * MM],
+              [topRT * 1.06, twY - 1.4 * MM],
+              [topRT * 1.14, twY - 1.1 * MM],
+              [topRT * 1.04, twY + 1.1 * MM],
+              [kpR + 0.3 * MM, twY + 1.8 * MM]
+            ];
+            this._addLathePart(THREE, twPts, 28, mats.shade.chromeWasher, mats.edge.hardware, `${prefix}TopCuppedWasher`, kpGroup, mats);
+
+            this._addNylocNut(
+              THREE, 14.29, 7.6,
+              new THREE.Vector3(0, twY + 1.8 * MM, 0),
+              new THREE.Vector3(0, 1, 0),
+              `${prefix}KingpinLocknut`, kpGroup, mats
+            );
+            tagLayer(kpGroup, hardwareLayer, 0xff5e7e);
+
+            // 3. STEERING UPPER MECHANISM (Class-A Quad-Loft Hanger rotating around Pivot <-> Bushing Axis!)
+            if (p.showHanger !== false) {
+              const hangerGroup = new THREE.Group();
+              hangerGroup.name = prefix + 'HangerGroup';
+              steeringRigOffset.add(hangerGroup);
+
+              const hCtx = {
+                p, kpCos, kpSin, ringY: ringY_mm, ringZ: ringZ_mm,
+                pivZ: p.pivotCupZ, pivY: p.pivotCupY, pivotAxisDir
+              };
+              if (p.hangerStyle === 'sdf') {
+                this._buildUnifiedHangerSDF(THREE, hangerGroup, hCtx, mats);
+              } else {
+                this._buildParametricHanger(THREE, hangerGroup, hCtx, mats);
+              }
+              tagLayer(hangerGroup, hangerLayer, 0xfacc15);
+            }
+
+            const axleHardwareGroup = new THREE.Group();
+            axleHardwareGroup.name = prefix + 'AxleHardwareGroup';
+            steeringRigOffset.add(axleHardwareGroup);
+
+            const halfHanger = (p.hangerWidth * 0.5) * MM;
+            const halfAxle = (p.axleLength * 0.5) * MM;
+            const axleGeo = new THREE.CylinderGeometry(p.axleRadius * MM, p.axleRadius * MM, p.axleLength * MM, 20);
+            axleGeo.rotateZ(Math.PI * 0.5);
+            axleGeo.translate(axlePos.x, axlePos.y, axlePos.z);
+            this._addPart(THREE, axleGeo, mats.shade.steel, mats.edge.hardware, `${prefix}AxleRod_5_16`, axleHardwareGroup, mats, 25);
+
+            const nutX = Math.min((p.wheelCenterOffsetX + p.wheelWidth * 0.5 + 1.0) * MM, halfAxle - 3.2 * MM);
+            [-1, 1].forEach((side) => {
+              const srGeo = new THREE.CylinderGeometry(6.0 * MM, 6.0 * MM, 0.9 * MM, 18);
+              srGeo.rotateZ(Math.PI * 0.5);
+              srGeo.translate(side * (halfHanger + 0.5 * MM), axlePos.y, axlePos.z);
+              this._addPart(THREE, srGeo, mats.shade.chromeWasher, mats.edge.hardware, `${prefix}${side < 0 ? 'SpeedRingLeft' : 'SpeedRingRight'}`, axleHardwareGroup, mats, 24);
+
+              this._addNylocNut(
+                THREE, 12.7, 6.4,
+                new THREE.Vector3(side * (nutX - 3.0 * MM), axlePos.y, axlePos.z),
+                new THREE.Vector3(side, 0, 0),
+                `${prefix}${side < 0 ? 'AxleNutLeft' : 'AxleNutRight'}`,
+                axleHardwareGroup, mats
+              );
+            });
+            tagLayer(axleHardwareGroup, hardwareLayer, 0xe6edf3);
+
+            // 4. Wheel Guides (mounted inside Steering Rig so wheels tilt & steer with the axle!)
+            if (!opts.skipWheels) {
+              const wheelsGroup = new THREE.Group();
+              wheelsGroup.name = prefix + 'WheelsBlockoutGroup';
+              steeringRigOffset.add(wheelsGroup);
+
+              const wRadius = (p.wheelDiameter * 0.5) * MM;
+              const wWidth = p.wheelWidth * MM;
+              const wOffsetX = p.wheelCenterOffsetX * MM;
+
+              [-1, 1].forEach((side) => {
+                const cx = side * wOffsetX;
+                const sideLabel = side < 0 ? 'Left' : 'Right';
+                const innerX = cx - side * (wWidth * 0.5);
+                const outerX = cx + side * (wWidth * 0.5);
+
+                const outerCircle = this._makeCircleLine(THREE, wRadius, 72, mats.edge.wheel);
+                outerCircle.position.set(outerX, axlePos.y, axlePos.z);
+                outerCircle.name = `${prefix}WheelOuterCircle_${sideLabel}`;
+                wheelsGroup.add(outerCircle);
+
+                const innerCircle = this._makeCircleLine(THREE, wRadius, 72, mats.edge.wheel);
+                innerCircle.position.set(innerX, axlePos.y, axlePos.z);
+                innerCircle.name = `${prefix}WheelInnerCircle_${sideLabel}`;
+                wheelsGroup.add(innerCircle);
+              });
+              tagLayer(wheelsGroup, 'guides', 0x58a6ff);
+            }
+
+            // 5. Construction Lines (Baseplate on asm, Hanger 3D Curves on steeringRigOffset!)
+            this._buildMidlineAndConstruction(THREE, asm, {
+              p, kpCos, kpSin, kpOriginAsm, kpAxisVec,
+              pivotCupPos, pivotStartUnderAxle, pivotAxisDir,
+              ringT_mm, ringY_mm, ringZ_mm,
+              hangerParent: steeringRigOffset,
+              steeringAxisVec
+            });
+            if (prefix) {
+              asm.traverse((child) => {
+                const l = child.userData?.cadLayer;
+                if ((l === 'midline' || l === 'construction' || l === 'baseplate_construction' || l === 'hanger_construction') && child.userData.partName && !child.userData.partName.startsWith(prefix)) {
+                  child.userData.partName = prefix + child.userData.partName;
+                }
+              });
+            }
+
+            if (this.steerAngleDeg) {
+              this.setSteerAngle(this.steerAngleDeg);
+            }
+
+            if (!p.flippedForPhoto) {
+              const totalHeight = (p.axleHeight + p.wheelDiameter * 0.5) * MM;
+              asm.rotation.z = Math.PI;
+              asm.position.y = totalHeight;
+            }
+
+            if (opts.scale !== undefined) {
+              root.scale.setScalar(opts.scale);
+            }
+
+            root.userData.getSnapPoints = () => this.getSnapPoints(THREE, prefix);
+            root.userData.getLayerSpecs = () => TruckBlockout.getLayerSpecs();
+
+            this.rootGroup = root;
+            return root;
           }
+  getSnapPoints(THREE, labelPrefix = '') {
+          if (!this.assemblyGroup || !THREE) return [];
+          this.assemblyGroup.updateMatrixWorld(true);
+
+          const MM = 0.001;
+          const p = this.params;
+          const bW = p.baseWidth * MM;
+          const bL = p.baseLength * MM;
+          const bHalfL = p.baseLength * 0.5;
+          const bT = p.baseThick * MM;
+          const kpAngleRad = (p.kingpinAngleDeg * Math.PI) / 180;
+          const kpCos = Math.cos(kpAngleRad);
+          const kpSin = Math.sin(kpAngleRad);
+          const kpBaseZ = p.kingpinBaseZ * MM;
+          const kpLen = p.kingpinLength * MM;
+          const kpSeatH = p.kingpinSeatH * MM;
+          const ringT_mm = this.getComputedRingCenterT();
+          const ringT = ringT_mm * MM;
+          const ringY_mm = p.baseThick + ringT_mm * kpCos;
+          const ringZ_mm = p.kingpinBaseZ + ringT_mm * kpSin;
+          const axleY = p.axleHeight * MM;
+          const axleZ = p.axleOffsetZ * MM;
+          const halfHanger = (p.hangerWidth * 0.5) * MM;
+          const halfAxle = (p.axleLength * 0.5) * MM;
+          const bx = (p.boltSpacingX * 0.5) * MM;
+          const bz = (p.boltSpacingZ * 0.5) * MM;
+
+          const pivZ = p.pivotCupZ;
+          const pivY = p.pivotCupY;
+          const pivotCupPos = new THREE.Vector3(0, pivY * MM, pivZ * MM);
+          const pivotStartUnderAxle = new THREE.Vector3(0, axleY - 2.5 * MM, axleZ + 0.5 * MM);
+          const pivotAxisDir = new THREE.Vector3().subVectors(pivotStartUnderAxle, pivotCupPos).normalize();
+
+          const kpTopY = p.baseThick + p.kingpinSeatH * kpCos;
+          const kpTopZ = p.kingpinBaseZ + p.kingpinSeatH * kpSin;
+          const zValley = Math.max(kpTopZ + 11.5, (kpTopZ + pivZ) * 0.52);
+          const yValley = p.baseThick + (p.kingpinSeatH - (zValley - p.kingpinBaseZ) * kpSin) / kpCos;
+          const pivPeakZ = pivZ + 4.5;
+          const pivPeakY = pivY + 2.2;
+
+          const pivTipY = pivY - 5.2 * pivotAxisDir.y;
+          const pivTipZ = pivZ - 5.2 * pivotAxisDir.z;
+          const pivNeckY = pivY + 3.2;
+          const pivNeckZ = pivZ + 0.2;
+          const pfTopY = p.axleHeight - 0.5;
+          const pfTopZ = p.axleOffsetZ + p.hangerCenterR * 0.88;
+          const pfBotY = pivNeckY;
+          const pfBotZ = pivNeckZ + 4.8;
+
+          const washerT = 1.6;
+          const botStartMM = p.kingpinSeatH + washerT;
+          const topStartMM = ringT_mm + p.ringThick * 0.5 * 0.55;
+          const topWasherMM = topStartMM + p.topBushingH;
+
+          const toW = (x, y, z) => {
+            const v = new THREE.Vector3(x, y, z).applyMatrix4(this.assemblyGroup.matrixWorld);
+            return [v.x, v.y, v.z];
+          };
+          const toWmm = (xmm, ymm, zmm) => toW(xmm * MM, ymm * MM, zmm * MM);
+
+          const kpPt = (t) => toW(0, bT + t * kpCos, kpBaseZ + t * kpSin);
+          const kpOffMM = (tMM, fwdMM) => toWmm(
+            0,
+            p.baseThick + tMM * kpCos - fwdMM * kpSin,
+            p.kingpinBaseZ + tMM * kpSin + fwdMM * kpCos
+          );
+
+          const rawPts = [
+            // --- X = 0 MIDLINE LANDMARKS (Baseplate & Spine) ---
+            { label: 'Midline Base Origin', kind: 'midline', onMidline: true, point: toW(0, 0, 0) },
+            { label: 'Midline Base Top Center', kind: 'midline', onMidline: true, point: toW(0, bT, 0) },
+            { label: 'Midline Base Rear Bottom', kind: 'midline', onMidline: true, point: toWmm(0, 0, -bHalfL) },
+            { label: 'Midline Base Rear Top', kind: 'midline', onMidline: true, point: toWmm(0, p.baseThick, -bHalfL) },
+            { label: 'Midline Base Front Bottom', kind: 'midline', onMidline: true, point: toWmm(0, 0, bHalfL) },
+            { label: 'Midline Base Front Top', kind: 'midline', onMidline: true, point: toWmm(0, p.baseThick, bHalfL) },
+            { label: 'Midline Spine Valley Bottom', kind: 'midline', onMidline: true, point: toWmm(0, yValley, zValley) },
+            { label: 'Midline Pivot Tower Peak', kind: 'midline', onMidline: true, point: toWmm(0, pivPeakY, pivPeakZ) },
+            { label: 'Midline Pivot Cup Center', kind: 'midline', onMidline: true, point: toWmm(0, pivY, pivZ) },
+            { label: 'Midline Pivot Cup Bottom', kind: 'midline', onMidline: true, point: toWmm(0, pivY - 6.0 * pivotAxisDir.y, pivZ - 6.0 * pivotAxisDir.z) },
+
+            // --- X = 0 MIDLINE LANDMARKS (Kingpin, Washers, Bushings, Collar) ---
+            { label: 'Midline Kingpin Base', kind: 'midline', onMidline: true, point: kpPt(0) },
+            { label: 'Midline Kingpin Seat Center', kind: 'midline', onMidline: true, point: kpPt(kpSeatH) },
+            { label: 'Midline Kingpin Seat Back', kind: 'midline', onMidline: true, point: kpOffMM(p.kingpinSeatH, -11.0) },
+            { label: 'Midline Kingpin Seat Front', kind: 'midline', onMidline: true, point: kpOffMM(p.kingpinSeatH, 11.0) },
+            { label: 'Midline Bottom Bushing Mid', kind: 'midline', onMidline: true, point: kpOffMM(botStartMM + p.bottomBushingH * 0.5, 0) },
+            { label: 'Midline Bottom Bushing Back', kind: 'midline', onMidline: true, point: kpOffMM(botStartMM + p.bottomBushingH * 0.5, -p.bottomBushingR) },
+            { label: 'Midline Bottom Bushing Front', kind: 'midline', onMidline: true, point: kpOffMM(botStartMM + p.bottomBushingH * 0.5, p.bottomBushingR) },
+            { label: 'Midline Collar Ring Center', kind: 'midline', onMidline: true, point: kpPt(ringT) },
+            { label: 'Midline Collar Ring Back Rim', kind: 'midline', onMidline: true, point: kpOffMM(ringT_mm, -p.ringOuterR) },
+            { label: 'Midline Collar Ring Front Rim', kind: 'midline', onMidline: true, point: kpOffMM(ringT_mm, p.ringOuterR) },
+            { label: 'Midline Top Bushing Mid', kind: 'midline', onMidline: true, point: kpOffMM(topStartMM + p.topBushingH * 0.5, 0) },
+            { label: 'Midline Top Washer Center', kind: 'midline', onMidline: true, point: kpOffMM(topWasherMM, 0) },
+            { label: 'Midline Kingpin Top Tip', kind: 'midline', onMidline: true, point: kpPt(kpLen) },
+
+            // --- X = 0 MIDLINE LANDMARKS (Hanger, Throat, Arch, Axle) ---
+            { label: 'Midline Axle Center', kind: 'midline', onMidline: true, point: toW(0, axleY, axleZ) },
+            { label: 'Midline Hanger Top Crown', kind: 'midline', onMidline: true, point: toWmm(0, p.axleHeight + p.hangerCenterR - 0.45, p.axleOffsetZ) },
+            { label: 'Midline Hanger Back', kind: 'midline', onMidline: true, point: toWmm(0, p.axleHeight, p.axleOffsetZ - p.hangerCenterR) },
+            { label: 'Midline Pivot Throat Top', kind: 'midline', onMidline: true, point: toWmm(0, pfTopY, pfTopZ) },
+            { label: 'Midline Pivot Throat Mid', kind: 'midline', onMidline: true, point: toWmm(0, (pfTopY + pfBotY) * 0.5, (pfTopZ + pfBotZ) * 0.5) },
+            { label: 'Midline Pivot Throat Base', kind: 'midline', onMidline: true, point: toWmm(0, pfBotY, pfBotZ) },
+            { label: 'Midline Pivot Pin Tip', kind: 'midline', onMidline: true, point: toWmm(0, pivTipY, pivTipZ) },
+            { label: 'Midline Arch Underside', kind: 'midline', onMidline: true, point: toWmm(0, (ringY_mm + 1.0 + pivNeckY + 5.5) * 0.5, (ringZ_mm + 13.5 + pivNeckZ - 4.5) * 0.5) },
+
+            // --- LATERAL AXLE, HANGER, WING, BOLT, CORNER & WHEEL LANDMARKS ---
+            { label: 'Axle Left Tip', kind: 'axle', point: toW(-halfAxle, axleY, axleZ) },
+            { label: 'Axle Right Tip', kind: 'axle', point: toW(halfAxle, axleY, axleZ) },
+            { label: 'Hanger Left Shoulder', kind: 'hanger', point: toW(-halfHanger, axleY, axleZ) },
+            { label: 'Hanger Right Shoulder', kind: 'hanger', point: toW(halfHanger, axleY, axleZ) },
+            { label: 'Hanger Left Shoulder Top', kind: 'hanger', point: toWmm(-p.hangerWidth * 0.5, p.axleHeight + p.hangerEndR * 0.8, p.axleOffsetZ) },
+            { label: 'Hanger Right Shoulder Top', kind: 'hanger', point: toWmm(p.hangerWidth * 0.5, p.axleHeight + p.hangerEndR * 0.8, p.axleOffsetZ) },
+            { label: 'Wing Buttress Left', kind: 'hanger', point: toWmm(-p.wingSpanX, p.axleHeight, p.axleOffsetZ) },
+            { label: 'Wing Buttress Right', kind: 'hanger', point: toWmm(p.wingSpanX, p.axleHeight, p.axleOffsetZ) },
+            { label: 'Wheel Center Left', kind: 'wheel', point: toWmm(-p.wheelCenterOffsetX, p.axleHeight, p.axleOffsetZ) },
+            { label: 'Wheel Center Right', kind: 'wheel', point: toWmm(p.wheelCenterOffsetX, p.axleHeight, p.axleOffsetZ) },
+            { label: 'Mount Bolt FL', kind: 'bolt', point: toW(-bx, bT, bz) },
+            { label: 'Mount Bolt FR', kind: 'bolt', point: toW(bx, bT, bz) },
+            { label: 'Mount Bolt RL', kind: 'bolt', point: toW(-bx, bT, -bz) },
+            { label: 'Mount Bolt RR', kind: 'bolt', point: toW(bx, bT, -bz) },
+            { label: 'Baseplate Corner FL', kind: 'corner', point: toW(-bW * 0.5, bT, bL * 0.5) },
+            { label: 'Baseplate Corner FR', kind: 'corner', point: toW(bW * 0.5, bT, bL * 0.5) },
+            { label: 'Baseplate Corner RL', kind: 'corner', point: toW(-bW * 0.5, bT, -bL * 0.5) },
+            { label: 'Baseplate Corner RR', kind: 'corner', point: toW(bW * 0.5, bT, -bL * 0.5) }
+          ];
+
+          return labelPrefix
+            ? rawPts.map((it) => ({ ...it, label: `${labelPrefix}${it.label}` }))
+            : rawPts;
         }
-
-        if (!p.flippedForPhoto) {
-          const totalHeight = (p.axleHeight + p.wheelDiameter * 0.5) * MM;
-          asm.rotation.z = Math.PI;
-          asm.position.y = totalHeight;
-        }
-
-        if (opts.scale !== undefined) {
-          root.scale.setScalar(opts.scale);
-        }
-
-        root.userData.getSnapPoints = () => this.getSnapPoints(THREE);
-        root.userData.getLayerSpecs = () => TruckBlockout.getLayerSpecs();
-
-        this.rootGroup = root;
-        return root;
-      }
-  getSnapPoints(THREE) {
-        if (!this.assemblyGroup || !THREE) return [];
-        this.assemblyGroup.updateMatrixWorld(true);
-
-        const MM = 0.001;
-        const p = this.params;
-        const bW = p.baseWidth * MM;
-        const bL = p.baseLength * MM;
-        const bHalfL = p.baseLength * 0.5;
-        const bT = p.baseThick * MM;
-        const kpAngleRad = (p.kingpinAngleDeg * Math.PI) / 180;
-        const kpCos = Math.cos(kpAngleRad);
-        const kpSin = Math.sin(kpAngleRad);
-        const kpBaseZ = p.kingpinBaseZ * MM;
-        const kpLen = p.kingpinLength * MM;
-        const kpSeatH = p.kingpinSeatH * MM;
-        const ringT_mm = this.getComputedRingCenterT();
-        const ringT = ringT_mm * MM;
-        const ringY_mm = p.baseThick + ringT_mm * kpCos;
-        const ringZ_mm = p.kingpinBaseZ + ringT_mm * kpSin;
-        const axleY = p.axleHeight * MM;
-        const axleZ = p.axleOffsetZ * MM;
-        const halfHanger = (p.hangerWidth * 0.5) * MM;
-        const halfAxle = (p.axleLength * 0.5) * MM;
-        const bx = (p.boltSpacingX * 0.5) * MM;
-        const bz = (p.boltSpacingZ * 0.5) * MM;
-
-        const pivZ = p.pivotCupZ;
-        const pivY = p.pivotCupY;
-        const pivotCupPos = new THREE.Vector3(0, pivY * MM, pivZ * MM);
-        const pivotStartUnderAxle = new THREE.Vector3(0, axleY - 2.5 * MM, axleZ + 0.5 * MM);
-        const pivotAxisDir = new THREE.Vector3().subVectors(pivotStartUnderAxle, pivotCupPos).normalize();
-
-        const kpTopY = p.baseThick + p.kingpinSeatH * kpCos;
-        const kpTopZ = p.kingpinBaseZ + p.kingpinSeatH * kpSin;
-        const zValley = Math.max(kpTopZ + 11.5, (kpTopZ + pivZ) * 0.52);
-        const yValley = p.baseThick + (p.kingpinSeatH - (zValley - p.kingpinBaseZ) * kpSin) / kpCos;
-        const pivPeakZ = pivZ + 4.5;
-        const pivPeakY = pivY + 2.2;
-
-        const pivTipY = pivY - 5.2 * pivotAxisDir.y;
-        const pivTipZ = pivZ - 5.2 * pivotAxisDir.z;
-        const pivNeckY = pivY + 3.2;
-        const pivNeckZ = pivZ + 0.2;
-        const pfTopY = p.axleHeight - 0.5;
-        const pfTopZ = p.axleOffsetZ + p.hangerCenterR * 0.88;
-        const pfBotY = pivNeckY;
-        const pfBotZ = pivNeckZ + 4.8;
-
-        const washerT = 1.6;
-        const botStartMM = p.kingpinSeatH + washerT;
-        const topStartMM = ringT_mm + p.ringThick * 0.5 * 0.55;
-        const topWasherMM = topStartMM + p.topBushingH;
-
-        const toW = (x, y, z) => {
-          const v = new THREE.Vector3(x, y, z).applyMatrix4(this.assemblyGroup.matrixWorld);
-          return [v.x, v.y, v.z];
-        };
-        const toWmm = (xmm, ymm, zmm) => toW(xmm * MM, ymm * MM, zmm * MM);
-
-        const kpPt = (t) => toW(0, bT + t * kpCos, kpBaseZ + t * kpSin);
-        const kpOffMM = (tMM, fwdMM) => toWmm(
-          0,
-          p.baseThick + tMM * kpCos - fwdMM * kpSin,
-          p.kingpinBaseZ + tMM * kpSin + fwdMM * kpCos
-        );
-
-        const pts = [
-          // --- X = 0 MIDLINE LANDMARKS (Baseplate & Spine) ---
-          { label: 'Midline Base Origin', kind: 'midline', onMidline: true, point: toW(0, 0, 0) },
-          { label: 'Midline Base Top Center', kind: 'midline', onMidline: true, point: toW(0, bT, 0) },
-          { label: 'Midline Base Rear Bottom', kind: 'midline', onMidline: true, point: toWmm(0, 0, -bHalfL) },
-          { label: 'Midline Base Rear Top', kind: 'midline', onMidline: true, point: toWmm(0, p.baseThick, -bHalfL) },
-          { label: 'Midline Base Front Bottom', kind: 'midline', onMidline: true, point: toWmm(0, 0, bHalfL) },
-          { label: 'Midline Base Front Top', kind: 'midline', onMidline: true, point: toWmm(0, p.baseThick, bHalfL) },
-          { label: 'Midline Spine Valley Bottom', kind: 'midline', onMidline: true, point: toWmm(0, yValley, zValley) },
-          { label: 'Midline Pivot Tower Peak', kind: 'midline', onMidline: true, point: toWmm(0, pivPeakY, pivPeakZ) },
-          { label: 'Midline Pivot Cup Center', kind: 'midline', onMidline: true, point: toWmm(0, pivY, pivZ) },
-          { label: 'Midline Pivot Cup Bottom', kind: 'midline', onMidline: true, point: toWmm(0, pivY - 6.0 * pivotAxisDir.y, pivZ - 6.0 * pivotAxisDir.z) },
-
-          // --- X = 0 MIDLINE LANDMARKS (Kingpin, Washers, Bushings, Collar) ---
-          { label: 'Midline Kingpin Base', kind: 'midline', onMidline: true, point: kpPt(0) },
-          { label: 'Midline Kingpin Seat Center', kind: 'midline', onMidline: true, point: kpPt(kpSeatH) },
-          { label: 'Midline Kingpin Seat Back', kind: 'midline', onMidline: true, point: kpOffMM(p.kingpinSeatH, -11.0) },
-          { label: 'Midline Kingpin Seat Front', kind: 'midline', onMidline: true, point: kpOffMM(p.kingpinSeatH, 11.0) },
-          { label: 'Midline Bottom Bushing Mid', kind: 'midline', onMidline: true, point: kpOffMM(botStartMM + p.bottomBushingH * 0.5, 0) },
-          { label: 'Midline Bottom Bushing Back', kind: 'midline', onMidline: true, point: kpOffMM(botStartMM + p.bottomBushingH * 0.5, -p.bottomBushingR) },
-          { label: 'Midline Bottom Bushing Front', kind: 'midline', onMidline: true, point: kpOffMM(botStartMM + p.bottomBushingH * 0.5, p.bottomBushingR) },
-          { label: 'Midline Collar Ring Center', kind: 'midline', onMidline: true, point: kpPt(ringT) },
-          { label: 'Midline Collar Ring Back Rim', kind: 'midline', onMidline: true, point: kpOffMM(ringT_mm, -p.ringOuterR) },
-          { label: 'Midline Collar Ring Front Rim', kind: 'midline', onMidline: true, point: kpOffMM(ringT_mm, p.ringOuterR) },
-          { label: 'Midline Top Bushing Mid', kind: 'midline', onMidline: true, point: kpOffMM(topStartMM + p.topBushingH * 0.5, 0) },
-          { label: 'Midline Top Washer Center', kind: 'midline', onMidline: true, point: kpOffMM(topWasherMM, 0) },
-          { label: 'Midline Kingpin Top Tip', kind: 'midline', onMidline: true, point: kpPt(kpLen) },
-
-          // --- X = 0 MIDLINE LANDMARKS (Hanger, Throat, Arch, Axle) ---
-          { label: 'Midline Axle Center', kind: 'midline', onMidline: true, point: toW(0, axleY, axleZ) },
-          { label: 'Midline Hanger Top Crown', kind: 'midline', onMidline: true, point: toWmm(0, p.axleHeight + p.hangerCenterR - 0.45, p.axleOffsetZ) },
-          { label: 'Midline Hanger Back', kind: 'midline', onMidline: true, point: toWmm(0, p.axleHeight, p.axleOffsetZ - p.hangerCenterR) },
-          { label: 'Midline Pivot Throat Top', kind: 'midline', onMidline: true, point: toWmm(0, pfTopY, pfTopZ) },
-          { label: 'Midline Pivot Throat Mid', kind: 'midline', onMidline: true, point: toWmm(0, (pfTopY + pfBotY) * 0.5, (pfTopZ + pfBotZ) * 0.5) },
-          { label: 'Midline Pivot Throat Base', kind: 'midline', onMidline: true, point: toWmm(0, pfBotY, pfBotZ) },
-          { label: 'Midline Pivot Pin Tip', kind: 'midline', onMidline: true, point: toWmm(0, pivTipY, pivTipZ) },
-          { label: 'Midline Arch Underside', kind: 'midline', onMidline: true, point: toWmm(0, (ringY_mm + 1.0 + pivNeckY + 5.5) * 0.5, (ringZ_mm + 13.5 + pivNeckZ - 4.5) * 0.5) },
-
-          // --- LATERAL AXLE, HANGER, WING, BOLT, CORNER & WHEEL LANDMARKS ---
-          { label: 'Axle Left Tip', kind: 'axle', point: toW(-halfAxle, axleY, axleZ) },
-          { label: 'Axle Right Tip', kind: 'axle', point: toW(halfAxle, axleY, axleZ) },
-          { label: 'Hanger Left Shoulder', kind: 'hanger', point: toW(-halfHanger, axleY, axleZ) },
-          { label: 'Hanger Right Shoulder', kind: 'hanger', point: toW(halfHanger, axleY, axleZ) },
-          { label: 'Hanger Left Shoulder Top', kind: 'hanger', point: toWmm(-p.hangerWidth * 0.5, p.axleHeight + p.hangerEndR * 0.8, p.axleOffsetZ) },
-          { label: 'Hanger Right Shoulder Top', kind: 'hanger', point: toWmm(p.hangerWidth * 0.5, p.axleHeight + p.hangerEndR * 0.8, p.axleOffsetZ) },
-          { label: 'Wing Buttress Left', kind: 'hanger', point: toWmm(-p.wingSpanX, p.axleHeight, p.axleOffsetZ) },
-          { label: 'Wing Buttress Right', kind: 'hanger', point: toWmm(p.wingSpanX, p.axleHeight, p.axleOffsetZ) },
-          { label: 'Wheel Center Left', kind: 'wheel', point: toWmm(-p.wheelCenterOffsetX, p.axleHeight, p.axleOffsetZ) },
-          { label: 'Wheel Center Right', kind: 'wheel', point: toWmm(p.wheelCenterOffsetX, p.axleHeight, p.axleOffsetZ) },
-          { label: 'Mount Bolt FL', kind: 'bolt', point: toW(-bx, bT, bz) },
-          { label: 'Mount Bolt FR', kind: 'bolt', point: toW(bx, bT, bz) },
-          { label: 'Mount Bolt RL', kind: 'bolt', point: toW(-bx, bT, -bz) },
-          { label: 'Mount Bolt RR', kind: 'bolt', point: toW(bx, bT, -bz) },
-          { label: 'Baseplate Corner FL', kind: 'corner', point: toW(-bW * 0.5, bT, bL * 0.5) },
-          { label: 'Baseplate Corner FR', kind: 'corner', point: toW(bW * 0.5, bT, bL * 0.5) },
-          { label: 'Baseplate Corner RL', kind: 'corner', point: toW(-bW * 0.5, bT, -bL * 0.5) },
-          { label: 'Baseplate Corner RR', kind: 'corner', point: toW(bW * 0.5, bT, -bL * 0.5) }
-        ];
-
-        return pts;
-      }
 
   static getLayerSpecs() {
-      return [
-        { id: 'surfaces', label: 'Outer Surfaces', mode: 'solid', opacity: 1.0, visible: true, wireColor: 0x00f2fe, allowMode: true },
-        { id: 'hardware', label: 'Hardware & Bushings', mode: 'solid', opacity: 1.0, visible: true, wireColor: 0xff5e7e, allowMode: true },
-        { id: 'guides', label: 'Wheels & Deck', mode: 'solid', opacity: 1.0, visible: true, wireColor: 0x58a6ff, allowMode: false }
-      ];
-    }
+          return [
+            { id: 'surfaces', label: 'Baseplate Surface (Alum)', mode: 'wireframe', opacity: 0.94, visible: true, wireColor: 0x38bdf8, allowMode: true },
+            { id: 'hanger_surface', label: 'Hanger Surface (Alum)', mode: 'wireframe', opacity: 0.94, visible: true, wireColor: 0xfacc15, allowMode: true },
+            { id: 'hanger_construction', label: 'Hanger 3D Curves', mode: 'solid', opacity: 0.90, visible: true, wireColor: 0xfacc15, allowMode: false },
+            { id: 'baseplate_construction', label: 'Baseplate 3D Lines', mode: 'solid', opacity: 0.95, visible: false, wireColor: 0x00f2fe, allowMode: false },
+            { id: 'midline', label: 'X=0 Centerline Contour', mode: 'solid', opacity: 1.0, visible: false, wireColor: 0x00ffaa, allowMode: false },
+            { id: 'hardware', label: 'Kingpin, Screws & Axle', mode: 'solid', opacity: 1.0, visible: true, wireColor: 0xff5e7e, allowMode: true },
+            { id: 'construction', label: 'Construction Axes', mode: 'solid', opacity: 0.65, visible: true, wireColor: 0xff9f43, allowMode: false },
+            { id: 'guides', label: 'Wheel Guides', mode: 'solid', opacity: 0.50, visible: true, wireColor: 0x58a6ff, allowMode: false }
+          ];
+        }
   _buildMidlineAndConstruction(THREE, asm, ctx) {
-      const { p, kpCos, kpSin, kpOriginAsm, kpAxisVec, pivotCupPos, pivotStartUnderAxle, pivotAxisDir, ringT_mm, ringY_mm, ringZ_mm } = ctx;
-      const MM = 0.001;
-      const bHalfL = p.baseLength * 0.5;
-      const bT = p.baseThick;
-      const kpBaseZ = p.kingpinBaseZ;
-      const kpSeatH = p.kingpinSeatH;
-      const kpLen = p.kingpinLength;
-      const pivZ = p.pivotCupZ;
-      const pivY = p.pivotCupY;
+        const { p, kpCos, kpSin, kpOriginAsm, kpAxisVec, pivotCupPos, pivotStartUnderAxle, pivotAxisDir, ringY_mm, ringZ_mm, hangerParent, steeringAxisVec } = ctx;
+        const MM = 0.001;
+        const bHalfW = p.baseWidth * 0.5;
+        const bHalfL = p.baseLength * 0.5;
+        const bT = p.baseThick;
+        const rPlan = Math.max(0.5, Math.min(10, p.baseCornerR || 4.2));
+        const rBot = Math.max(0, Math.min(1.5, p.baseBottomFilletR ?? 0.4));
+        const rTop = Math.max(0.2, Math.min(bT * 0.65, p.baseTopFilletR ?? 1.8));
+        const bx = p.boltSpacingX * 0.5;
+        const bz = p.boltSpacingZ * 0.5;
+        const kpBaseZ = p.kingpinBaseZ;
+        const kpSeatH = p.kingpinSeatH;
+        const kpLen = p.kingpinLength;
 
-      const kpTopY = bT + kpSeatH * kpCos;
-      const kpTopZ = kpBaseZ + kpSeatH * kpSin;
-      const zValley = Math.max(kpTopZ + 11.5, (kpTopZ + pivZ) * 0.52);
-      const yValley = bT + (kpSeatH - (zValley - kpBaseZ) * kpSin) / kpCos;
-      const pivPeakZ = pivZ + 4.5;
-      const pivPeakY = pivY + 2.2;
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-      const midGroup = new THREE.Group();
-      midGroup.name = 'MidlineConstructionGroup';
-      midGroup.userData.cadLayer = 'midline';
-      asm.add(midGroup);
+        const tangentToEdgeCircle = (py, pz, cy, cz, R, side) => {
+          const dy = py - cy;
+          const dz = pz - cz;
+          const d = Math.hypot(dy, dz);
+          const phi = Math.atan2(dy, dz);
+          const beta = d > R + 1e-4 ? Math.acos(clamp(R / d, -1, 1)) : 0;
+          const alpha = side > 0 ? (phi - beta) : (phi + beta);
+          return {
+            y: cy + R * Math.sin(alpha),
+            z: cz + R * Math.cos(alpha),
+            alpha
+          };
+        };
 
-      const makeLine = (ptsArr, hex, opacity = 0.95, name = 'MidlineCurve', layer = 'midline', pickable = true) => {
-        const vecs = ptsArr.map(([x, y, z]) => new THREE.Vector3(x * MM, y * MM, z * MM));
-        const geo = new THREE.BufferGeometry().setFromPoints(vecs);
-        const mat = new THREE.LineBasicMaterial({ color: hex, transparent: opacity < 1, opacity });
-        const ln = new THREE.Line(geo, mat);
-        ln.name = name;
-        ln.userData.cadLayer = layer;
-        ln.userData.partName = name;
-        ln.userData.isPickable = pickable;
-        return ln;
-      };
+        const sampleCircleArcYZ = (xMM, cy, cz, R, aStart, aEnd, segs = 10) => {
+          const out = [];
+          for (let i = 0; i <= segs; i++) {
+            const a = aStart + ((aEnd - aStart) * i) / segs;
+            out.push([xMM, cy + R * Math.sin(a), cz + R * Math.cos(a)]);
+          }
+          return out;
+        };
 
-      const spineProfilePts = [
-        [0, 0, -bHalfL],
-        [0, bT, -bHalfL],
-        [0, kpTopY, kpTopZ - 11.0],
-        [0, kpTopY, kpTopZ],
-        [0, yValley, zValley],
-        [0, pivPeakY, pivPeakZ],
-        [0, bT, bHalfL],
-        [0, 0, bHalfL],
-        [0, 0, -bHalfL]
-      ];
-      midGroup.add(makeLine(spineProfilePts, 0x00ffaa, 0.96, 'MidlineSpineProfile', 'midline', true));
+        const filletCornerYZ = (A, B, C, radius, segs = 10) => {
+          const v1y = A[0] - B[0], v1z = A[1] - B[1];
+          const v2y = C[0] - B[0], v2z = C[1] - B[1];
+          const l1 = Math.hypot(v1y, v1z) || 1;
+          const l2 = Math.hypot(v2y, v2z) || 1;
+          const u1y = v1y / l1, u1z = v1z / l1;
+          const u2y = v2y / l2, u2z = v2z / l2;
+          const dot = clamp(u1y * u2y + u1z * u2z, -0.9999, 0.9999);
+          const halfAng = Math.acos(dot) * 0.5;
+          const tanH = Math.tan(halfAng);
+          if (tanH < 1e-4 || radius < 1e-4) return { t1: B, t2: B, arc: [B] };
 
-      const axleY = p.axleHeight;
-      const axleZ = p.axleOffsetZ;
-      const cR = p.hangerCenterR;
-      const pivTipY = pivY - 5.2 * pivotAxisDir.y;
-      const pivTipZ = pivZ - 5.2 * pivotAxisDir.z;
-      const pivNeckY = pivY + 3.2;
-      const pivNeckZ = pivZ + 0.2;
-      const pfTopY = axleY - 0.5;
-      const pfTopZ = axleZ + cR * 0.88;
-      const pfBotY = pivNeckY;
-      const pfBotZ = pivNeckZ + 4.8;
-      const collarBackY = ringY_mm + p.ringOuterR * kpSin;
-      const collarBackZ = ringZ_mm - p.ringOuterR * kpCos;
-      const collarFrontY = ringY_mm - p.ringOuterR * kpSin;
-      const collarFrontZ = ringZ_mm + p.ringOuterR * kpCos;
+          const tDist = Math.min(radius / tanH, l1 * 0.42, l2 * 0.42);
+          const rAct = tDist * tanH;
+          const t1 = [B[0] + u1y * tDist, B[1] + u1z * tDist];
+          const t2 = [B[0] + u2y * tDist, B[1] + u2z * tDist];
 
-      const hangerMidPts = [
-        [0, axleY + cR - 0.45, axleZ],
-        [0, pfTopY, pfTopZ],
-        [0, pfBotY, pfBotZ],
-        [0, pivTipY, pivTipZ],
-        [0, pivNeckY + 5.5, pivNeckZ - 4.5],
-        [0, ringY_mm + 1.0, ringZ_mm + 13.5],
-        [0, collarFrontY, collarFrontZ],
-        [0, collarBackY, collarBackZ],
-        [0, axleY, axleZ - cR],
-        [0, axleY + cR - 0.45, axleZ]
-      ];
-      midGroup.add(makeLine(hangerMidPts, 0xfde047, 0.94, 'MidlineHangerProfile', 'midline', true));
+          const by = u1y + u2y, bz = u1z + u2z;
+          const bLen = Math.hypot(by, bz) || 1;
+          const distCenter = rAct / Math.sin(halfAng);
+          const oy = B[0] + (by / bLen) * distCenter;
+          const oz = B[1] + (bz / bLen) * distCenter;
 
-      const frameH = p.axleHeight + p.wheelDiameter * 0.5 + 8;
-      const frameZ0 = -bHalfL - 10;
-      const frameZ1 = bHalfL + 10;
-      midGroup.add(makeLine([
-        [0, 0, frameZ0], [0, 0, frameZ1],
-        [0, frameH, frameZ1], [0, frameH, frameZ0], [0, 0, frameZ0]
-      ], 0x2dd4bf, 0.34, 'MidlinePlaneFrame', 'midline', false));
+          const a1 = Math.atan2(t1[0] - oy, t1[1] - oz);
+          let a2 = Math.atan2(t2[0] - oy, t2[1] - oz);
+          let diff = a2 - a1;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
 
-      const constGroup = new THREE.Group();
-      constGroup.name = 'TruckConstructionGroup';
-      constGroup.userData.cadLayer = 'construction';
-      asm.add(constGroup);
+          const arc = [];
+          for (let i = 0; i <= segs; i++) {
+            const a = a1 + (diff * i) / segs;
+            arc.push([oy + rAct * Math.sin(a), oz + rAct * Math.cos(a)]);
+          }
+          return { t1, t2, arc };
+        };
 
-      const kpA = kpOriginAsm.clone().addScaledVector(kpAxisVec, -8 * MM);
-      const kpB = kpOriginAsm.clone().addScaledVector(kpAxisVec, (kpLen + 12) * MM);
-      const pivA = pivotCupPos.clone().addScaledVector(pivotAxisDir, -16 * MM);
-      const pivB = pivotStartUnderAxle.clone().addScaledVector(pivotAxisDir, +14 * MM);
-      const halfAxle = (p.axleLength * 0.5 + 8) * MM;
+        const sampleSmoothCurve3D = (ctrlPtsMM, segs = 36) => {
+          const vecs = ctrlPtsMM.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+          const curve = new THREE.CatmullRomCurve3(vecs, false, 'centripetal', 0.5);
+          return curve.getPoints(segs).map(v => [v.x, v.y, v.z]);
+        };
 
-      const axisPts = [
-        kpA, kpB,
-        pivA, pivB,
-        new THREE.Vector3(-halfAxle, axleY * MM, axleZ * MM),
-        new THREE.Vector3(halfAxle, axleY * MM, axleZ * MM)
-      ];
-      const axisGeo = new THREE.BufferGeometry().setFromPoints(axisPts);
-      const axisMat = new THREE.LineBasicMaterial({ color: 0xff9f43, transparent: true, opacity: 0.92 });
-      const axisLines = new THREE.LineSegments(axisGeo, axisMat);
-      axisLines.name = 'ConstructionAxes';
-      axisLines.userData.cadLayer = 'construction';
-      axisLines.userData.partName = 'ConstructionAxes';
-      constGroup.add(axisLines);
+        const seatCenterY = bT + kpSeatH * kpCos;
+        const seatCenterZ = kpBaseZ + kpSeatH * kpSin;
+        const kpPeak = [seatCenterY + 12.8 * kpSin, seatCenterZ - 12.8 * kpCos];
+        const valley = [seatCenterY - 22.3 * kpSin, seatCenterZ + 22.3 * kpCos];
 
-      const addKpRing = (tMM, rMM, colorHex, name) => {
-        const segs = 48;
-        const pts = [];
-        const cx = 0;
-        const cy = (bT + tMM * kpCos) * MM;
-        const cz = (kpBaseZ + tMM * kpSin) * MM;
-        const r = rMM * MM;
-        for (let i = 0; i <= segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          const lx = Math.cos(a) * r;
-          const lf = Math.sin(a) * r;
-          pts.push(new THREE.Vector3(
-            cx + lx,
-            cy - lf * kpSin,
-            cz + lf * kpCos
+        const pivSlope = 0.236;
+        const frontWallSlopeZPerY = -0.325;
+        const cFrontY = bT - rTop, cFrontZ = bHalfL - rTop;
+        const cRearY  = bT - rTop, cRearZ  = -(bHalfL - rTop);
+        const zFrontRef = bHalfL - 0.15;
+        const pivPeakZ = (zFrontRef - frontWallSlopeZPerY * (bT - valley[0] + pivSlope * valley[1])) / (1 - frontWallSlopeZPerY * pivSlope);
+        const pivPeakY = valley[0] + pivSlope * (pivPeakZ - valley[1]);
+        const pivPeak = [pivPeakY, pivPeakZ];
+
+        const rearTan  = tangentToEdgeCircle(kpPeak[0],  kpPeak[1],  cRearY,  cRearZ,  rTop, -1);
+        const frontTan = tangentToEdgeCircle(pivPeak[0], pivPeak[1], cFrontY, cFrontZ, rTop, +1);
+
+        const kpPeakFillet  = filletCornerYZ([rearTan.y, rearTan.z], kpPeak, valley, 2.4, 8);
+        const valleyFillet  = filletCornerYZ(kpPeak, valley, pivPeak, 2.8, 8);
+        const pivPeakFillet = filletCornerYZ(valley, pivPeak, [frontTan.y, frontTan.z], 2.1, 8);
+
+        const buildSpineProfilePts3D = (xFn, includeBottom = true) => {
+          const pts = [];
+          const pushYZ = (y, z) => pts.push([typeof xFn === 'function' ? xFn(y, z) : xFn, y, z]);
+          if (includeBottom) {
+            pushYZ(0, -bHalfL + rBot);
+            if (rBot > 0.05) {
+              for (const p3 of sampleCircleArcYZ(0, rBot, -(bHalfL - rBot), rBot, -Math.PI * 0.5, -Math.PI, 4)) pushYZ(p3[1], p3[2]);
+            }
+            pushYZ(cRearY, -bHalfL);
+          }
+          for (const p3 of sampleCircleArcYZ(0, cRearY, cRearZ, rTop, Math.PI, rearTan.alpha, 8)) pushYZ(p3[1], p3[2]);
+          for (const [yy, zz] of kpPeakFillet.arc) pushYZ(yy, zz);
+          for (const [yy, zz] of valleyFillet.arc) pushYZ(yy, zz);
+          for (const [yy, zz] of pivPeakFillet.arc) pushYZ(yy, zz);
+          for (const p3 of sampleCircleArcYZ(0, cFrontY, cFrontZ, rTop, frontTan.alpha, 0, 8)) pushYZ(p3[1], p3[2]);
+          if (includeBottom) {
+            pushYZ(rBot, bHalfL);
+            if (rBot > 0.05) {
+              for (const p3 of sampleCircleArcYZ(0, rBot, bHalfL - rBot, rBot, 0, -Math.PI * 0.5, 4)) pushYZ(p3[1], p3[2]);
+            }
+            pushYZ(0, bHalfL - rBot);
+            pushYZ(0, -bHalfL + rBot);
+          }
+          return pts;
+        };
+
+        const makeThickOrThinLine = (ptsMM, hex, widthPx = 3, opacity = 0.96, name = 'Line', layer = 'baseplate_construction', dashed = false) => {
+          const flat = [];
+          const vecs = [];
+          for (const [x, y, z] of ptsMM) {
+            flat.push(x * MM, y * MM, z * MM);
+            vecs.push(new THREE.Vector3(x * MM, y * MM, z * MM));
+          }
+          let obj;
+          if (widthPx > 1.5 && globalThis.Line2 && globalThis.LineGeometry && globalThis.LineMaterial) {
+            const geo = new globalThis.LineGeometry();
+            geo.setPositions(flat);
+            const mat = new globalThis.LineMaterial({
+              color: hex,
+              linewidth: widthPx,
+              transparent: opacity < 1,
+              opacity,
+              dashed,
+              dashScale: 1,
+              dashSize: 0.004,
+              gapSize: 0.003,
+              resolution: new THREE.Vector2(window.innerWidth || 1280, window.innerHeight || 720)
+            });
+            obj = new globalThis.Line2(geo, mat);
+            if (dashed && typeof obj.computeLineDistances === 'function') obj.computeLineDistances();
+          } else {
+            const geo = new THREE.BufferGeometry().setFromPoints(vecs);
+            const mat = dashed
+              ? new THREE.LineDashedMaterial({ color: hex, dashSize: 0.004, gapSize: 0.003, transparent: opacity < 1, opacity })
+              : new THREE.LineBasicMaterial({ color: hex, transparent: opacity < 1, opacity });
+            obj = new THREE.Line(geo, mat);
+            if (dashed && typeof obj.computeLineDistances === 'function') obj.computeLineDistances();
+          }
+          obj.name = name;
+          obj.userData.partName = name;
+          obj.userData.cadLayer = layer;
+          obj.userData.cadWireColor = hex;
+          obj.userData.isPickable = true;
+          return obj;
+        };
+
+        const makeRoundedRectPts = (halfW, halfL, cornerR, yMM, arcSegs = 8) => {
+          const r = Math.max(0.1, Math.min(cornerR, halfW - 0.2, halfL - 0.2));
+          const pts = [];
+          const corners = [
+            [ halfW - r,  halfL - r, 0,           Math.PI * 0.5],
+            [-halfW + r,  halfL - r, Math.PI*0.5, Math.PI],
+            [-halfW + r, -halfL + r, Math.PI,     Math.PI * 1.5],
+            [ halfW - r, -halfL + r, Math.PI*1.5, Math.PI * 2]
+          ];
+          for (const [cx, cz, a0, a1] of corners) {
+            for (let s = 0; s <= arcSegs; s++) {
+              const a = a0 + ((a1 - a0) * s) / arcSegs;
+              pts.push([cx + Math.cos(a) * r, yMM, cz + Math.sin(a) * r]);
+            }
+          }
+          pts.push(pts[0]);
+          return pts;
+        };
+
+        const makeCircleXZPts = (cx, yMM, cz, rMM, segs = 24) => {
+          const pts = [];
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pts.push([cx + Math.cos(a) * rMM, yMM, cz + Math.sin(a) * rMM]);
+          }
+          return pts;
+        };
+
+        // =====================================================================
+        // A. DELIBERATE 3D BASEPLATE CONSTRUCTION LINES (Stationary on asm)
+        // =====================================================================
+        const bpConst = new THREE.Group();
+        bpConst.name = 'BaseplateConstructionGroup';
+        bpConst.userData.cadLayer = 'baseplate_construction';
+        asm.add(bpConst);
+
+        const boxSegs = [];
+        const addSeg = (a, b) => {
+          boxSegs.push(new THREE.Vector3(a[0] * MM, a[1] * MM, a[2] * MM));
+          boxSegs.push(new THREE.Vector3(b[0] * MM, b[1] * MM, b[2] * MM));
+        };
+        const peakBoxY = Math.max(kpPeak[0], pivPeak[0]);
+        [0, bT].forEach((yy) => {
+          addSeg([-bHalfW, yy, -bHalfL], [ bHalfW, yy, -bHalfL]);
+          addSeg([ bHalfW, yy, -bHalfL], [ bHalfW, yy,  bHalfL]);
+          addSeg([ bHalfW, yy,  bHalfL], [-bHalfW, yy,  bHalfL]);
+          addSeg([-bHalfW, yy,  bHalfL], [-bHalfW, yy, -bHalfL]);
+        });
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+          addSeg([sx * bHalfW, 0, sz * bHalfL], [sx * bHalfW, bT, sz * bHalfL]);
+        });
+        const twB = p.towerBaseWidth * 0.5;
+        addSeg([-twB, peakBoxY, -bHalfL], [ twB, peakBoxY, -bHalfL]);
+        addSeg([ twB, peakBoxY, -bHalfL], [ twB, peakBoxY,  bHalfL]);
+        addSeg([ twB, peakBoxY,  bHalfL], [-twB, peakBoxY,  bHalfL]);
+        addSeg([-twB, peakBoxY,  bHalfL], [-twB, peakBoxY, -bHalfL]);
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+          addSeg([sx * twB, bT, sz * bHalfL], [sx * twB, peakBoxY, sz * bHalfL]);
+        });
+        const bboxLines = new THREE.LineSegments(
+          new THREE.BufferGeometry().setFromPoints(boxSegs),
+          new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.42 })
+        );
+        bboxLines.name = 'Baseplate_BoundingBox';
+        bboxLines.userData.partName = 'Baseplate_BoundingBox';
+        bboxLines.userData.cadLayer = 'baseplate_construction';
+        bpConst.add(bboxLines);
+
+        bpConst.add(makeThickOrThinLine(makeRoundedRectPts(bHalfW - rBot, bHalfL - rBot, rPlan, 0, 10), 0x38bdf8, 3.0, 0.96, 'Baseplate_BottomContour_Y0', 'baseplate_construction'));
+        bpConst.add(makeThickOrThinLine(makeRoundedRectPts(bHalfW, bHalfL, rPlan, rBot, 10), 0x0284c7, 1.5, 0.50, 'Baseplate_WallLowerTangent', 'baseplate_construction'));
+        bpConst.add(makeThickOrThinLine(makeRoundedRectPts(bHalfW, bHalfL, rPlan, bT - rTop, 10), 0x0ea5e9, 2.0, 0.68, 'Baseplate_WallUpperTangent', 'baseplate_construction'));
+        bpConst.add(makeThickOrThinLine(makeRoundedRectPts(bHalfW - rTop, bHalfL - rTop, Math.max(0.8, rPlan - rTop * 0.45), bT, 10), 0x00f2fe, 3.0, 0.96, 'Baseplate_TopContour_Y6', 'baseplate_construction'));
+
+        const screwHoleR = 2.65;
+        const screwGrp = new THREE.Group();
+        screwGrp.name = 'Baseplate_ScrewGuides';
+        screwGrp.userData.partName = 'Baseplate_ScrewGuides';
+        screwGrp.userData.cadLayer = 'baseplate_construction';
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) => {
+          const x = sx * bx, z = sz * bz;
+          screwGrp.add(makeThickOrThinLine(makeCircleXZPts(x, 0, z, screwHoleR, 20), 0xfacc15, 2.0, 0.9, `ScrewHoleBot_${i + 1}`, 'baseplate_construction'));
+          screwGrp.add(makeThickOrThinLine(makeCircleXZPts(x, bT, z, screwHoleR, 20), 0xfacc15, 2.0, 0.9, `ScrewHoleTop_${i + 1}`, 'baseplate_construction'));
+          screwGrp.add(makeThickOrThinLine([[x, -3.5, z], [x, bT + 9.5, z]], 0xf59e0b, 1.5, 0.75, `ScrewAxis_${i + 1}`, 'baseplate_construction', true));
+        });
+        bpConst.add(screwGrp);
+
+        const hwFlange = p.towerBaseWidth * 0.5;
+        const hwTop = p.towerTopWidth * 0.5;
+        const spineHalfW = (y) => {
+          const frac = clamp((y - bT) / Math.max(1, peakBoxY - bT), 0, 1);
+          return hwFlange * (1 - frac) + hwTop * frac;
+        };
+        [-1, 1].forEach((side) => {
+          const tag = side < 0 ? 'Left' : 'Right';
+          bpConst.add(makeThickOrThinLine([[side * hwFlange, bT, -bHalfL + rTop], [side * hwFlange, bT, bHalfL - rTop]], 0x22d3ee, 2.0, 0.80, `Baseplate_SpineFoot_${tag}`, 'baseplate_construction'));
+          bpConst.add(makeThickOrThinLine(buildSpineProfilePts3D((y) => side * spineHalfW(y), false), 0x38bdf8, 2.6, 0.92, `Baseplate_SpineEdge_${tag}`, 'baseplate_construction'));
+        });
+
+        // =====================================================================
+        // B. HANGER 3D CONSTRUCTION CURVES & FLYING BUTTRESSES (Mounted inside Steering Rig!)
+        // =====================================================================
+        const hConst = new THREE.Group();
+        hConst.name = 'HangerConstructionGroup';
+        hConst.userData.cadLayer = 'hanger_construction';
+        (hangerParent || asm).add(hConst);
+
+        const axY = p.axleHeight;
+        const axZ = p.axleOffsetZ;
+        const halfH = p.hangerWidth * 0.5;
+        const beamR = 9.1;
+        const endR = 7.8;
+        const stepX = Math.min(halfH - 9.5, 60.0);
+        const wingEndX = Math.min(stepX - 5.0, 55.0);
+
+        const makeStraightRail = (dyMid, dzMid, dyEnd, dzEnd, name, col, width = 3.0) => {
+          const pts = [
+            [-halfH, axY + dyEnd, axZ + dzEnd],
+            [-stepX, axY + dyMid, axZ + dzMid],
+            [0,      axY + dyMid, axZ + dzMid],
+            [ stepX, axY + dyMid, axZ + dzMid],
+            [ halfH, axY + dyEnd, axZ + dzEnd]
+          ];
+          hConst.add(makeThickOrThinLine(pts, col, width, 0.98, name, 'hanger_construction'));
+        };
+        makeStraightRail(+beamR, 0, +endR, 0, 'Hanger_TopGrindBar', 0xfacc15, 3.6);
+        makeStraightRail(0, +beamR, 0, +endR, 'Hanger_FrontEdgeBar', 0xfacc15, 3.0);
+
+        [-1, 1].forEach((side) => {
+          const tag = side < 0 ? 'Left' : 'Right';
+          hConst.add(makeThickOrThinLine([
+            [side * wingEndX, axY - beamR, axZ],
+            [side * stepX,    axY - beamR, axZ],
+            [side * halfH,    axY - endR,  axZ]
+          ], 0xeab308, 2.4, 0.88, `Hanger_OuterBottom_${tag}`, 'hanger_construction'));
+          hConst.add(makeThickOrThinLine([
+            [side * wingEndX, axY, axZ - beamR],
+            [side * stepX,    axY, axZ - beamR],
+            [side * halfH,    axY, axZ - endR]
+          ], 0xeab308, 2.4, 0.88, `Hanger_OuterRear_${tag}`, 'hanger_construction'));
+        });
+
+        const makeAxleRingYZ = (xPos, rad, segs = 28) => {
+          const pts = [];
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pts.push([xPos, axY + Math.sin(a) * rad, axZ + Math.cos(a) * rad]);
+          }
+          return pts;
+        };
+        [
+          [-halfH, endR,  'Hanger_BearingFace_Left',   2.6, 0xfacc15],
+          [ halfH, endR,  'Hanger_BearingFace_Right',  2.6, 0xfacc15],
+          [-stepX, beamR, 'Hanger_ShoulderRing_Left',  2.2, 0xeab308],
+          [ stepX, beamR, 'Hanger_ShoulderRing_Right', 2.2, 0xeab308],
+          [-40,    beamR, 'Hanger_SectionRing_L40',    1.6, 0xca8a04],
+          [ 40,    beamR, 'Hanger_SectionRing_R40',    1.6, 0xca8a04]
+        ].forEach(([xx, rr, lbl, lw, col]) => {
+          hConst.add(makeThickOrThinLine(makeAxleRingYZ(xx, rr, 28), col, lw, 0.82, lbl, 'hanger_construction'));
+        });
+
+        const collarOuterR = 16.8;
+        const collarHalfT = p.ringThick * 0.5;
+        const kpCollarPt = (tOffsetMM, rMM, angleDeg, xSign = 1) => {
+          const a = (angleDeg * Math.PI) / 180;
+          const cy = ringY_mm + tOffsetMM * kpCos;
+          const cz = ringZ_mm + tOffsetMM * kpSin;
+          const lx = xSign * Math.cos(a) * rMM;
+          const lf = Math.sin(a) * rMM;
+          return [lx, cy - lf * kpSin, cz + lf * kpCos];
+        };
+        const kpCollarCircle = (tOffsetMM, rMM, segs = 44) => {
+          const pts = [];
+          for (let i = 0; i <= segs; i++) pts.push(kpCollarPt(tOffsetMM, rMM, (i / segs) * 360, 1));
+          return pts;
+        };
+
+        hConst.add(makeThickOrThinLine(kpCollarCircle(-collarHalfT, collarOuterR), 0xf59e0b, 2.8, 0.96, 'Hanger_CollarBotRim', 'hanger_construction'));
+        hConst.add(makeThickOrThinLine(kpCollarCircle(+collarHalfT, collarOuterR), 0xf59e0b, 2.8, 0.96, 'Hanger_CollarTopRim', 'hanger_construction'));
+        hConst.add(makeThickOrThinLine(kpCollarCircle(0, p.ringInnerR), 0xfbbf24, 2.0, 0.78, 'Hanger_CollarInnerBore', 'hanger_construction'));
+
+        [-1, 1].forEach((side) => {
+          const tag = side < 0 ? 'Left' : 'Right';
+          const collarTangentDir = (deg, xSign) => {
+            const a = (deg * Math.PI) / 180;
+            const dlx = -xSign * Math.sin(a);
+            const dlf = Math.cos(a);
+            return [dlx, -dlf * kpSin, dlf * kpCos];
+          };
+
+          const botJoin = kpCollarPt(-collarHalfT, collarOuterR, -44, side);
+          const botDir  = collarTangentDir(-44, side);
+          const botLead = [botJoin[0] + botDir[0] * 7.0, botJoin[1] + botDir[1] * 7.0, botJoin[2] + botDir[2] * 7.0];
+          const kpButtressLowerCtrl = [
+            kpCollarPt(-collarHalfT, collarOuterR, -62, side),
+            botJoin,
+            botLead,
+            [side * 25.0,     35.4,              -8.8],
+            [side * 34.0,     37.7,              -2.8],
+            [side * 44.0,     39.1,              +1.4],
+            [side * wingEndX, 39.2,              +3.3],
+            [side * stepX,    axY - beamR + 1.2, axZ - beamR + 0.5]
+          ];
+          hConst.add(makeThickOrThinLine(sampleSmoothCurve3D(kpButtressLowerCtrl, 36), 0xfb7185, 3.6, 1.0, `Hanger_KingpinButtressLower_${tag}`, 'hanger_construction'));
+
+          const topJoin = kpCollarPt(+collarHalfT, collarOuterR, -38, side);
+          const topDir  = collarTangentDir(-38, side);
+          const topLead = [topJoin[0] + topDir[0] * 7.5, topJoin[1] + topDir[1] * 7.5, topJoin[2] + topDir[2] * 7.5];
+          const kpRidgeCtrl = [
+            kpCollarPt(+collarHalfT, collarOuterR, -56, side),
+            topJoin,
+            topLead,
+            [side * 26.5,     40.8,              -5.4],
+            [side * 36.0,     43.4,              -0.4],
+            [side * 46.0,     45.3,              +2.3],
+            [side * wingEndX, axY,               axZ - beamR]
+          ];
+          hConst.add(makeThickOrThinLine(sampleSmoothCurve3D(kpRidgeCtrl, 32), 0xf472b6, 3.2, 0.98, `Hanger_KingpinButtressRidge_${tag}`, 'hanger_construction'));
+
+          const pivButtressCtrl = [
+            [side * 5.2,      p.pivotCupY + 2.4, p.pivotCupZ - 0.6],
+            [side * 12.0,     26.0,              20.8],
+            [side * 20.0,     30.6,              18.6],
+            [side * 30.0,     34.4,              16.4],
+            [side * 40.0,     36.7,              14.6],
+            [side * 50.0,     38.0,              13.2],
+            [side * wingEndX, 37.5,              12.6],
+            [side * stepX,    axY - beamR,       axZ]
+          ];
+          hConst.add(makeThickOrThinLine(sampleSmoothCurve3D(pivButtressCtrl, 30), 0x34d399, 3.6, 1.0, `Hanger_PivotButtress_${tag}`, 'hanger_construction'));
+
+          const pivFrontFaceCtrl = [
+            [side * 5.6,      p.pivotCupY + 3.8, p.pivotCupZ + 1.8],
+            [side * 16.0,     32.5,              21.3],
+            [side * 30.0,     39.5,              21.3],
+            [side * 46.0,     44.2,              21.3],
+            [side * wingEndX, axY,               axZ + beamR]
+          ];
+          hConst.add(makeThickOrThinLine(sampleSmoothCurve3D(pivFrontFaceCtrl, 22), 0x10b981, 2.2, 0.80, `Hanger_PivotFrontEdge_${tag}`, 'hanger_construction'));
+        });
+
+        const coveLeftStart  = kpCollarPt(+collarHalfT, collarOuterR, +10, -1);
+        const coveRightStart = kpCollarPt(+collarHalfT, collarOuterR, +10, +1);
+        const coveApexZ = axZ - 3.6;
+        const coveApexY = axY + beamR - 2.0;
+        const coveCtrl = [
+          coveLeftStart,
+          [-16.8, 43.2, +0.8],
+          [-14.2, 49.4, +5.4],
+          [ -8.2, 52.4, +7.9],
+          [  0.0, coveApexY, coveApexZ],
+          [  8.2, 52.4, +7.9],
+          [ 14.2, 49.4, +5.4],
+          [ 16.8, 43.2, +0.8],
+          coveRightStart
+        ];
+        hConst.add(makeThickOrThinLine(sampleSmoothCurve3D(coveCtrl, 40), 0xfde047, 3.4, 1.0, 'Hanger_HorseshoeCoveArch', 'hanger_construction'));
+
+        const pivTip = [0, p.pivotCupY - 5.2 * pivotAxisDir.y, p.pivotCupZ - 5.2 * pivotAxisDir.z];
+        const pivFrontNeck = [0, p.pivotCupY + 3.2, p.pivotCupZ + 4.4];
+        const collarFrontPt = kpCollarPt(0, collarOuterR, +90, 1);
+
+        hConst.add(makeThickOrThinLine([pivTip, pivFrontNeck, [0, axY, axZ + beamR], [0, axY + beamR, axZ]], 0x34d399, 3.0, 0.95, 'Hanger_MidlinePivotThroat', 'hanger_construction'));
+        const undersideArchCtrl = [
+          collarFrontPt,
+          [0, collarFrontPt[1] + 2.2, (collarFrontPt[2] + p.pivotCupZ) * 0.45],
+          [0, p.pivotCupY + 6.5, p.pivotCupZ - 4.2],
+          pivTip
+        ];
+        hConst.add(makeThickOrThinLine(sampleSmoothCurve3D(undersideArchCtrl, 20), 0x2dd4bf, 2.8, 0.92, 'Hanger_MidlineUndersideArch', 'hanger_construction'));
+
+        const pRef = new THREE.Vector3(1, 0, 0);
+        const pV = new THREE.Vector3().crossVectors(pivotAxisDir, pRef).normalize();
+        const pivPinPts = [];
+        for (let i = 0; i <= 28; i++) {
+          const a = (i / 28) * Math.PI * 2;
+          const r = 4.6;
+          pivPinPts.push([
+            pRef.x * Math.cos(a) * r + pV.x * Math.sin(a) * r,
+            p.pivotCupY + pRef.y * Math.cos(a) * r + pV.y * Math.sin(a) * r + pivotAxisDir.y * 2.5,
+            p.pivotCupZ + pRef.z * Math.cos(a) * r + pV.z * Math.sin(a) * r + pivotAxisDir.z * 2.5
+          ]);
+        }
+        hConst.add(makeThickOrThinLine(pivPinPts, 0x34d399, 2.4, 0.90, 'Hanger_PivotPinNeckRing', 'hanger_construction'));
+
+        // =====================================================================
+        // C. EXACT X = 0 BASEPLATE CENTERLINE CONTOUR (Layer: midline)
+        // =====================================================================
+        const midGroup = new THREE.Group();
+        midGroup.name = 'MidlineConstructionGroup';
+        midGroup.userData.cadLayer = 'midline';
+        asm.add(midGroup);
+
+        midGroup.add(makeThickOrThinLine(buildSpineProfilePts3D(0, true), 0x00ffaa, 4.0, 1.0, 'MidlineBaseplateContour', 'midline'));
+
+        // =====================================================================
+        // D. CONSTRUCTION AXES + REAL STEERING PIVOT AXIS (Pivot Cup <-> Bushing Collar Center!)
+        // =====================================================================
+        const constGroup = new THREE.Group();
+        constGroup.name = 'TruckConstructionGroup';
+        constGroup.userData.cadLayer = 'construction';
+        asm.add(constGroup);
+
+        const kpA = kpOriginAsm.clone().addScaledVector(kpAxisVec, -10 * MM);
+        const kpB = kpOriginAsm.clone().addScaledVector(kpAxisVec, (kpLen + 10) * MM);
+        const pivA = pivotCupPos.clone().addScaledVector(pivotAxisDir, -14 * MM);
+        const pivB = pivotStartUnderAxle.clone().addScaledVector(pivotAxisDir, +12 * MM);
+        const halfAxle = (p.axleLength * 0.5 + 8) * MM;
+
+        const axisPts = [
+          kpA, kpB,
+          pivA, pivB,
+          new THREE.Vector3(-halfAxle, p.axleHeight * MM, p.axleOffsetZ * MM),
+          new THREE.Vector3(halfAxle, p.axleHeight * MM, p.axleOffsetZ * MM)
+        ];
+        const axisLines = new THREE.LineSegments(
+          new THREE.BufferGeometry().setFromPoints(axisPts),
+          new THREE.LineBasicMaterial({ color: 0xff9f43, transparent: true, opacity: 0.85 })
+        );
+        axisLines.name = 'ConstructionAxes';
+        axisLines.userData.partName = 'ConstructionAxes';
+        axisLines.userData.cadLayer = 'construction';
+        constGroup.add(axisLines);
+
+        // Highlighted Steering Pivot Axis passing through Pivot Cup Center & Bushing Ring Center!
+        if (steeringAxisVec) {
+          const sA = pivotCupPos.clone().addScaledVector(steeringAxisVec, -16 * MM);
+          const sB = pivotCupPos.clone().addScaledVector(steeringAxisVec, +56 * MM);
+          constGroup.add(makeThickOrThinLine(
+            [[sA.x / MM, sA.y / MM, sA.z / MM], [sB.x / MM, sB.y / MM, sB.z / MM]],
+            0xa855f7, 2.2, 0.90, 'SteeringPivotAxis', 'construction', true
           ));
         }
-        const ln = new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints(pts),
-          new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72 })
-        );
-        ln.name = name;
-        ln.userData.cadLayer = 'construction';
-        ln.userData.partName = name;
-        constGroup.add(ln);
-      };
 
-      addKpRing(kpSeatH, p.bottomBushingR, 0x38bdf8, 'ConstructionKingpinSeatRing');
-      addKpRing(ringT_mm, p.ringOuterR, 0xfacc15, 'ConstructionCollarOuterRing');
+        const seatCirclePts = [];
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          const lx = Math.cos(a) * p.bottomBushingR;
+          const lf = Math.sin(a) * p.bottomBushingR;
+          seatCirclePts.push([lx, seatCenterY - lf * kpSin, seatCenterZ + lf * kpCos]);
+        }
+        constGroup.add(makeThickOrThinLine(seatCirclePts, 0xff5e7e, 2.5, 0.92, 'ConstructionKingpinSeatRing', 'construction'));
+
+        const pivCirclePts = [];
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const r = p.pivotCupRadius;
+          pivCirclePts.push([
+            pRef.x * Math.cos(a) * r + pV.x * Math.sin(a) * r,
+            p.pivotCupY + pRef.y * Math.cos(a) * r + pV.y * Math.sin(a) * r + pivotAxisDir.y * 2.2,
+            p.pivotCupZ + pRef.z * Math.cos(a) * r + pV.z * Math.sin(a) * r + pivotAxisDir.z * 2.2
+          ]);
+        }
+        constGroup.add(makeThickOrThinLine(pivCirclePts, 0x34d399, 2.2, 0.90, 'ConstructionPivotCupRim', 'construction'));
+      }
+  setSteerAngle(deg = 0) {
+      const clamped = Math.max(-24, Math.min(24, Number(deg) || 0));
+      this.steerAngleDeg = clamped;
+      if (this.steeringRigGroup && this.steeringAxisDir && globalThis.THREE) {
+        const rad = (clamped * Math.PI) / 180;
+        this.steeringRigGroup.quaternion.setFromAxisAngle(this.steeringAxisDir, rad);
+        this.steeringRigGroup.updateMatrixWorld(true);
+      }
+      return this.steerAngleDeg;
     }
+
+  _buildQuadLoft(THREE, grid, opts = {}) {
+        const MM = 0.001;
+        const closedCols = Boolean(opts.closedCols);
+        const uWireStride = opts.uWireStride || 1;
+        const vWireStride = opts.vWireStride || 1;
+        const nR = grid.length;
+        const nC = grid[0].length;
+        const pos = new Float32Array(nR * nC * 3);
+        const uv = new Float32Array(nR * nC * 2);
+
+        for (let r = 0; r < nR; r++) {
+          for (let c = 0; c < nC; c++) {
+            const pt = grid[r][c];
+            const idx = r * nC + c;
+            pos[idx * 3]     = pt[0] * MM;
+            pos[idx * 3 + 1] = pt[1] * MM;
+            pos[idx * 3 + 2] = pt[2] * MM;
+            uv[idx * 2]      = (pt[0] + pt[2] * 0.5) * 0.025;
+            uv[idx * 2 + 1]  = (pt[1] + pt[2] * 0.5) * 0.025;
+          }
+        }
+
+        const cLimit = closedCols ? nC : (nC - 1);
+        let flip = Boolean(opts.flipWinding);
+
+        // Automatic outward-normal check for any closed-loop loft (prevents inverted mirrored patches!)
+        if (opts.autoOutward && closedCols && nR >= 2 && nC >= 3) {
+          const rMid = Math.floor((nR - 1) * 0.5);
+          let cx = 0, cy = 0, cz = 0;
+          for (let c = 0; c < nC; c++) {
+            const p0 = grid[rMid][c];
+            const p1 = grid[rMid + 1][c];
+            cx += (p0[0] + p1[0]) * 0.5;
+            cy += (p0[1] + p1[1]) * 0.5;
+            cz += (p0[2] + p1[2]) * 0.5;
+          }
+          cx /= nC; cy /= nC; cz /= nC;
+
+          let dotSum = 0;
+          for (let c = 0; c < nC; c++) {
+            const cNext = (c + 1) % nC;
+            const a0 = grid[rMid][c];
+            const b0 = grid[rMid + 1][c];
+            const b1 = grid[rMid + 1][cNext];
+            const e1x = b0[0] - a0[0], e1y = b0[1] - a0[1], e1z = b0[2] - a0[2];
+            const e2x = b1[0] - a0[0], e2y = b1[1] - a0[1], e2z = b1[2] - a0[2];
+            const nx = e1y * e2z - e1z * e2y;
+            const ny = e1z * e2x - e1x * e2z;
+            const nz = e1x * e2y - e1y * e2x;
+            const qx = (a0[0] + b0[0] + b1[0]) / 3 - cx;
+            const qy = (a0[1] + b0[1] + b1[1]) / 3 - cy;
+            const qz = (a0[2] + b0[2] + b1[2]) / 3 - cz;
+            dotSum += nx * qx + ny * qy + nz * qz;
+          }
+          if (dotSum < 0) flip = !flip;
+        }
+
+        const triIndices = [];
+        const quadSegs = [];
+        for (let r = 0; r < nR - 1; r++) {
+          for (let c = 0; c < cLimit; c++) {
+            const cNext = (c + 1) % nC;
+            const a0 = r * nC + c;
+            const b0 = (r + 1) * nC + c;
+            const b1 = (r + 1) * nC + cNext;
+            const a1 = r * nC + cNext;
+            if (!flip) {
+              triIndices.push(a0, b0, b1, a0, b1, a1);
+            } else {
+              triIndices.push(a0, b1, b0, a0, a1, b1);
+            }
+          }
+        }
+
+        const pushSeg = (iA, iB) => {
+          quadSegs.push(
+            pos[iA * 3], pos[iA * 3 + 1], pos[iA * 3 + 2],
+            pos[iB * 3], pos[iB * 3 + 1], pos[iB * 3 + 2]
+          );
+        };
+        for (let r = 0; r < nR; r++) {
+          if (r === 0 || r === nR - 1 || r % uWireStride === 0) {
+            for (let c = 0; c < cLimit; c++) {
+              pushSeg(r * nC + c, r * nC + ((c + 1) % nC));
+            }
+          }
+        }
+        for (let c = 0; c < nC; c++) {
+          if (c === 0 || c === nC - 1 || c % vWireStride === 0) {
+            for (let r = 0; r < nR - 1; r++) {
+              pushSeg(r * nC + c, (r + 1) * nC + c);
+            }
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        geo.setIndex(triIndices);
+        geo.computeVertexNormals();
+
+        const wireGeo = new THREE.BufferGeometry();
+        wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(quadSegs, 3));
+
+        return { geo, wireGeo };
+      }
+
+  _buildParametricHanger(THREE, hangerGroup, ctx, mats) {
+        const { p, kpCos, kpSin, ringY, ringZ, pivY, pivZ, pivotAxisDir } = ctx;
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const smoothstep = (e0, e1, x) => {
+          const t = clamp((x - e0) / (e1 - e0), 0, 1);
+          return t * t * (3 - 2 * t);
+        };
+
+        const addLoftMesh = (name, loft, wireColor = 0xfacc15) => {
+          const mesh = new THREE.Mesh(loft.geo, mats.shade.hanger);
+          mesh.name = name;
+          mesh.userData.partName = name;
+          mesh.userData.cadWireColor = wireColor;
+          mesh.userData.cadQuadWireGeometry = loft.wireGeo;
+          mesh.castShadow = !mats.isGhost;
+          mesh.receiveShadow = !mats.isGhost;
+          hangerGroup.add(mesh);
+          this.meshes.push(mesh);
+          return mesh;
+        };
+
+        const makeMonotoneTable = (ctrlPts) => {
+          const curve = new THREE.CatmullRomCurve3(
+            ctrlPts.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+            false, 'centripetal', 0.5
+          );
+          const samples = curve.getPoints(200);
+          return (xQuery) => {
+            if (xQuery <= samples[0].x) return [samples[0].y, samples[0].z];
+            for (let i = 0; i < samples.length - 1; i++) {
+              if (xQuery <= samples[i + 1].x) {
+                const dx = Math.max(1e-5, samples[i + 1].x - samples[i].x);
+                const f = (xQuery - samples[i].x) / dx;
+                return [
+                  samples[i].y + (samples[i + 1].y - samples[i].y) * f,
+                  samples[i].z + (samples[i + 1].z - samples[i].z) * f
+                ];
+              }
+            }
+            const last = samples[samples.length - 1];
+            return [last.y, last.z];
+          };
+        };
+
+        const quadBez = (p0, p1, p2, t) => {
+          const mt = 1 - t;
+          return [
+            mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0],
+            mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1]
+          ];
+        };
+
+        const axY = p.axleHeight;
+        const axZ = p.axleOffsetZ;
+        const halfH = p.hangerWidth * 0.5;
+        const beamR0 = 9.10;
+        const beamREnd = 7.45;
+        const axleR = p.axleRadius;
+        const collarOuterR = 16.5;
+        const collarHalfT = p.ringThick * 0.5;
+
+        // Single continuous smooth taper from |X| = 14mm all the way to the 70mm bearing face (no sudden drop!)
+        const getBeamRAtX = (ax) => {
+          if (ax <= 14.0) return beamR0;
+          const u = clamp((ax - 14.0) / Math.max(1, halfH - 14.0), 0, 1);
+          return beamR0 + (beamREnd - beamR0) * Math.pow(u, 0.92);
+        };
+
+        const kpCollarPt = (tOffsetMM, rMM, angleDeg, xSign = 1) => {
+          const a = (angleDeg * Math.PI) / 180;
+          const cy = ringY + tOffsetMM * kpCos;
+          const cz = ringZ + tOffsetMM * kpSin;
+          const lx = xSign * Math.cos(a) * rMM;
+          const lf = Math.sin(a) * rMM;
+          return [lx, cy - lf * kpSin, cz + lf * kpCos];
+        };
+
+        const kpLocalToYZ = (fMM, tMM) => [
+          ringY + tMM * kpCos - fMM * kpSin,
+          ringZ + tMM * kpSin + fMM * kpCos
+        ];
+
+        // Lower Buttress Circle Center (Y, Z):
+        // At |X|=16.5mm it sits squarely at the Collar's outermost point (36.0, -10.71) with rBot = 3.30mm,
+        // then sweeps cleanly along the pink buttress guide up into the tapered axle beam at |X|=58mm!
+        const sampleBotCenter = makeMonotoneTable([
+          [0.0,   32.6, +1.5],
+          [6.5,   33.2, -0.4],
+          [12.0,  34.4, -5.2],
+          [16.5,  ringY, ringZ],       // Exact outer flank of Hanger_BushingCollar (36.0, -10.71)!
+          [23.5,  37.6, -5.8],
+          [32.5,  39.6, +0.2],
+          [43.0,  42.0, +5.8],
+          [52.5,  44.5, +10.2],
+          [58.5,  axY,  axZ]
+        ]);
+
+        const getBotR = (ax, rBeam) => {
+          if (ax <= 16.5) return 3.30;
+          const u = smoothstep(16.5, 58.5, ax);
+          return 3.30 * (1 - u) + rBeam * u;
+        };
+
+        const sampleUnder = makeMonotoneTable([
+          [0.0,   26.6, +15.6],
+          [6.5,   28.0, +15.0],
+          [14.0,  31.4, +12.6],
+          [23.0,  34.6, +11.6],
+          [34.0,  36.8, +11.8],
+          [46.0,  37.8, +12.0],
+          [58.5,  axY - getBeamRAtX(58.5), axZ]
+        ]);
+
+        const samplePivBot = makeMonotoneTable([
+          [0.0,   pivY + 3.4, pivZ + 3.6],
+          [5.2,   pivY + 3.6, pivZ + 2.0],
+          [12.0,  26.4,       21.4],
+          [20.0,  31.2,       19.4],
+          [30.0,  35.2,       17.8],
+          [41.0,  38.0,       17.2],
+          [51.0,  39.8,       17.4],
+          [58.5,  axY + getBeamRAtX(58.5) * Math.sin((315 * Math.PI) / 180), axZ + getBeamRAtX(58.5) * Math.cos((315 * Math.PI) / 180)]
+        ]);
+
+        // Smooth continuous stations from center cove out to 70mm tapered bearing face
+        const halfBodyStations = [
+          [0.0,  getBeamRAtX(0.0)],   [2.2,  getBeamRAtX(2.2)],   [4.6,  getBeamRAtX(4.6)],
+          [7.2,  getBeamRAtX(7.2)],   [9.8,  getBeamRAtX(9.8)],   [12.0, getBeamRAtX(12.0)],
+          [14.0, getBeamRAtX(14.0)],  [15.8, getBeamRAtX(15.8)],  [17.4, getBeamRAtX(17.4)],
+          [19.2, getBeamRAtX(19.2)],  [21.5, getBeamRAtX(21.5)],  [25.0, getBeamRAtX(25.0)],
+          [29.0, getBeamRAtX(29.0)],  [33.5, getBeamRAtX(33.5)],  [38.5, getBeamRAtX(38.5)],
+          [44.0, getBeamRAtX(44.0)],  [49.5, getBeamRAtX(49.5)],  [54.5, getBeamRAtX(54.5)],
+          [58.5, getBeamRAtX(58.5)],  [62.5, getBeamRAtX(62.5)],  [66.2, getBeamRAtX(66.2)],
+          [69.2, getBeamRAtX(69.2)],
+          [69.7, beamREnd - 0.35], [halfH, beamREnd - 0.65], [halfH, 5.2], [halfH, axleR]
+        ];
+        const bodyStations = [
+          ...halfBodyStations.slice(1).reverse().map(([x, r]) => [-x, r]),
+          ...halfBodyStations
+        ];
+
+        const nSec = 40;
+        const bodyGrid = bodyStations.map(([x, rBase]) => {
+          const ax = Math.abs(x);
+          const wSculpt = 1.0 - smoothstep(51.0, 58.5, ax);
+          const crownMask = 1.0 - smoothstep(56.0, 62.0, ax);
+
+          // Smooth cliff-free U-arch envelope (zero df/dx singularity!)
+          const uCove = clamp(ax / 16.8, 0, 1);
+          const coveArch = Math.pow(Math.max(0, 1 - Math.pow(uCove, 2.2)), 0.85);
+
+          const [botY, botZ] = sampleBotCenter(ax);
+          const rBot = getBotR(ax, rBase);
+
+          // Exact 2D External Tangent between Axle Beam Circle (axY, axZ, rBase) and Buttress Circle (botY, botZ, rBot)
+          const dy = botY - axY;
+          const dz = botZ - axZ;
+          const dist = Math.hypot(dy, dz);
+          let thTan = (135 * Math.PI) / 180;
+          let thBotEnd = (225 * Math.PI) / 180;
+
+          if (dist > Math.abs(rBase - rBot) + 0.35) {
+            const phi = Math.atan2(dy, dz); // Angle of C1 -> C2 in (sin, cos) coords
+            const beta = Math.acos(clamp((rBase - rBot) / dist, -1, 1));
+            const thTanRaw = phi - beta; // Upper-rear external tangent angle!
+            const blendTip = smoothstep(50.5, 58.5, ax);
+            thTan = thTanRaw * (1 - blendTip) + ((135 * Math.PI) / 180) * blendTip;
+            thBotEnd = (thTan + (70 * Math.PI) / 180) * (1 - blendTip) + ((225 * Math.PI) / 180) * blendTip;
+          }
+
+          const pTan1 = [
+            axY + Math.sin(thTan) * rBase - 0.12 * crownMask * Math.max(0, Math.sin(thTan)),
+            axZ + Math.cos(thTan) * rBase
+          ];
+          const pTan2 = [
+            botY + Math.sin(thTan) * rBot,
+            botZ + Math.cos(thTan) * rBot
+          ];
+          const pBotCrest = [
+            botY + Math.sin(thBotEnd) * rBot,
+            botZ + Math.cos(thBotEnd) * rBot
+          ];
+
+          // Inside the horseshoe cutout (coveArch > 0), smoothly indent the taut tangent web into the pocket wall
+          const fWallTarget = 14.2 * coveArch + 1.5 * (1 - coveArch);
+          const [pPocketMidY, pPocketMidZ] = kpLocalToYZ(fWallTarget, 10.5 * coveArch + 6.0 * (1 - coveArch));
+          const [pCollarSeatY, pCollarSeatZ] = kpLocalToYZ(14.5 * coveArch + 2.0 * (1 - coveArch), 3.6);
+
+          // Rim corner round point (tight ~1.3mm smooth fillet at top of cutout)
+          const rimTh = thTan * (1 - 0.14 * coveArch) + ((114 * Math.PI) / 180) * (0.14 * coveArch);
+          const pCoveStart = [axY + Math.sin(rimTh) * rBase, axZ + Math.cos(rimTh) * rBase];
+          const rTanY = Math.cos(rimTh), rTanZ = -Math.sin(rimTh);
+          const pCoveCorner = [pCoveStart[0] + rTanY * 1.25, pCoveStart[1] + rTanZ * 1.25];
+
+          const pUnder = sampleUnder(ax);
+          const pPivBot = samplePivBot(ax);
+          const pFront = [axY, axZ + rBase];
+
+          const row = [];
+          for (let j = 0; j < nSec; j++) {
+            const deg = (j / nSec) * 360;
+            const th = (deg * Math.PI) / 180;
+            const st = Math.sin(th);
+            const ct = Math.cos(th);
+
+            let cy = axY + st * rBase;
+            let cz = axZ + ct * rBase;
+            if (st > 0.72 && crownMask > 0) {
+              cy -= 0.22 * smoothstep(0.72, 1.0, st) * crownMask;
+            }
+
+            if (wSculpt <= 1e-4) {
+              row.push([x, cy, cz]);
+              continue;
+            }
+
+            let sy = cy;
+            let sz = cz;
+
+            if (j <= 13) {
+              // j=0..13: Pure circular axle beam & flat grind crown up to tangent point
+              const aEnd = thTan * (1 - coveArch) + rimTh * coveArch;
+              const a = (j / 13) * aEnd;
+              sy = axY + Math.sin(a) * rBase;
+              sz = axZ + Math.cos(a) * rBase;
+              if (Math.sin(a) > 0.72 && crownMask > 0) {
+                sy -= 0.22 * smoothstep(0.72, 1.0, Math.sin(a)) * crownMask;
+              }
+            } else if (j <= 22) {
+              // j=13..22: Taut straight External-Tangent Web on the arms (coveArch=0),
+              // smoothly indented into the crisp 1.25mm-rounded Horseshoe Pocket inside |X|<16.8mm!
+              const t = (j - 13) / 9;
+              const armY = pTan1[0] * (1 - t) + pTan2[0] * t;
+              const armZ = pTan1[1] * (1 - t) + pTan2[1] * t;
+
+              let coveY, coveZ;
+              if (j <= 15) {
+                const tc = (j - 13) / 2;
+                const pExit = [pCoveStart[0] * 0.65 + pPocketMidY * 0.35, pCoveStart[1] * 0.65 + pPocketMidZ * 0.35];
+                [coveY, coveZ] = quadBez(pCoveStart, pCoveCorner, pExit, tc);
+              } else {
+                const tc = (j - 15) / 7;
+                const pExit = [pCoveStart[0] * 0.65 + pPocketMidY * 0.35, pCoveStart[1] * 0.65 + pPocketMidZ * 0.35];
+                [coveY, coveZ] = quadBez(pExit, [pPocketMidY, pPocketMidZ], [pCollarSeatY, pCollarSeatZ], tc);
+              }
+
+              sy = armY * (1 - coveArch) + coveY * coveArch;
+              sz = armZ * (1 - coveArch) + coveZ * coveArch;
+            } else if (j <= 25) {
+              // j=22..25: Rounded rBot arc around Lower Buttress Crest (matches Collar flank at |X|=16.5mm!)
+              const t = (j - 22) / 3;
+              const a = thTan + (thBotEnd - thTan) * t;
+              const arcY = botY + Math.sin(a) * rBot;
+              const arcZ = botZ + Math.cos(a) * rBot;
+              // Inside cove center, transition smoothly from Collar Seat down to Collar Bottom
+              const botCoveY = ringY - 2.6 * kpCos - 14.5 * kpSin;
+              const botCoveZ = ringZ - 2.6 * kpSin + 14.5 * kpCos;
+              const coveArcY = pCollarSeatY * (1 - t) + botCoveY * t;
+              const coveArcZ = pCollarSeatZ * (1 - t) + botCoveZ * t;
+              sy = arcY * (1 - coveArch) + coveArcY * coveArch;
+              sz = arcZ * (1 - coveArch) + coveArcZ * coveArch;
+            } else if (j <= 32) {
+              // j=25..32: Smooth Underside Vault bridging Lower Buttress -> Pivot Throat
+              const t = (j - 25) / 7;
+              const botCoveY = ringY - 2.6 * kpCos - 14.5 * kpSin;
+              const botCoveZ = ringZ - 2.6 * kpSin + 14.5 * kpCos;
+              const startY = pBotCrest[0] * (1 - coveArch) + botCoveY * coveArch;
+              const startZ = pBotCrest[1] * (1 - coveArch) + botCoveZ * coveArch;
+              [sy, sz] = quadBez([startY, startZ], pUnder, pPivBot, t);
+            } else {
+              // j=32..40: Gently crowned flat triangular Pivot Front Face rising to Axle Beam front
+              const t = (j - 32) / (nSec - 32);
+              const frontCtrl = [
+                pPivBot[0] * 0.48 + pFront[0] * 0.52,
+                pPivBot[1] * 0.48 + pFront[1] * 0.52 + 0.70 * (1 - smoothstep(0, 45, ax))
+              ];
+              [sy, sz] = quadBez(pPivBot, frontCtrl, pFront, t);
+            }
+
+            row.push([
+              x,
+              cy * (1 - wSculpt) + sy * wSculpt,
+              cz * (1 - wSculpt) + sz * wSculpt
+            ]);
+          }
+          return row;
+        });
+
+        addLoftMesh(
+          'Hanger_Body',
+          this._buildQuadLoft(THREE, bodyGrid, { closedCols: true, autoOutward: true, uWireStride: 2, vWireStride: 2 }),
+          0xfacc15
+        );
+
+        // =====================================================================
+        // 2. BUSHING COLLAR RING (Clean Circular Cast Ring Meeting Buttress Flush at ±16.5mm)
+        // =====================================================================
+        const rOutBase = collarOuterR;
+        const rIn = p.ringInnerR;
+        const hT = collarHalfT;
+        const rCup = 13.3;
+        const hCup = 2.35;
+        const rf = 1.45;
+        const collarProfile = [
+          [rOutBase - rf,        +hT,      1.0],
+          [rOutBase - rf * 0.29, +hT - rf * 0.29, 1.0],
+          [rOutBase,             +hT - rf, 1.0],
+          [rOutBase,             0.0,      1.0],
+          [rOutBase,             -hT + rf, 1.0],
+          [rOutBase - rf * 0.29, -hT + rf * 0.29, 1.0],
+          [rOutBase - rf,        -hT,      1.0],
+          [rCup + 0.5,           -hT,      0.0],
+          [rCup,                 -hCup,    0.0],
+          [rIn + 0.5,            -hCup,    0.0],
+          [rIn,                  -hCup + 0.4, 0.0],
+          [rIn,                  0.0,      0.0],
+          [rIn,                  +hCup - 0.4, 0.0],
+          [rIn + 0.5,            +hCup,    0.0],
+          [rCup,                 +hCup,    0.0],
+          [rCup + 0.5,           +hT,      0.0],
+          [rOutBase - rf,        +hT,      1.0]
+        ];
+        const nCollarPhi = 48;
+        const collarGrid = collarProfile.map(([rad, h, outerMask]) => {
+          const row = [];
+          for (let j = 0; j < nCollarPhi; j++) {
+            const deg = (j / nCollarPhi) * 360;
+            const a = (deg * Math.PI) / 180;
+            const sa = Math.sin(a);
+            const coveTuck = smoothstep(0.45, 0.96, sa);
+            const rActual = Math.max(outerMask > 0 ? 15.0 : 0, rad - outerMask * 1.15 * coveTuck);
+            row.push(kpCollarPt(h, rActual, deg, 1));
+          }
+          return row;
+        });
+        addLoftMesh(
+          'Hanger_BushingCollar',
+          this._buildQuadLoft(THREE, collarGrid, { closedCols: true, autoOutward: false, flipWinding: true, uWireStride: 2, vWireStride: 2 }),
+          0xf59e0b
+        );
+
+        // =====================================================================
+        // 3. PIVOT PIN (Bullet-Tipped Cast Pin Blending Cleanly Inside Pivot Throat)
+        // =====================================================================
+        const pU = new THREE.Vector3(1, 0, 0);
+        const pV = new THREE.Vector3().crossVectors(pivotAxisDir, pU).normalize();
+        const pinProfile = [
+          [-5.4, 0.06],
+          [-5.1, 1.95],
+          [-4.2, 3.55],
+          [-2.8, 4.30],
+          [ 0.0, 4.55],
+          [+2.8, 4.82],
+          [+4.8, 5.20],
+          [+6.8, 5.65]
+        ];
+        const nPinSegs = 24;
+        const pinGrid = pinProfile.map(([tAx, rad]) => {
+          const row = [];
+          const cy = pivY + pivotAxisDir.y * tAx;
+          const cz = pivZ + pivotAxisDir.z * tAx;
+          for (let j = 0; j < nPinSegs; j++) {
+            const a = (j / nPinSegs) * Math.PI * 2;
+            const ca = Math.cos(a), sa = Math.sin(a);
+            row.push([
+              pU.x * ca * rad + pV.x * sa * rad,
+              cy + pU.y * ca * rad + pV.y * sa * rad,
+              cz + pU.z * ca * rad + pV.z * sa * rad
+            ]);
+          }
+          return row;
+        });
+        addLoftMesh(
+          'Hanger_PivotPin',
+          this._buildQuadLoft(THREE, pinGrid, { closedCols: true, autoOutward: true, uWireStride: 1, vWireStride: 2 }),
+          0x34d399
+        );
+      }
 }
 
 globalThis.TruckBlockout = TruckBlockout;

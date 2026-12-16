@@ -1,7 +1,7 @@
 {
   "name": "Skateboard",
-  "version": "1.3.0",
-  "description": "Skateboard — 3D Truck CAD, AccuDraw Sketching, Layers & Photo-Behind Alignment Studio",
+  "version": "1.8.0",
+  "description": "Skateboard — Class-A Quad-Loft Truck & Full Board CAD, 4-View Orthographic Blueprint, SoftLine3D + Clear-Protractor Box, MIDI/Wobble Sculpting & Live SVG Param Rack",
   "type": "luno-web-app",
   "mainClass": "Skateboard",
   "entrypoint": {
@@ -11,6 +11,11 @@
   },
   "main": [
     "TruckBlockout.js",
+    "SkateboardDeckBuilder.js",
+    "PlasmaShowreel.js",
+    "SoftLine3D.js",
+    "MidiSculpt3D.js",
+    "LiveParamRack.js",
     "SkateboardDocs.js",
     "Skateboard.js"
   ],
@@ -22,7 +27,12 @@
     "3d": ["Library/ThreeJSLoader.js", "Library/ModelLoader.js"],
     "view3d": ["Library/ViewDepth3D.js", "Library/CameraViewTools.js"],
     "manipulator": ["Library/AccuDrawManipulator.js"],
-    "cad": ["Library/CadSketchBridge.js", "Library/cad/CadLayerManager.js", "Library/CadModules.js"],
+    "cad": [
+      "Library/CadSketchBridge.js",
+      "Library/cad/CadLayerManager.js",
+      "Library/cad/OrthographicBlueprint3D.js",
+      "Library/CadModules.js"
+    ],
     "inspector": ["Library/GeometryInspector.js"]
   },
   "styles": [
@@ -32,6 +42,11 @@
     "lean": [
       "Skateboard/luno.json",
       "Skateboard/TruckBlockout.js",
+      "Skateboard/SkateboardDeckBuilder.js",
+      "Skateboard/PlasmaShowreel.js",
+      "Skateboard/SoftLine3D.js",
+      "Skateboard/MidiSculpt3D.js",
+      "Skateboard/LiveParamRack.js",
       "Skateboard/Skateboard.js",
       "Skateboard/SkateboardDocs.js"
     ]
