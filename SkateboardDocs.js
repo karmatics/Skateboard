@@ -49,29 +49,25 @@ class SkateboardDocs {
   }
 
   static p_roadmap_status() {
-    return [
-      '**Where We Left Off (All Verified & Live):** We now have a genuinely smooth **2D Photo → Nano Banana Line Drawing → Cleaned 4-View Orthographic SVG (`orthographic_clean.svg`) → 3D Expanded Blueprint Layer (`OrthographicBlueprint3D`) → Class-A Parametric Quad-Loft CAD** pipeline! The **Baseplate** (`Baseplate_Flange` + `Baseplate_Spine`) is built with pure analytical quad-flow surfaces (zero voxel jitter, zero diagonal triangle clutter via `cadQuadWireGeometry`, sharp `0.4 mm` deck-contact bottom edge, larger `1.8 mm` top edge round, exact circle-tangent front & rear walls, and zero flat spot on the pivot crest). The **Hanger 3D Construction Curves** (`hanger_construction`) match the 4-view blueprints with a dead-straight horizontal grind bar, smooth tangent flying buttresses entering both Upper & Lower Orange Bushing Collar Rings, and a deep backward-carved Horseshoe Cutout clearing the kingpin locknut. Plus, the entire upper hanger/axle/wheel assembly now **carves realistically around the true mechanical Steering Pivot Axis** (`Pivot Cup Center → Bushing Ring Center`), showcased in `PlasmaShowreel.js` with a procedural Web Audio deep-fat EDM Reese synth bass & sparkle vortex!',
-      '**Exact Next Step Tomorrow (Step 9):** Skin the **Class-A Analytical Quad-Flow Hanger Surface** directly off the verified `hanger_construction` curves (straight horizontal beam + shoulder steps + Kingpin-side flying buttresses + Horseshoe Nut Cove + Pivot-side triangular throat + Pivot Pin), mounted cleanly inside `steeringRigOffset` so the polished cast-aluminum hanger + axle + wheels carve smoothly on the true steering axis — then assemble the full 7-ply concave Skateboard (`SkateboardDeckBuilder`) with both steerable Ruckus trucks!'
-    ];
-  }
-
-  static sidebar_roadmap_steps() {
       return [
-        'Session Accomplishments (Steps 1–9):\n' +
-        '✓ Step 1: Wired Midline/Construction layers + discoverParts() + part SmartPlane gizmos.\n' +
-        '✓ Step 2: Built SkateboardDeckBuilder (7-ply concave deck + dual trucks + 4 lathe wheels).\n' +
-        '✓ Step 3: Cleaned orthographic.svg -> orthographic_clean.svg (5.7705 px/mm) + Library/cad/OrthographicBlueprint3D.js + Ortho Cam.\n' +
-        '✓ Step 4: Expanded 4-View Projection Box (Top View ABOVE truck, Blueprint Spread slider, projection rails, stripped label glyphs).\n' +
-        '✓ Step 5: Native alpha/preserveDrawingBuffer/Ortho resize in ThreeJSLoader + CadModules blueprint slice + globalThis._activeSkateboard.api.\n' +
-        '✓ Step 6: Analytical G1-tangent Baseplate construction lines (no pivot flat spot, circle-tangent front/rear rounds, exact 18.9° kingpin).\n' +
-        '✓ Step 7: Class-A Analytical Quad-Loft Baseplate + zero-diagonal quad wireframe (cadQuadWireGeometry) + Polished Satin Cast Aluminum.\n' +
-        '✓ Step 8: 4-View reconstructed Hanger 3D Curves & Tangent Flying Buttresses + Real Pivot-to-Bushing Steering Rig (setSteerAngle) + Procedural EDM Plasma Showreel!\n' +
-        '✓ Step 9: Wired DjController (2D SVG overlay default + Pop-Up 3D MIX-101) & MidiSculpt3D (Jog/Fader/EQ 3D Depth Scrub + View-Wobble Parallax Bullseye + 4 Visual Feedback Models + ±X Mirror + Official Buttress Curve Save/Load)!\n\n' +
-        'Next Steps:\n' +
-        '→ Step 10: Sculpt & save the Official Flying-Buttress Curves with DJ MIDI + Wobble, then loft Class-A Quad-Flow Hanger patches directly from them.\n' +
-        '• Step 11: Promote MidiSculpt3D into Library/cad/ so every AccuDraw 3D app gets Wobble-Parallax MIDI sculpting.'
+        '**Where We Left Off (All Verified & Live):** We now have a genuinely fluid **3D Sketching + Wobble Parallax + Latched MIDI Console** built on top of our calibrated **4-View Orthographic SVG (`orthographic_clean.svg`) → 3D Blueprint (`OrthographicBlueprint3D`) → Class-A Quad-Loft Baseplate & Steerable Hanger** pipeline! **SoftLine3D** lets you click on the active plane or press-and-drag to pull a perpendicular colored 3D box face (`X=Red, Y=Green, Z=Blue`), hold **`Shift`** to keep AccuDraw’s compass fixed (flipping `keepOriginFixed`), hold **`Ctrl/Meta`** to flip drag mode (`Z-Pull ↔ View Orbit`), right-click to cascade Reset → Finish → Exit Tool, tentative-snap (`MMB`, `LMB+RMB` / `RMB+LMB`, or `` ` `` / `\`) right onto `Line2` endpoints/wireframes/landmarks, and press **`G`** even from Orbit mode to jump AccuDraw there and immediately start drawing! **Spacebar** holds toggle cursor-anchored spiral wobble with smooth brake-in-place (zero jump on press or release), and the **MIX-101 (2D SVG / 3D Hardware) + `LiveParamRack`** now share one unified latched console with bidirectional highlights and full AccuDraw/SoftLine MIDI control.',
+        '**Exact Next Step:** Sculpt and save the Official Flying-Buttress Curves (`💾 Official`) with `SoftLine3D` + Spacebar Wobble + `LiveParamRack`, then loft the remaining Class-A Quad-Flow Hanger patches directly from those verified curves inside `steeringRigOffset` and assemble the full 7-ply concave `SkateboardDeckBuilder`!'
       ];
     }
+
+  static sidebar_roadmap_steps() {
+        return [
+          'Session Accomplishments (Steps 1–12):\n' +
+          '✓ Steps 1–7: Midline/Construction layers, SkateboardDeckBuilder, calibrated 4-View SVG Blueprint, Ortho Cam, and Class-A Quad-Loft Baseplate.\n' +
+          '✓ Steps 8–9: Hanger 3D Curves + Pivot-to-Bushing Steering Rig + Procedural EDM Plasma Showreel + DjController/MidiSculpt3D.\n' +
+          '✓ Step 10: Cursor-anchored spiral ease-in & brake-in-place Spacebar Wobble + ViewDepth3D anchoring on point placement.\n' +
+          '✓ Step 11: SoftLine3D Shift (Origin-Anchor) & Ctrl/Meta (Drag-Mode) flips, Line2 endpoint-jump Tentative Snap, RMB exit, G-to-start, crisp HTML/CSS HUD (with key-in coords even when UI box is hidden), & auto-save.\n' +
+          '✓ Step 12: Unified latched MIX-101 + LiveParamRack console with bidirectional slider/MIDI highlights & full AccuDraw controls (through-mesh depthTest, hue, alpha, size, indexing).\n\n' +
+          'Next Steps:\n' +
+          '→ Loft final Class-A Quad-Flow Hanger patches from saved Official Curves inside steeringRigOffset.\n' +
+          '• Promote SoftLine3D + MidiSculpt3D + LiveParamRack into Library/cad/ as universal Lego.'
+        ];
+      }
   static p_geometry_details() {
     return [
       '**Verified Ruckus Truck Millimeter Blueprint (`orthographic_clean.svg`, bolt-calibrated `5.7705 px/mm`):** Baseplate `54.8 × 74.0 × 6.1 mm` (`baseCornerR = 4.2 mm`, sharp bottom bevel `rBot = 0.4 mm`, larger top round `rTop = 1.8 mm`), New School bolts `±20.6375 × ±26.9875 mm`, Kingpin `18.9°` (`kingpinBaseZ = -20.95 mm`, `kingpinSeatH = 17.2 mm`, `kingpinLength = 50.5 mm`), Pivot Cup `(0, 18.8, +23.0 mm)`, Axle `(0, 46.1, +12.2 mm)` with `140.0 mm` hanger (`R = 9.1 mm` straight across `X ∈ [-60..+60]`, stepping to `R = 7.8 mm` bearing shoulders at `±70 mm`). Note: Nano Banana slightly mismatched Front vs Back kingpin protrusion & wheel diameter; Side & Top views serve as the primary geometric ground truth.'
@@ -85,17 +81,17 @@ class SkateboardDocs {
   }
 
   static sidebar_shortcuts() {
-      return [
-        'AccuDraw, SoftLine 3D & Layer Hotkeys (hover viewport):\n' +
-        '• C+3: SoftLine 3D (Click=point, Drag=orbit, Jog=Z-Plane, Shift+Hover=Move/Split(◆)/Extend)\n' +
-        '• C+L / C+B / C+A / C+R / C+C / C+P / C+N: Line, Curve, Arc, Rect, Circle, Capsule, Point A/B\n' +
-        '• M+W / M+F / M+D / M+X: Toggle Wobble, Cycle Visual Feedback, Cycle Depth Axis, Mirror-X\n' +
-        '• T / F / S / V+P: Top, Front, Side (X=0 Midline!), View Plane\n' +
-        '• B: Toggle Axis Auto-Index ON/OFF • LMB+RMB (or Mid-Click): Tentative Snap\n' +
-        '• E+W / E+X / E+M: Wire Surfaces, X-Ray Ghost, Toggle Midline\n' +
-        '• E+J / E+I / E+4 / E+S: Copy Sketch JSON, Import/Overlay, 4-View, Snapshot'
-      ];
-    }
+        return [
+          'SoftLine 3D, Wobble & AccuDraw Hotkeys:\n' +
+          '• C+3: SoftLine 3D • RMB Tap: Reset → Finish → Exit Tool • G: Go to Snap/Cursor & Start SoftLine\n' +
+          '• LMB Click = Point • LMB Drag = 3D Perpendicular Face Pull • Ctrl/⌘+Drag = Flip Pull ↔ Orbit\n' +
+          '• Shift+Click/Pull = Keep Origin Fixed (or Flip) • Shift+Hover = Edit/Split(◆)/Extend(◎) • Shift+Del = Delete\n' +
+          '• MMB / LMB+RMB / ` / \\: Tentative Snap (jumps to near line ends; tap again to cycle)\n' +
+          '• Spacebar (Hold): Smooth Spiral Wobble Toggle (brakes in place on release)\n' +
+          '• Type numbers + Tab / Enter / X / Y / Z / P (Rect/Polar) / B (Index) / U (Box)\n' +
+          '• T / F / S / V+P: Top, Front, Side, View Plane • E+W / E+X / E+M: Wire, X-Ray, Midline'
+        ];
+      }
   static p_layers() {
     return [
       '**Class-A CAD Quad Wireframe Lego (`Library/cad/CadLayerManager.js`):** Any structured mesh can attach `mesh.userData.cadQuadWireGeometry` (pure U/V iso-lines with zero triangle diagonals). Switching that layer to `wireframe` renders crisp Rhino/SolidWorks-style quad lines; switching to `solid` restores the physical satin cast-aluminum material instantaneously. `ThreeJSLoader` natively supports `alpha: true`, `preserveDrawingBuffer: true`, and `OrthographicCamera` resizing.'
