@@ -169,64 +169,48 @@ class MidiSculpt3D {
   }
 
   async openDjSurface(mode = null) {
-      // Route DJ surface opening through the unified latched LiveParamRack console when available!
-      if (typeof this.sk.openParamRack === 'function') {
-        const targetMode = mode || this.djViewMode || '2d';
-        await this.sk.openParamRack({
-          preset: this.sk.paramRack?._preset || 'softline',
-          openDj: targetMode
-        });
-        return targetMode === '3d' ? this.djCtrl3D : this.djCtrl2D;
-      }
-      const ok = await this.ensureDjScriptsLoaded();
-      if (!ok) {
-        this.sk._setStatus?.('Could not load DjController scripts.');
-        return null;
-      }
-
-      await this.attachToAccuDraw();
-
-      const targetMode = mode || this.djViewMode || '2d';
-      this.djActive = true;
-      this.djViewMode = targetMode;
-
-      if (targetMode === '3d') {
-        this._close2DOverlay();
-        await this._open3DPopup();
-      } else {
-        this._close3DPopup(false);
-        await this._open2DOverlay();
-      }
-
-      this._ensureStageHud();
-      this._syncUi();
-      return targetMode === '3d' ? this.djCtrl3D : this.djCtrl2D;
+    const ok = await this.ensureDjScriptsLoaded();
+    if (!ok) {
+      this.sk._setStatus?.('Could not load DjController scripts.');
+      return null;
     }
+
+    await this.attachToAccuDraw();
+
+    const targetMode = mode || this.djViewMode || '2d';
+    this.djActive = true;
+    this.djViewMode = targetMode;
+
+    if (targetMode === '3d') {
+      this._close2DOverlay();
+      await this._open3DPopup();
+    } else {
+      this._close3DPopup(false);
+      await this._open2DOverlay();
+    }
+
+    this._ensureStageHud();
+    this._syncUi();
+    return targetMode === '3d' ? this.djCtrl3D : this.djCtrl2D;
+  }
 
   async toggleDjSurface() {
-      const rackDlg = this.sk.paramRack?.dialog;
-      if (this.djActive || (rackDlg?.element?.isConnected && rackDlg.element.style.display !== 'none')) {
-        if (rackDlg?.close) {
-          try { rackDlg.close(); } catch (e) {}
-        } else {
-          this.closeDjSurface();
-        }
-        return false;
-      }
-      await this.openDjSurface('2d');
-      return true;
+    if (this.djActive) {
+      this.closeDjSurface();
+      return false;
     }
+    await this.openDjSurface('2d');
+    return true;
+  }
+
   closeDjSurface() {
-      this.djActive = false;
-      this._close2DOverlay();
-      this._close3DPopup(false);
-      if (this.djCtrl3D) {
-        try { this.djCtrl3D.destroy(); } catch (e) {}
-        this.djCtrl3D = null;
-      }
-      this._syncUi();
-      this.sk._setStatus?.('DJ MIDI surface closed.');
-    }
+    this.djActive = false;
+    this._close2DOverlay();
+    this._close3DPopup(false);
+    this._syncUi();
+    this.sk._setStatus?.('DJ MIDI surface closed.');
+  }
+
   async _open2DOverlay() {
     if (this.djCtrl2D?._surface2D) {
       this._syncControllerVisualState(this.djCtrl2D);
@@ -395,6 +379,16 @@ class MidiSculpt3D {
           if (type === 'queryactive') return true;
           if (type === 'querystate') return this.isWobbleEnabled();
         });
+        this.adapter.keyScope.addKeyCommand('&midi', '&origin float', 'MO: Toggle Floating vs Fixed AccuDraw Origin (Shift inverts per-click)', (type) => {
+          if (type === 'command') {
+            this.adapter.floatingOrigin = !this.adapter.floatingOrigin;
+            const cmd = this.adapter.activeCommand;
+            if (cmd && typeof cmd._updateCheatBar === 'function') cmd._updateCheatBar();
+            return this.adapter.floatingOrigin ? 'Origin: FLOAT (Shift=Keep)' : 'Origin: FIXED (Shift=Move)';
+          }
+          if (type === 'queryactive') return true;
+          if (type === 'querystate') return Boolean(this.adapter.floatingOrigin);
+        });
         this.adapter.keyScope.addKeyCommand('&midi', '&feedback', 'MF: Cycle 3D Visual Feedback Model', (type) => {
           if (type === 'command') {
             const m = this.cycleFeedbackMode(1);
@@ -418,13 +412,6 @@ class MidiSculpt3D {
           }
           if (type === 'queryactive') return true;
           if (type === 'querystate') return this.mirrorX;
-        });
-        this.adapter.keyScope.addKeyCommand('&polar / mode', '', 'P: Toggle AccuDraw Rectangular / Polar / Mixed mode', (type) => {
-          if (type === 'command' && this.adapter?.accuDrawLogic) {
-            this.adapter.accuDrawLogic.switchMode();
-            return `Mode: ${this.adapter.accuDrawLogic.mode}`;
-          }
-          if (type === 'queryactive') return Boolean(this.adapter?.accuDrawLogic);
         });
       }
 
@@ -518,53 +505,41 @@ class MidiSculpt3D {
   }
 
   _installAccuDrawCommandHooks() {
-        const adapter = this.adapter;
-        if (!adapter || this._adapterHooked) return;
-        this._adapterHooked = true;
+      const adapter = this.adapter;
+      if (!adapter || this._adapterHooked) return;
+      this._adapterHooked = true;
 
-        const origSetCommand = adapter.setCommand.bind(adapter);
-        adapter.setCommand = (newCommand) => {
-          origSetCommand(newCommand);
-          this._decorateActiveCommand(newCommand);
+      const origSetCommand = adapter.setCommand.bind(adapter);
+      adapter.setCommand = (newCommand) => {
+        origSetCommand(newCommand);
+        this._decorateActiveCommand(newCommand);
+        this._parallaxHistory = [];
+        this._updateVisualFeedback();
+        this._syncUi();
+      };
+
+      const origRefresh = adapter.refreshMousePosition.bind(adapter);
+      adapter.refreshMousePosition = () => {
+        origRefresh();
+        this._syncCursorWobblePivot();
+        this._updateVisualFeedback();
+      };
+
+      const origStorePoint = adapter._storePoint.bind(adapter);
+      adapter._storePoint = (pointData) => {
+        origStorePoint(pointData);
+        const pt = pointData?.pointData?.originProjectedPoint || adapter._lastWorldPoint;
+        if (pt && this.sk.app?.controls && this.sk.app?.THREE) {
+          this.sk.app.controls._stickyWobblePivot = new this.sk.app.THREE.Vector3(pt[0], pt[1], pt[2]);
           this._parallaxHistory = [];
-          this._updateVisualFeedback();
-          this._syncUi();
-        };
-
-        const origRefresh = adapter.refreshMousePosition.bind(adapter);
-        adapter.refreshMousePosition = () => {
-          origRefresh();
-          this._syncCursorWobblePivot();
-          this._updateVisualFeedback();
-        };
-
-        const origStorePoint = adapter._storePoint.bind(adapter);
-        adapter._storePoint = (pointData) => {
-          origStorePoint(pointData);
-          const pt = pointData?.pointData?.originProjectedPoint || adapter._lastWorldPoint;
-          if (pt && this.sk.app?.controls && this.sk.app?.THREE) {
-            if (typeof globalThis.ViewDepth3D !== 'undefined') {
-              globalThis.ViewDepth3D.setViewDepth(pt, {
-                camera: this.sk.app.camera,
-                controls: this.sk.app.controls,
-                minDepth: 0.02
-              });
-            }
-            if (!this.sk.app.controls._stickyWobblePivot) {
-              this.sk.app.controls._stickyWobblePivot = new this.sk.app.THREE.Vector3(pt[0], pt[1], pt[2]);
-            } else {
-              this.sk.app.controls._stickyWobblePivot.set(pt[0], pt[1], pt[2]);
-            }
-            this.sk.app.controls._stickyWobbleInstant = true;
-            this._parallaxHistory = [];
-          }
-          this._updateVisualFeedback();
-        };
-
-        if (adapter.activeCommand) {
-          this._decorateActiveCommand(adapter.activeCommand);
         }
+        this._updateVisualFeedback();
+      };
+
+      if (adapter.activeCommand) {
+        this._decorateActiveCommand(adapter.activeCommand);
       }
+    }
   _decorateActiveCommand(cmd) {
     if (!cmd || cmd._midiSculptDecorated) return;
     cmd._midiSculptDecorated = true;
@@ -807,28 +782,29 @@ class MidiSculpt3D {
   }
 
   async setWobble(enabled, amp = null, speed = null) {
-      await this.sk._ensureAdvancedViewLoaded?.();
-      if (!this.sk._viewSettings) return;
-      const next = Boolean(enabled);
-      if (next && !this.sk._viewSettings.oscillationEnabled) {
-        this._captureSightlineAnchor();
-        if (this.adapter?._lastWorldPoint && this.sk.app?.controls) {
-          const p = this.adapter._lastWorldPoint;
-          this.sk.app.controls._stickyWobblePivot = new this.sk.app.THREE.Vector3(p[0], p[1], p[2]);
-          this.sk.app.controls._stickyWobbleInstant = true;
-        }
+    await this.sk._ensureAdvancedViewLoaded?.();
+    if (!this.sk._viewSettings) return;
+    const next = Boolean(enabled);
+    if (next && !this.sk._viewSettings.oscillationEnabled) {
+      this._captureSightlineAnchor();
+      if (this.adapter?._lastWorldPoint && this.sk.app?.controls) {
+        const p = this.adapter._lastWorldPoint;
+        this.sk.app.controls._stickyWobblePivot = new this.sk.app.THREE.Vector3(p[0], p[1], p[2]);
       }
-      this.sk._baseWobbleEnabled = next;
-      if (amp !== null) {
-        this.wobbleAmp = Math.max(0, Math.min(0.24, Number(amp) || 0));
-        this.sk._viewSettings.oscillationRadius = this.wobbleAmp;
-      }
-      if (speed !== null) {
-        this.wobbleSpeed = Math.max(0.08, Math.min(1.4, Number(speed) || 0.42));
-        this.sk._viewSettings.oscillationSpeed = this.wobbleSpeed;
-      }
-      this.sk._syncEffectiveWobble?.();
     }
+    this.sk._viewSettings.oscillationEnabled = next;
+    if (amp !== null) {
+      this.wobbleAmp = Math.max(0, Math.min(0.24, Number(amp) || 0));
+      this.sk._viewSettings.oscillationRadius = this.wobbleAmp;
+    }
+    if (speed !== null) {
+      this.wobbleSpeed = Math.max(0.08, Math.min(1.4, Number(speed) || 0.42));
+      this.sk._viewSettings.oscillationSpeed = this.wobbleSpeed;
+    }
+    this.sk._renderAdvViewControls?.();
+    this._syncUi();
+  }
+
   async toggleWobble() {
     await this.setWobble(!this.isWobbleEnabled(), this.wobbleAmp, this.wobbleSpeed);
     this._toast(this.isWobbleEnabled() ? '🌊 Wobble Parallax ON' : 'Wobble OFF');
@@ -1130,12 +1106,23 @@ class MidiSculpt3D {
   step() {
       if (!this.adapter || !this.sk.app?.scene) return;
       const isDrawing = Boolean(this.adapter.accuDrawActive && !this.adapter.viewModeActive);
-      const wobbleOn = this.isWobbleEnabled() || Boolean(this.sk.app?.controls?._isWobbleActive?.()) || (this.manualPhaseMode && Math.abs(this.manualPhaseRad) > 1e-4);
+      const wobbleOn = this.isWobbleEnabled() || (this.manualPhaseMode && Math.abs(this.manualPhaseRad) > 1e-4);
+      const cmd = this.adapter.activeCommand;
+      const isSoftLine = Boolean(cmd && cmd.constructor?.name === 'SoftLine3DCommand');
 
       if (this.fxGroup) {
-        this.fxGroup.visible = isDrawing && this.sculptEnabled;
+        this.fxGroup.visible = isDrawing && this.sculptEnabled && !isSoftLine;
       }
       if (!isDrawing) return;
+
+      if (isSoftLine) {
+        // Refresh SoftLine3D preview & box using current wobbled camera WITHOUT drifting _stickyWobblePivot!
+        if (wobbleOn && cmd._lastMouseScreen && !cmd._lmbDrag?.isZPulling && !cmd._viewDrag?.isDragging && !cmd._activeEdit) {
+          cmd.onMouseMove({ mode: 'hover', fromWobbleRefresh: true });
+        }
+        this._updateStageHud(cmd._lastHoverWorld || this.adapter._lastWorldPoint);
+        return;
+      }
 
       if (wobbleOn && this.adapter._lastMousePosition) {
         this.adapter.refreshMousePosition?.();
@@ -1469,28 +1456,21 @@ class MidiSculpt3D {
   }
 
   _syncCursorWobblePivot() {
-        const controls = this.sk.app?.controls;
-        const cam = this.sk.app?.camera;
-        const THREE = this.sk.app?.THREE;
-        const cmd = this.adapter?.activeCommand;
-        const pt = (cmd?.constructor?.name === 'SoftLine3DCommand' && cmd._lastHoverWorld)
-          ? cmd._lastHoverWorld
-          : this.adapter?._lastWorldPoint;
-        if (!controls || !cam || !THREE || !pt) return;
-        if (!this.isWobbleEnabled() && !controls._isWobbleActive?.()) return;
-        if (!Number.isFinite(pt[0]) || !Number.isFinite(pt[1]) || !Number.isFinite(pt[2])) return;
+      const controls = this.sk.app?.controls;
+      const THREE = this.sk.app?.THREE;
+      const cmd = this.adapter?.activeCommand;
+      const pt = (cmd?.constructor?.name === 'SoftLine3DCommand' && cmd._lastHoverWorld)
+        ? cmd._lastHoverWorld
+        : this.adapter?._lastWorldPoint;
+      if (!controls || !THREE || !pt) return;
+      if (!this.isWobbleEnabled()) return;
 
-        const baseDist = controls.target.distanceTo(cam.position);
-        const ptDist = Math.hypot(pt[0] - cam.position.x, pt[1] - cam.position.y, pt[2] - cam.position.z);
-        if (ptDist < 0.005 || ptDist > Math.max(2.0, baseDist * 4.5)) return;
-
-        if (!controls._stickyWobblePivot) {
-          controls._stickyWobblePivot = new THREE.Vector3(pt[0], pt[1], pt[2]);
-        } else {
-          controls._stickyWobblePivot.set(pt[0], pt[1], pt[2]);
-        }
-        controls._stickyWobbleInstant = true;
+      if (!controls._stickyWobblePivot) {
+        controls._stickyWobblePivot = new THREE.Vector3(pt[0], pt[1], pt[2]);
+      } else {
+        controls._stickyWobblePivot.set(pt[0], pt[1], pt[2]);
       }
+    }
 }
 
 globalThis.MidiSculpt3D = MidiSculpt3D;

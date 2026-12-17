@@ -10,104 +10,101 @@
 class Skateboard {
 
   constructor() {
-                this.enable3D = true;
+              this.enable3D = true;
 
-                this.env = null;
-                this.meta = null;
-                this.rootElement = null;
-                this.rootGroup = null;
-                this.activeView = 'stage'; // 'stage' | 'docs'
+              this.env = null;
+              this.meta = null;
+              this.rootElement = null;
+              this.rootGroup = null;
+              this.activeView = 'stage'; // 'stage' | 'docs'
 
-                // 3D state — Class-A Analytical Quad-Loft Baseplate + Steerable Hanger Skin!
-                this.app = null;
-                this.assemblyMode = 'truck'; // 'truck' | 'full'
-                this.truckBuilder = new TruckBlockout({
-                  flippedForPhoto: true,
-                  baseplateStyle: 'parametric',
-                  hangerStyle: 'parametric',
-                  showHanger: true
-                });
-                this.deckBuilder = new SkateboardDeckBuilder();
-                this._fullBoardBundle = null;
-                this.meshes = [];
-                this.grid = null;
-                this.loadedModel = null;
-                this.envEnabled = true;
-                this.raycastingEnabled = true;
-                this.intersected = null;
+              // 3D state — Class-A Analytical Quad-Loft Baseplate + Steerable Hanger Skin!
+              this.app = null;
+              this.assemblyMode = 'truck'; // 'truck' | 'full'
+              this.truckBuilder = new TruckBlockout({
+                flippedForPhoto: true,
+                baseplateStyle: 'parametric',
+                hangerStyle: 'parametric',
+                showHanger: true
+              });
+              this.deckBuilder = new SkateboardDeckBuilder();
+              this._fullBoardBundle = null;
+              this.meshes = [];
+              this.grid = null;
+              this.loadedModel = null;
+              this.envEnabled = true;
+              this.raycastingEnabled = true;
+              this.intersected = null;
 
-                // 4-View Orthographic Blueprint + Camera Projection state
-                this.blueprintGroup = null;
-                this._blueprintParsed = null;
-                this._blueprintCalibration = null;
-                this.blueprintEnabled = true;
-                this.blueprintMode = 'cage';
-                this.blueprintSpreadMM = 85;
-                this.isOrthoCamera = false;
-                this._perspCamera = null;
-                this._orthoCamera = null;
+              // 4-View Orthographic Blueprint + Camera Projection state (Expanded with Top View ABOVE!)
+              this.blueprintGroup = null;
+              this._blueprintParsed = null;
+              this._blueprintCalibration = null;
+              this.blueprintEnabled = true;
+              this.blueprintMode = 'cage';
+              this.blueprintSpreadMM = 85;
+              this.isOrthoCamera = false;
+              this._perspCamera = null;
+              this._orthoCamera = null;
 
-                // Shared Lego Layer Manager & Sketch Appearance
-                this.layerManager = null;
-                this._accuDrawPanel = null;
-                this.layerState = {
-                  sketchColor: '#00ff88',
-                  sketchLineWidth: 3,
-                  filletRadiusMM: 0
-                };
-                this.comparisonGroup = null;
+              // Shared Lego Layer Manager & Sketch Appearance
+              this.layerManager = null;
+              this._accuDrawPanel = null;
+              this.layerState = {
+                sketchColor: '#00ff88',
+                sketchLineWidth: 3,
+                filletRadiusMM: 0
+              };
+              this.comparisonGroup = null;
 
-                // Lazy AccuDraw / Manipulator / View / MIDI Sculpt / Live Rack state
-                this._accuDrawSlice = null;
-                this._cadToolsLoaded = false;
-                this._activeCadTool = 'orbit';
-                this._manipulator = null;
-                this._advancedViewLoaded = false;
-                this._flyState = null;
-                this._baseWobbleEnabled = false;
-                this._spaceWobbleHeld = false;
-                this._viewSettings = {
-                  oscillationEnabled: false,
-                  oscillationRadius: 0.085,
-                  oscillationSpeed: 0.42,
-                  wobbleEaseInSec: 0.85,
-                  wobbleEaseOutSec: 0.22
-                };
-                this._wobbleCleanup = null;
-                this._cursorZoomCleanup = null;
-                this.midiSculpt = null;
-                this.paramRack = null;
-                this._renderMidiSculptControls = null;
+              // Lazy AccuDraw / Manipulator / View / MIDI Sculpt / Live Rack state
+              this._accuDrawSlice = null;
+              this._cadToolsLoaded = false;
+              this._activeCadTool = 'orbit';
+              this._manipulator = null;
+              this._advancedViewLoaded = false;
+              this._flyState = null;
+              this._viewSettings = {
+                oscillationEnabled: false,
+                oscillationRadius: 0.085,
+                oscillationSpeed: 0.42
+              };
+              this._wobbleCleanup = null;
+              this._cursorZoomCleanup = null;
+              this.midiSculpt = null;
+              this.paramRack = null;
+              this._renderMidiSculptControls = null;
 
-                // Reference Photo state
-                this.photoState = {
-                  dataUrl: null,
-                  fileName: '',
-                  visible: true,
-                  layer: 'behind',
-                  fit: 'contain',
-                  opacity: 1.0,
-                  scale: 1.0,
-                  offsetX: 0,
-                  offsetY: 0,
-                  rotation: 0,
-                  fov: 48
-                };
-                this._photoOverlayEl = null;
-                this._photoImgEl = null;
-                this._dropBannerEl = null;
-                this._hudEl = null;
-                this._uiHidden = false;
-                this._sliderBindings = {};
+              // Reference Photo state
+              this.photoState = {
+                dataUrl: null,
+                fileName: '',
+                visible: true,
+                layer: 'behind',
+                fit: 'contain',
+                opacity: 1.0,
+                scale: 1.0,
+                offsetX: 0,
+                offsetY: 0,
+                rotation: 0,
+                fov: 48
+              };
+              this._photoOverlayEl = null;
+              this._photoImgEl = null;
+              this._dropBannerEl = null;
+              this._hudEl = null;
+              this._uiHidden = false;
+              this._sliderBindings = {};
 
-                // UI & Docs state
-                this.controlsDialog = null;
-                this.extraDialogs = [];
-                this.reader = null;
-                this.sidePanel = null;
-                this.aardvark = null;
-                this._cleanupFns = [];
-              }
+              // UI & Docs state
+              this.controlsDialog = null;
+              this.extraDialogs = [];
+              this.reader = null;
+              this.sidePanel = null;
+              this.aardvark = null;
+              this._cleanupFns = [];
+            }
+
   async run(env) {
           if (this.rootElement) this.destroy();
           if (!env || !env.container) {
@@ -328,7 +325,6 @@ class Skateboard {
           globalThis._activeSkateboard = this;
           return this;
         }
-
   _installStageDropAndPaste() {
       const wrap = this._stageWrap;
       let dragCounter = 0;
@@ -911,52 +907,42 @@ class Skateboard {
   }
 
   _updateRaycasting() {
-        if (this._cadToolsLoaded && this._activeCadTool !== 'orbit' && this._activeCadTool !== 'manipulate') {
-          if (this.intersected) {
-            this._unhighlight(this.intersected);
-            this.intersected = null;
-          }
-          return;
-        }
-
-        if (!this.app?.raycaster || !this.raycastingEnabled || this.meshes.length === 0) {
-          if (this.intersected) {
-            this._unhighlight(this.intersected);
-            this.intersected = null;
-          }
-          return;
-        }
-
-        const cam = this.app.camera;
-        const controls = this.app.controls;
-        const adapter = this._accuDrawSlice?.adapter;
-        cam.updateMatrixWorld(true);
-        this.app.raycaster.setFromCamera(this.pointer, cam);
-        const hits = this.app.raycaster.intersectObjects(this.meshes.filter(o => o && o.visible), false);
-        const hitObj = hits.length > 0 ? hits[0].object : null;
-
-        // In View/Orbit mode without AccuDraw cursor projection, rotate smoothly around controls.target
-        // (unless an explicit Tentative Snap point is active)!
-        if (controls) {
-          if (adapter?._tentativeOriginalPoint) {
-            const tp = adapter._tentativeOriginalPoint;
-            if (!controls._stickyWobblePivot) {
-              controls._stickyWobblePivot = new this.app.THREE.Vector3(tp[0], tp[1], tp[2]);
-            } else {
-              controls._stickyWobblePivot.set(tp[0], tp[1], tp[2]);
-            }
-            controls._stickyWobbleInstant = true;
-          } else {
-            controls._stickyWobblePivot = null;
-          }
-        }
-
-        if (this.intersected !== hitObj) {
+      if (this._cadToolsLoaded && this._activeCadTool !== 'orbit' && this._activeCadTool !== 'manipulate') {
+        if (this.intersected) {
           this._unhighlight(this.intersected);
-          this.intersected = hitObj;
-          this._highlight(this.intersected);
+          this.intersected = null;
+        }
+        return;
+      }
+
+      if (!this.app?.raycaster || !this.raycastingEnabled || this.meshes.length === 0) {
+        if (this.intersected) {
+          this._unhighlight(this.intersected);
+          this.intersected = null;
+        }
+        return;
+      }
+
+      this.app.raycaster.setFromCamera(this.pointer, this.app.camera);
+      const hits = this.app.raycaster.intersectObjects(this.meshes.filter(o => o && o.visible), false);
+      const hitObj = hits.length > 0 ? hits[0].object : null;
+
+      // Cursor-centered View Wobble: when hovering a 3D point on the truck while wobble is active,
+      // keep that exact 3D point as the wobble pivot so it never drifts under your cursor!
+      if (hits.length > 0 && this._viewSettings?.oscillationEnabled && this.app?.controls) {
+        if (!this.app.controls._stickyWobblePivot) {
+          this.app.controls._stickyWobblePivot = hits[0].point.clone();
+        } else {
+          this.app.controls._stickyWobblePivot.copy(hits[0].point);
         }
       }
+
+      if (this.intersected !== hitObj) {
+        this._unhighlight(this.intersected);
+        this.intersected = hitObj;
+        this._highlight(this.intersected);
+      }
+    }
   _highlight(object) {
     if (!object || !object.isMesh || !object.material?.emissive) return;
     object.userData._origEmissive = object.material.emissive.getHex();
@@ -987,162 +973,154 @@ class Skateboard {
   }
 
   async _ensureAccuDrawLoaded() {
-            if (!this.app) return null;
-            if (!this._accuDrawSlice && typeof this.app.loadAccuDraw === 'function') {
-              const cy = this.truckBuilder.params.flippedForPhoto ? 0.036 : 0.044;
-              this._accuDrawSlice = await this.app.loadAccuDraw({
-                size: 0.04,
-                center: [0, cy, 0.004],
-                initialPlane: 'top',
-                units: 'mm',
-                autoShowUi: true,
-                showUi: false,
-                keyboard: true,
-                snapping: true,
-                active: false,
-                pauseKeyboardWhenInactive: false,
-                viewMode: 'smart-background',
-                wheelZoomMode: 'always',
-                wheelZoomWhenInactive: false,
-                currentColor: this.layerState.sketchColor,
-                lineWidth: this.layerState.sketchLineWidth,
-                commandControlValue: this.layerState.filletRadiusMM * 0.001,
-                keyboardContainer: this._stage3dEl,
-                extraContainers: this.controlsDialog?.element ? [this.controlsDialog.element] : [],
-                formatWorldPointForDisplay: (pt) => this._worldToTruckMM(pt),
-                onBeforeActivateAccuDraw: () => {
+          if (!this.app) return null;
+          if (!this._accuDrawSlice && typeof this.app.loadAccuDraw === 'function') {
+            const cy = this.truckBuilder.params.flippedForPhoto ? 0.036 : 0.044;
+            this._accuDrawSlice = await this.app.loadAccuDraw({
+              size: 0.04,
+              center: [0, cy, 0.004],
+              initialPlane: 'top',
+              units: 'mm',
+              autoShowUi: true,
+              showUi: false,
+              keyboard: true,
+              snapping: true,
+              active: false,
+              pauseKeyboardWhenInactive: false,
+              viewMode: 'smart-background',
+              wheelZoomMode: 'always',
+              wheelZoomWhenInactive: false,
+              currentColor: this.layerState.sketchColor,
+              lineWidth: this.layerState.sketchLineWidth,
+              commandControlValue: this.layerState.filletRadiusMM * 0.001,
+              keyboardContainer: this._stage3dEl,
+              extraContainers: this.controlsDialog?.element ? [this.controlsDialog.element] : [],
+              formatWorldPointForDisplay: (pt) => this._worldToTruckMM(pt),
+              onBeforeActivateAccuDraw: () => {
+                if (this._manipulator) {
+                  try { this._manipulator.dispose?.(); } catch (e) {}
+                  this._manipulator = null;
+                }
+              },
+              onRequestManipulator: () => this._selectCadTool('manipulate'),
+              onExportSketchJson: () => this._copySketchJsonForLlm(),
+              onImportSketchJson: () => {
+                const raw = window.prompt('Paste Sketch JSON (loads comparison overlay or truck params):');
+                if (raw) this._loadSketchOrOverlayJson(raw, true);
+              },
+              onFourViewCapture: () => this._openFourViewInspector(),
+              onSnapshotCapture: () => this.captureAlignmentPng(),
+              onToolChange: (cmd) => {
+                const adapter = this._accuDrawSlice?.adapter;
+                if (!cmd) {
+                  if (this._activeCadTool !== 'manipulate') this._activeCadTool = 'orbit';
+                } else {
                   if (this._manipulator) {
                     try { this._manipulator.dispose?.(); } catch (e) {}
                     this._manipulator = null;
                   }
-                },
-                onRequestManipulator: () => this._selectCadTool('manipulate'),
-                onExportSketchJson: () => this._copySketchJsonForLlm(),
-                onImportSketchJson: () => {
-                  const raw = window.prompt('Paste Sketch JSON (loads comparison overlay or truck params):');
-                  if (raw) this._loadSketchOrOverlayJson(raw, true);
-                },
-                onFourViewCapture: () => this._openFourViewInspector(),
-                onSnapshotCapture: () => this.captureAlignmentPng(),
-                onToolChange: (cmd) => {
-                  const adapter = this._accuDrawSlice?.adapter;
-                  if (!cmd) {
-                    if (this._activeCadTool !== 'manipulate') this._activeCadTool = 'orbit';
-                  } else {
-                    if (this._manipulator) {
-                      try { this._manipulator.dispose?.(); } catch (e) {}
-                      this._manipulator = null;
-                    }
-                    if (adapter?.commands) {
-                      const match = Object.keys(adapter.commands).find(k => adapter.commands[k] === cmd);
-                      if (match) this._activeCadTool = match;
-                    }
+                  if (adapter?.commands) {
+                    const match = Object.keys(adapter.commands).find(k => adapter.commands[k] === cmd);
+                    if (match) this._activeCadTool = match;
                   }
-                  this._accuDrawPanel?.refresh();
-                  this._renderMidiSculptControls?.();
-                  this._applyLayerAppearance();
-                },
-                onActiveChange: (isActive) => {
-                  if (!isActive && this._activeCadTool !== 'manipulate') {
-                    this._activeCadTool = 'orbit';
-                  }
-                  this._accuDrawPanel?.refresh();
-                  this._renderMidiSculptControls?.();
-                  this._applyLayerAppearance();
                 }
-              });
-
-              const adapter = this._accuDrawSlice?.adapter;
-              if (adapter) {
-                adapter.onOpenMidiPanel = () => this._openMidiPanel();
-                adapter.onGoOriginAndStart = () => this._goOriginAndStartTool();
-                const origStore = adapter._storePoint.bind(adapter);
-                adapter._storePoint = (pd) => {
-                  origStore(pd);
-                  this._autoSaveSketch();
-                };
+                this._accuDrawPanel?.refresh();
+                this._applyLayerAppearance();
+              },
+              onActiveChange: (isActive) => {
+                if (!isActive && this._activeCadTool !== 'manipulate') {
+                  this._activeCadTool = 'orbit';
+                }
+                this._accuDrawPanel?.refresh();
+                this._applyLayerAppearance();
               }
+            });
 
-              if (typeof globalThis.SoftLine3DCommand !== 'undefined') {
-                this._accuDrawSlice.registerCustomCommand('softline', globalThis.SoftLine3DCommand, {
-                  hotkey: '&create',
-                  subkey: '&3',
-                  desc: 'C+3: SoftLine 3D (Z-Plane Jog + Protractor Box + Capsule Pipe + Shift-Edit)',
-                  activate: false
-                });
-              }
-
-              if (adapter?.keyScope) {
-                adapter.keyScope.addKeyCommand('view', 'depth', 'set view depth at cursor/truck', (type) => {
-                  if (type === 'command') {
-                    this.setViewDepthAtCursor();
-                    return 'View Depth Set';
-                  }
-                  if (type === 'queryactive') return true;
-                });
-                adapter.keyScope.addKeyCommand('view', 'oscillate', 'toggle camera wobble', (type) => {
-                  if (type === 'command') {
-                    this._baseWobbleEnabled = !this._baseWobbleEnabled;
-                    const eff = this._syncEffectiveWobble();
-                    return eff ? 'Wobble ON' : 'Wobble OFF';
-                  }
-                  if (type === 'queryactive') return true;
-                  if (type === 'querystate') return Boolean(this._viewSettings.oscillationEnabled);
-                });
-                adapter.keyScope.addKeyCommand('view', 'center', 'frame truck', (type) => {
-                  if (type === 'command') {
-                    this.flyToTarget(this.rootGroup);
-                    return 'Framed Truck';
-                  }
-                  if (type === 'queryactive') return true;
-                });
-                adapter.keyScope.addKeyCommand('&export', '&wire+const', 'EW: Wireframe outer surfaces + show construction/midline', (type) => {
-                  if (type === 'command') {
-                    this._syncLayerManager();
-                    this.layerManager?.applyPreset('wire-construction');
-                    return 'Wireframe + Construction';
-                  }
-                  if (type === 'queryactive') return Boolean(this.layerManager);
-                });
-                adapter.keyScope.addKeyCommand('&export', '&xray+mid', 'EX: X-Ray surfaces + highlight midline', (type) => {
-                  if (type === 'command') {
-                    this._syncLayerManager();
-                    this.layerManager?.applyPreset('xray-midline');
-                    return 'X-Ray + Midline';
-                  }
-                  if (type === 'queryactive') return Boolean(this.layerManager);
-                });
-                adapter.keyScope.addKeyCommand('&export', '&midline toggle', 'EM: Toggle X=0 Midline plane & profile', (type) => {
-                  if (type === 'command' && this.layerManager) {
-                    const cur = this.layerManager.getLayer('midline');
-                    if (cur) {
-                      this.layerManager.setLayerState('midline', { visible: !cur.visible });
-                      return !cur.visible ? 'Midline ON' : 'Midline OFF';
-                    }
-                  }
-                  if (type === 'queryactive') return Boolean(this.layerManager?.getLayer('midline'));
-                });
-              }
-
-              this._syncLayerManager();
-              await this._ensureMidiSculptReady();
-              await this._restoreAutoSavedSketch();
-
-              if (localStorage.getItem('midi-controller-enabled') === 'true' && typeof globalThis.CadModules !== 'undefined') {
-                globalThis.CadModules.attachMidiBridge(this._accuDrawSlice, {
-                  autoConnect: true,
-                  onColorChange: (hex) => { this.layerState.sketchColor = hex; },
-                  onLineWidthChange: (w) => { this.layerState.sketchLineWidth = w; },
-                  onRadiusChange: (mmVal) => { this.layerState.filletRadiusMM = mmVal; },
-                  onSetModelOpacity: (op) => {
-                    this.layerManager?.setLayerState('surfaces', { opacity: op });
-                  }
-                }).catch(() => {});
-              }
+            const adapter = this._accuDrawSlice?.adapter;
+            if (adapter) {
+              adapter.onOpenMidiPanel = () => this._openMidiPanel();
+              adapter.onViewModeEscape = () => this._selectCadTool('orbit');
             }
-            this._cadToolsLoaded = true;
-            return this._accuDrawSlice;
+
+            if (typeof globalThis.SoftLine3DCommand !== 'undefined') {
+              this._accuDrawSlice.registerCustomCommand('softline', globalThis.SoftLine3DCommand, {
+                hotkey: '&create',
+                subkey: '&3',
+                desc: 'C+3: SoftLine 3D (Z-Pull Box Face + Tentative Snap + Reset)',
+                activate: false
+              });
+            }
+
+            if (adapter?.keyScope) {
+              adapter.keyScope.addKeyCommand('view', 'depth', 'set view depth at cursor/truck', (type) => {
+                if (type === 'command') {
+                  this.setViewDepthAtCursor();
+                  return 'View Depth Set';
+                }
+                if (type === 'queryactive') return true;
+              });
+              adapter.keyScope.addKeyCommand('view', 'oscillate', 'toggle camera wobble', (type) => {
+                if (type === 'command') {
+                  this._viewSettings.oscillationEnabled = !this._viewSettings.oscillationEnabled;
+                  if (this._renderAdvViewControls) this._renderAdvViewControls();
+                  return this._viewSettings.oscillationEnabled ? 'Wobble ON' : 'Wobble OFF';
+                }
+                if (type === 'queryactive') return true;
+                if (type === 'querystate') return Boolean(this._viewSettings.oscillationEnabled);
+              });
+              adapter.keyScope.addKeyCommand('view', 'center', 'frame truck', (type) => {
+                if (type === 'command') {
+                  this.flyToTarget(this.rootGroup);
+                  return 'Framed Truck';
+                }
+                if (type === 'queryactive') return true;
+              });
+              adapter.keyScope.addKeyCommand('&export', '&wire+const', 'EW: Wireframe outer surfaces + show construction/midline', (type) => {
+                if (type === 'command') {
+                  this._syncLayerManager();
+                  this.layerManager?.applyPreset('wire-construction');
+                  return 'Wireframe + Construction';
+                }
+                if (type === 'queryactive') return Boolean(this.layerManager);
+              });
+              adapter.keyScope.addKeyCommand('&export', '&xray+mid', 'EX: X-Ray surfaces + highlight midline', (type) => {
+                if (type === 'command') {
+                  this._syncLayerManager();
+                  this.layerManager?.applyPreset('xray-midline');
+                  return 'X-Ray + Midline';
+                }
+                if (type === 'queryactive') return Boolean(this.layerManager);
+              });
+              adapter.keyScope.addKeyCommand('&export', '&midline toggle', 'EM: Toggle X=0 Midline plane & profile', (type) => {
+                if (type === 'command' && this.layerManager) {
+                  const cur = this.layerManager.getLayer('midline');
+                  if (cur) {
+                    this.layerManager.setLayerState('midline', { visible: !cur.visible });
+                    return !cur.visible ? 'Midline ON' : 'Midline OFF';
+                  }
+                }
+                if (type === 'queryactive') return Boolean(this.layerManager?.getLayer('midline'));
+              });
+            }
+
+            this._syncLayerManager();
+            await this._ensureMidiSculptReady();
+
+            if (localStorage.getItem('midi-controller-enabled') === 'true' && typeof globalThis.CadModules !== 'undefined') {
+              globalThis.CadModules.attachMidiBridge(this._accuDrawSlice, {
+                autoConnect: true,
+                onColorChange: (hex) => { this.layerState.sketchColor = hex; },
+                onLineWidthChange: (w) => { this.layerState.sketchLineWidth = w; },
+                onRadiusChange: (mmVal) => { this.layerState.filletRadiusMM = mmVal; },
+                onSetModelOpacity: (op) => {
+                  this.layerManager?.setLayerState('surfaces', { opacity: op });
+                }
+              }).catch(() => {});
+            }
           }
+          this._cadToolsLoaded = true;
+          return this._accuDrawSlice;
+        }
   async _selectCadTool(toolId, targetOverride = null) {
           this._activeCadTool = toolId || 'orbit';
 
@@ -1613,6 +1591,7 @@ class Skateboard {
                   if (built?.group) {
                     this.blueprintGroup = built.group;
                     this.blueprintGroup.visible = this.blueprintEnabled;
+                    this.blueprintGroup.userData.getSnapPoints = () => this._getBlueprintSnapPoints();
                     this.app.scene.add(this.blueprintGroup);
                   }
                 };
@@ -1783,12 +1762,9 @@ class Skateboard {
                   const primaryRow = makeElement('div', { className: 'sk-row' }, [
                     makeElement('button', {
                       className: 'sk-btn-sm ' + (isSoft ? 'active' : 'primary'),
-                      title: 'Click=place 3D vertex • Drag=orbit • Jog=Z-plane • Shift+Drag=move/split/continue (C+3)',
+                      title: 'Click=place • LMB-Drag=Pull Z-Face • LMB+RMB=Tentative • RMB=Reset (C+3)',
                       onclick: async () => {
-                        await this._selectCadTool('softline');
-                        const ready = await this._ensureMidiSculptReady();
-                        if (ready && !ready.djActive) await ready.openDjSurface('2d');
-                        await this.openParamRack({ preset: 'softline', openDj: '2d' });
+                        await this._selectCadTool(isSoft ? 'orbit' : 'softline');
                         renderMidiSculptControls();
                       }
                     }, isSoft ? '〰 SoftLine: ON' : '〰 SoftLine 3D'),
@@ -1862,7 +1838,7 @@ class Skateboard {
                     }, '〰 Curve')
                   ]);
 
-                  const hint = makeElement('div', { className: 'sk-hint' }, 'SoftLine 3D: Click=point • Drag=orbit • Jog=Z-Plane • Shift+Hover=Move/Split(◆)/Extend');
+                  const hint = makeElement('div', { className: 'sk-hint' }, 'Click=Pt • LMB-Drag=Z-Face • LMB+RMB=Tentative • G=Origin • RMB=Reset (2x Exit)');
                   midiSculptSlot.append(hdr, primaryRow, djRow, actionRow, hint);
                 };
                 this._renderMidiSculptControls = renderMidiSculptControls;
@@ -2516,7 +2492,6 @@ class Skateboard {
         if (this._djBtn) this._djBtn.classList.toggle('active', Boolean(this.midiSculpt?.djActive));
         return this.paramRack;
       }
-
   _syncEffectiveWobble() {
       const effective = Boolean(this._baseWobbleEnabled) !== Boolean(this._spaceWobbleHeld);
       if (this._viewSettings) {
@@ -2613,6 +2588,71 @@ class Skateboard {
         return 0;
       }
     }
+
+  _getBlueprintSnapPoints() {
+        if (!this.blueprintGroup || !this.blueprintEnabled || !this.app?.THREE) return [];
+        const THREE = this.app.THREE;
+        const MM = 0.001;
+        const p = this.truckBuilder.params;
+        const totalH = p.axleHeight + p.wheelDiameter * 0.5;
+        const sign = p.flippedForPhoto ? 1 : -1;
+        const yBase = p.flippedForPhoto ? 0 : totalH;
+        const spread = this.blueprintMode === 'slice' ? 0 : (this.blueprintSpreadMM || 0);
+        const halfL = p.baseLength * 0.5;
+        const halfW = p.baseWidth * 0.5;
+        const axY = p.flippedForPhoto ? p.axleHeight : (totalH - p.axleHeight);
+        const kpRad = (p.kingpinAngleDeg * Math.PI) / 180;
+        const kpTopY = p.baseThick + p.kingpinLength * Math.cos(kpRad);
+        const kpTopZ = p.kingpinBaseZ + p.kingpinLength * Math.sin(kpRad);
+        const yKpTop = p.flippedForPhoto ? kpTopY : (totalH - kpTopY);
+        const yKpBase = p.flippedForPhoto ? p.baseThick : (totalH - p.baseThick);
+
+        const toW = (xMM, yMM, zMM) => [xMM * MM, yMM * MM, zMM * MM];
+        const pts = [];
+
+        if (spread > 0.5) {
+          const zFrontPlane = halfL + spread;
+          const zBackPlane  = -(halfL + spread);
+          const yTopPlane   = p.flippedForPhoto ? (totalH + spread * 0.85) : -(spread * 0.85);
+          const xSidePlane  = (p.wheelCenterOffsetX + p.wheelWidth * 0.5) + spread * 0.85;
+
+          // Top Blueprint Registration Points (above truck)
+          pts.push(
+            { label: 'SVG Top: Base Center', kind: 'blueprint', onMidline: true, point: toW(0, yTopPlane, 0) },
+            { label: 'SVG Top: Axle Center', kind: 'blueprint', onMidline: true, point: toW(0, yTopPlane, p.axleOffsetZ) },
+            { label: 'SVG Top: Wheel Center L', kind: 'blueprint', point: toW(-p.wheelCenterOffsetX, yTopPlane, p.axleOffsetZ) },
+            { label: 'SVG Top: Wheel Center R', kind: 'blueprint', point: toW(p.wheelCenterOffsetX, yTopPlane, p.axleOffsetZ) },
+            { label: 'SVG Top: Bearing Shoulder L', kind: 'blueprint', point: toW(-p.hangerWidth * 0.5, yTopPlane, p.axleOffsetZ) },
+            { label: 'SVG Top: Bearing Shoulder R', kind: 'blueprint', point: toW(p.hangerWidth * 0.5, yTopPlane, p.axleOffsetZ) },
+            { label: 'SVG Top: Pivot Cup', kind: 'blueprint', onMidline: true, point: toW(0, yTopPlane, p.pivotCupZ) },
+            { label: 'SVG Top: Kingpin Base', kind: 'blueprint', onMidline: true, point: toW(0, yTopPlane, p.kingpinBaseZ) }
+          );
+
+          // Side Blueprint Registration Points (X = +xSidePlane)
+          pts.push(
+            { label: 'SVG Side: Base Origin', kind: 'blueprint', point: toW(xSidePlane, yBase, 0) },
+            { label: 'SVG Side: Axle Center', kind: 'blueprint', point: toW(xSidePlane, axY, p.axleOffsetZ) },
+            { label: 'SVG Side: Kingpin Base', kind: 'blueprint', point: toW(xSidePlane, yKpBase, p.kingpinBaseZ) },
+            { label: 'SVG Side: Kingpin Tip', kind: 'blueprint', point: toW(xSidePlane, yKpTop, kpTopZ) },
+            { label: 'SVG Side: Pivot Cup', kind: 'blueprint', point: toW(xSidePlane, p.flippedForPhoto ? p.pivotCupY : (totalH - p.pivotCupY), p.pivotCupZ) }
+          );
+
+          // Front & Back Blueprint Registration Points
+          pts.push(
+            { label: 'SVG Front: Base Center', kind: 'blueprint', onMidline: true, point: toW(0, yBase, zFrontPlane) },
+            { label: 'SVG Front: Axle Center', kind: 'blueprint', onMidline: true, point: toW(0, axY, zFrontPlane) },
+            { label: 'SVG Front: Bearing L', kind: 'blueprint', point: toW(-p.hangerWidth * 0.5, axY, zFrontPlane) },
+            { label: 'SVG Front: Bearing R', kind: 'blueprint', point: toW(p.hangerWidth * 0.5, axY, zFrontPlane) },
+            { label: 'SVG Back: Base Center', kind: 'blueprint', onMidline: true, point: toW(0, yBase, zBackPlane) },
+            { label: 'SVG Back: Axle Center', kind: 'blueprint', onMidline: true, point: toW(0, axY, zBackPlane) }
+          );
+        }
+
+        // Also expose TruckBlockout snap points directly if blueprintGroup is visible
+        void THREE;
+        void sign;
+        return pts;
+      }
 }
 
 globalThis.Skateboard = Skateboard;
