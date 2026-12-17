@@ -117,57 +117,157 @@ class MidiSculpt3D {
   }
 
   getMix101ColorProfile() {
-    const colorMap = {
-      jog:        '#00f2fe',
-      faderA:     '#38bdf8',
-      faderB:     '#c084fc',
-      crossfader: '#f472b6',
-      enc1:       '#a3e635',
-      encLoad:    '#facc15',
-      enc2:       '#fb923c',
-      gainA:      '#2dd4bf',
-      hiA:        '#a78bfa',
-      midA:       '#818cf8',
-      lowA:       '#38bdf8',
-      gainB:      '#f43f5e',
-      hiB:        '#fbbf24',
-      midB:       '#34d399',
-      lowB:       '#00ff88',
-      play:       '#84cc16',
-      cue:        '#ef4444',
-      ab:         '#facc15',
-      fx1:        '#38bdf8',
-      fx2:        '#38bdf8',
-      pflA:       '#38bdf8',
-      pflB:       '#38bdf8'
-    };
-    const labelsMap = {
-      jog:        'Jog → 3D Depth Scrub',
-      faderA:     'Fader A → Depth Offset (±45mm)',
-      faderB:     'Fader B → Wobble Amplitude',
-      crossfader: 'Crossfader → Wobble Phase Scratch',
-      enc1:       'Enc 1 → Visual Feedback Model',
-      encLoad:    'Enc Load → Depth Axis Mode',
-      enc2:       'Enc 2 → Nudge Last Point Depth',
-      gainA:      'Gain A → Wobble Speed',
-      hiA:        'Hi A → Curve Fullness',
-      midA:       'Mid A → Curve Balance',
-      lowA:       'Low A → Depth Sensitivity',
-      gainB:      'Gain B → Truck Surface Opacity',
-      hiB:        'Hi B → Blueprint Opacity',
-      midB:       'Mid B → Hanger Steer Angle',
-      lowB:       'Low B → Ink Hue',
-      play:       'Play → Toggle Curve / Line',
-      cue:        'Cue → Undo Last Vertex',
-      ab:         'A/B → Toggle X-Mirror (±X)',
-      fx1:        'FX1 → Toggle Wobble ON/OFF',
-      fx2:        'FX2 → Finish / Commit Curve',
-      pflA:       'PFL A → Save Official Curves',
-      pflB:       'PFL B → Flip Plane (T/F/S/V)'
-    };
-    return { colorMap, labelsMap };
-  }
+        const cmdName = this.adapter?.activeCommand?.constructor?.name;
+        if (cmdName === 'BallSculptCommand') {
+          const colorMap = {
+            jog:        '#00f2fe',
+            faderA:     '#34d399',
+            faderB:     '#c084fc',
+            crossfader: '#fb923c',
+            enc1:       '#00f2fe',
+            encLoad:    '#facc15',
+            enc2:       '#a3e635',
+            gainA:      '#a3e635',
+            hiA:        '#38bdf8',
+            midA:       '#60a5fa',
+            lowA:       '#fbbf24',
+            gainB:      '#f472b6',
+            hiB:        '#fb7185',
+            midB:       '#ef4444',
+            lowB:       '#818cf8',
+            play:       '#34d399',
+            fx2:        '#00f2fe',
+            cue:        '#f59e0b',
+            ab:         '#facc15',
+            fx1:        '#c084fc',
+            pflA:       '#38bdf8',
+            pflB:       '#a3e635'
+          };
+          const labelsMap = {
+            jog:        'Jog → Hands-Free 3D View Orbit',
+            faderA:     'Fader A → Unified Reach (0=Draw, 50=Coral, 100=Mag Spray)',
+            faderB:     'Fader B → Wobble Parallax Amp (0–12°)',
+            crossfader: 'Crossfader → Bipolar Sandblast (−) / Off / Spray (+)',
+            enc1:       'Enc 1 → Fine Z-Plane Elevation Nudge',
+            encLoad:    'Enc Load → Flip AccuDraw Plane (T/F/S/V)',
+            enc2:       'Enc 2 → Fine Ball Radius Nudge (±0.15mm)',
+            gainA:      'Gain A → Ball Radius (0.6–9.0mm live taper)',
+            hiA:        'Hi A → Spray Aim Yaw (−80..+80°)',
+            midA:       'Mid A → Spray Aim Pitch (−80..+80°)',
+            lowA:       'Low A → Spray Spread Cone (0–45°)',
+            gainB:      'Gain B → Nozzle Standoff (6–65mm)',
+            hiB:        'Hi B → Emission Rate (15–450/s)',
+            midB:       'Mid B → Sandblast Power (5–75%)',
+            lowB:       'Low B → Truck Armature Opacity',
+            play:       'Play → Toggle Crossfader Auto-Fire',
+            fx2:        'FX2 → Commit All Spheres to Roots',
+            cue:        'Cue → Rescue Fading Orphans',
+            ab:         'A/B → Toggle X=0 Symmetry Mirror (±X)',
+            fx1:        'FX1 → Toggle Wobble ON/OFF',
+            pflA:       'PFL A → Toggle Truck Armature Collision',
+            pflB:       'PFL B → Quick Flip Reach (Draw ↔ Spray)'
+          };
+          return { colorMap, labelsMap, profileTitle: 'Ball Sculpt 3D' };
+        }
 
+        if (cmdName === 'SoftLine3DCommand') {
+          const colorMap = {
+            jog:        '#00f2fe',
+            faderA:     '#38bdf8',
+            faderB:     '#c084fc',
+            crossfader: '#f472b6',
+            encLoad:    '#facc15',
+            enc1:       '#38bdf8',
+            enc2:       '#a3e635',
+            gainA:      '#2dd4bf',
+            hiA:        '#a3e635',
+            midA:       '#fbbf24',
+            lowA:       '#fb923c',
+            gainB:      '#34d399',
+            hiB:        '#818cf8',
+            play:       '#00f2fe',
+            ab:         '#facc15',
+            fx1:        '#c084fc',
+            fx2:        '#84cc16',
+            cue:        '#ef4444',
+            pflA:       '#38bdf8',
+            pflB:       '#a3e635'
+          };
+          const labelsMap = {
+            jog:        'Jog → Orbit View Yaw',
+            faderA:     'Fader A → Z-Plane (±45mm)',
+            faderB:     'Fader B → Wobble Amp (0–12°)',
+            crossfader: 'Crossfader → Wobble Phase',
+            encLoad:    'Enc Load → Plane (T/F/S/V)',
+            enc1:       'Enc 1 → Fine Z-Plane Nudge',
+            enc2:       'Enc 2 → Line Width (1–10px)',
+            gainA:      'Gain A → Wobble Speed',
+            hiA:        'Hi A → Capsule Pipe Radius',
+            midA:       'Mid A → Offset Box Alpha',
+            lowA:       'Low A → Protractor/Dims Alpha',
+            gainB:      'Gain B → 4-View SVG Opacity',
+            hiB:        'Hi B → Truck Surface Opacity',
+            play:       'Play → Toggle Drag (Z-Pull/Orbit)',
+            ab:         'A/B → Toggle Origin (Float/Fixed)',
+            fx1:        'FX1 → Toggle Wobble ON/OFF',
+            fx2:        'FX2 → Finish / Commit Line',
+            cue:        'Cue → Undo Last Vertex',
+            pflA:       'PFL A → Reset Z-Plane = 0mm',
+            pflB:       'PFL B → Toggle Capsule Pipe'
+          };
+          return { colorMap, labelsMap, profileTitle: 'SoftLine 3D' };
+        }
+
+        const colorMap = {
+          jog:        '#00f2fe',
+          faderA:     '#38bdf8',
+          faderB:     '#c084fc',
+          crossfader: '#f472b6',
+          enc1:       '#a3e635',
+          encLoad:    '#facc15',
+          enc2:       '#fb923c',
+          gainA:      '#2dd4bf',
+          hiA:        '#a78bfa',
+          midA:       '#818cf8',
+          lowA:       '#38bdf8',
+          gainB:      '#f43f5e',
+          hiB:        '#fbbf24',
+          midB:       '#34d399',
+          lowB:       '#00ff88',
+          play:       '#84cc16',
+          cue:        '#ef4444',
+          ab:         '#facc15',
+          fx1:        '#38bdf8',
+          fx2:        '#38bdf8',
+          pflA:       '#38bdf8',
+          pflB:       '#38bdf8'
+        };
+        const labelsMap = {
+          jog:        'Jog → 3D Depth Scrub',
+          faderA:     'Fader A → Depth Offset (±45mm)',
+          faderB:     'Fader B → Wobble Amplitude',
+          crossfader: 'Crossfader → Wobble Phase Scratch',
+          enc1:       'Enc 1 → Visual Feedback Model',
+          encLoad:    'Enc Load → Depth Axis Mode',
+          enc2:       'Enc 2 → Nudge Last Point Depth',
+          gainA:      'Gain A → Wobble Speed',
+          hiA:        'Hi A → Curve Fullness',
+          midA:       'Mid A → Curve Balance',
+          lowA:       'Low A → Depth Sensitivity',
+          gainB:      'Gain B → Truck Surface Opacity',
+          hiB:        'Hi B → Blueprint Opacity',
+          midB:       'Mid B → Hanger Steer Angle',
+          lowB:       'Low B → Ink Hue',
+          play:       'Play → Toggle SoftLine / Curve',
+          cue:        'Cue → Undo Last Vertex',
+          ab:         'A/B → Toggle X-Mirror (±X)',
+          fx1:        'FX1 → Toggle Wobble ON/OFF',
+          fx2:        'FX2 → Finish / Commit Curve',
+          pflA:       'PFL A → Save Official Curves',
+          pflB:       'PFL B → Flip Plane (T/F/S/V)'
+        };
+        return { colorMap, labelsMap, profileTitle: 'Skateboard 3D' };
+      }
   async openDjSurface(mode = null) {
     const ok = await this.ensureDjScriptsLoaded();
     if (!ok) {
@@ -212,40 +312,60 @@ class MidiSculpt3D {
   }
 
   async _open2DOverlay() {
-    if (this.djCtrl2D?._surface2D) {
-      this._syncControllerVisualState(this.djCtrl2D);
-      return this.djCtrl2D;
-    }
-
-    const host = this.sk._stageWrap || document.body;
-    const ctrl = await globalThis.DjController.mount2DInto(host, {
-      width: 280,
-      minWidth: 165,
-      maxWidth: 720,
-      show3DToggle: true,
-      midiEnabled: true,
-      onControlEvent: (evt) => this._handleDjControlEvent(evt),
-      onStatusChange: (msg) => this.sk._setStatus?.(msg),
-      onModeChange: (nextMode) => {
-        if (nextMode === '3d') {
-          this.openDjSurface('3d');
-        }
+      if (this.djCtrl2D?._surface2D) {
+        this._syncControllerVisualState(this.djCtrl2D);
+        this.bezierHalo?.rebuildForActiveTool?.();
+        return this.djCtrl2D;
       }
-    });
 
-    this.djCtrl2D = ctrl;
-    this._syncControllerVisualState(ctrl);
-    this.sk._setStatus?.('🎛️ MIX-101 2D SVG ready (click "3D" on overlay for 3D pop-up, or move hardware!)');
-    return ctrl;
-  }
+      const host = this.sk._stageWrap || document.body;
+      const ctrl = await globalThis.DjController.mount2DInto(host, {
+        width: 260,
+        minWidth: 165,
+        maxWidth: 720,
+        show3DToggle: true,
+        midiEnabled: true,
+        onControlEvent: (evt) => {
+          this._handleDjControlEvent(evt);
+          this.bezierHalo?.pulseControl?.(evt.controlId);
+        },
+        onStatusChange: (msg) => this.sk._setStatus?.(msg),
+        onModeChange: (nextMode) => {
+          if (nextMode === '3d') {
+            this.openDjSurface('3d');
+          }
+        }
+      });
+
+      this.djCtrl2D = ctrl;
+      this._syncControllerVisualState(ctrl);
+
+      // Mount the dynamic Orbiting Dashed-Bezier Callout Halo around the 2D SVG controller!
+      if (this.bezierHalo) {
+        try { this.bezierHalo.destroy(); } catch (e) {}
+        this.bezierHalo = null;
+      }
+      if (typeof globalThis.MidiBezierHalo !== 'undefined' && ctrl?._surface2D) {
+        this.bezierHalo = new globalThis.MidiBezierHalo(this.sk, ctrl._surface2D, {
+          container: host,
+          mode: 'halo'
+        });
+      }
+
+      this.sk._setStatus?.('🎛️ MIX-101 2D SVG + Dashed-Bezier Halo ready — drag controller into any corner to watch chips cluster!');
+      return ctrl;
+    }
 
   _close2DOverlay() {
-    if (this.djCtrl2D) {
-      try { this.djCtrl2D.destroyEmbedded?.(); } catch (e) {}
-      this.djCtrl2D = null;
+      if (this.bezierHalo) {
+        try { this.bezierHalo.destroy(); } catch (e) {}
+        this.bezierHalo = null;
+      }
+      if (this.djCtrl2D) {
+        try { this.djCtrl2D.destroyEmbedded?.(); } catch (e) {}
+        this.djCtrl2D = null;
+      }
     }
-  }
-
   async _open3DPopup() {
     if (this.djDialog3D?.element && document.body.contains(this.djDialog3D.element)) {
       this.djDialog3D.bringToFront?.();
@@ -327,27 +447,60 @@ class MidiSculpt3D {
   }
 
   _syncControllerVisualState(ctrl) {
-      if (!ctrl) return;
-      if (this.sk.paramRack?.dialog) {
-        this.sk.paramRack.syncToDjController();
-        return;
+        if (!ctrl) return;
+        if (this.sk.paramRack?.dialog) {
+          this.sk.paramRack.syncToDjController();
+          return;
+        }
+        const { colorMap, labelsMap, profileTitle } = this.getMix101ColorProfile();
+        ctrl.setControlColors?.(colorMap, labelsMap, profileTitle || 'Skateboard 3D');
+
+        const cmdName = this.adapter?.activeCommand?.constructor?.name;
+        const ballCmd = cmdName === 'BallSculptCommand' ? this.adapter.activeCommand : null;
+        const soft = cmdName === 'SoftLine3DCommand' ? this.adapter.activeCommand : null;
+        const bs = this.sk.ballSculpt;
+
+        if (ballCmd && bs) {
+          const p = bs.params;
+          ctrl.setControlValue?.('faderA', Math.max(0, Math.min(1, p.reach || 0)));
+          ctrl.setControlValue?.('faderB', Math.max(0, Math.min(1, (this.sk._viewSettings?.oscillationEnabled ? this.wobbleAmp : 0) / 0.22)));
+          ctrl.setControlValue?.('crossfader', Math.max(0, Math.min(1, 0.5 + (p.bipolar || 0) * 0.5)));
+          ctrl.setControlValue?.('gainA', Math.max(0, Math.min(1, ((p.ballRadiusMM || 2.6) - 0.6) / 8.4)));
+          ctrl.setControlValue?.('hiA', Math.max(0, Math.min(1, ((p.aimYawDeg || 0) + 80) / 160)));
+          ctrl.setControlValue?.('midA', Math.max(0, Math.min(1, ((p.aimPitchDeg || 0) + 80) / 160)));
+          ctrl.setControlValue?.('lowA', Math.max(0, Math.min(1, (p.spreadDeg || 9) / 45)));
+          ctrl.setControlValue?.('gainB', Math.max(0, Math.min(1, ((p.standoffMM || 24) - 6) / 59)));
+          ctrl.setControlValue?.('hiB', Math.max(0, Math.min(1, ((p.rate || 165) - 15) / 435)));
+          ctrl.setControlValue?.('midB', Math.max(0, Math.min(1, ((p.blastPower || 0.34) - 0.05) / 0.70)));
+          ctrl.setControlValue?.('lowB', Math.max(0, Math.min(1, this.sk.layerManager?.getLayer('surfaces')?.opacity ?? 1.0)));
+        } else if (soft) {
+          ctrl.setControlValue?.('faderA', Math.max(0, Math.min(1, 0.5 + (soft.zOffsetMM || 0) / 90)));
+          ctrl.setControlValue?.('faderB', Math.max(0, Math.min(1, (this.sk._viewSettings?.oscillationEnabled ? this.wobbleAmp : 0) / 0.22)));
+          ctrl.setControlValue?.('crossfader', 0.5 + (this.manualPhaseRad / (Math.PI * 1.3)));
+          ctrl.setControlValue?.('gainA', Math.max(0, Math.min(1, (this.wobbleSpeed - 0.1) / 1.1)));
+          ctrl.setControlValue?.('hiA', Math.max(0, Math.min(1, (soft.capsuleEnabled ? soft.capsuleRadiusMM : 0) / 6)));
+          ctrl.setControlValue?.('midA', Math.max(0, Math.min(1, (soft.boxOpacity ?? 0.22) / 0.6)));
+          ctrl.setControlValue?.('lowA', Math.max(0, Math.min(1, soft.dimOpacity ?? 0.78)));
+          ctrl.setControlValue?.('gainB', Math.max(0, Math.min(1, this.sk.layerManager?.getLayer('blueprint_4view')?.opacity ?? 0.55)));
+          ctrl.setControlValue?.('hiB', Math.max(0, Math.min(1, this.sk.layerManager?.getLayer('surfaces')?.opacity ?? 1.0)));
+        } else {
+          const faderANorm = Math.max(0, Math.min(1, 0.5 + this.depthOffsetMM / 90));
+          const faderBNorm = Math.max(0, Math.min(1, (this.sk._viewSettings?.oscillationEnabled ? this.wobbleAmp : 0) / 0.22));
+          ctrl.setControlValue?.('faderA', faderANorm);
+          ctrl.setControlValue?.('faderB', faderBNorm);
+          ctrl.setControlValue?.('crossfader', 0.5 + (this.manualPhaseRad / (Math.PI * 2)));
+          ctrl.setControlValue?.('gainA', Math.max(0, Math.min(1, (this.wobbleSpeed - 0.1) / 1.1)));
+          ctrl.setControlValue?.('hiA', Math.max(0, Math.min(1, (this.curvature - 0.1) / 2.4)));
+          ctrl.setControlValue?.('midA', Math.max(0, Math.min(1, (this.balance - 0.1) / 1.8)));
+          ctrl.setControlValue?.('lowA', Math.max(0, Math.min(1, (this.depthStepMM - 0.15) / 2.35)));
+          ctrl.setControlValue?.('midB', Math.max(0, Math.min(1, 0.5 + (this.sk.truckBuilder?.steerAngleDeg || 0) / 40)));
+          ctrl.setControlValue?.('lowB', Math.max(0, Math.min(1, this.inkHue / 360)));
+        }
+
+        if (this.bezierHalo) {
+          this.bezierHalo.rebuildForActiveTool();
+        }
       }
-      const { colorMap, labelsMap } = this.getMix101ColorProfile();
-      ctrl.setControlColors?.(colorMap, labelsMap, 'Skateboard 3D');
-
-      const faderANorm = Math.max(0, Math.min(1, 0.5 + this.depthOffsetMM / 90));
-      const faderBNorm = Math.max(0, Math.min(1, (this.sk._viewSettings?.oscillationEnabled ? this.wobbleAmp : 0) / 0.22));
-      ctrl.setControlValue?.('faderA', faderANorm);
-      ctrl.setControlValue?.('faderB', faderBNorm);
-      ctrl.setControlValue?.('crossfader', 0.5 + (this.manualPhaseRad / (Math.PI * 2)));
-      ctrl.setControlValue?.('gainA', Math.max(0, Math.min(1, (this.wobbleSpeed - 0.1) / 1.1)));
-      ctrl.setControlValue?.('hiA', Math.max(0, Math.min(1, (this.curvature - 0.1) / 2.4)));
-      ctrl.setControlValue?.('midA', Math.max(0, Math.min(1, (this.balance - 0.1) / 1.8)));
-      ctrl.setControlValue?.('lowA', Math.max(0, Math.min(1, (this.depthStepMM - 0.15) / 2.35)));
-      ctrl.setControlValue?.('midB', Math.max(0, Math.min(1, 0.5 + (this.sk.truckBuilder?.steerAngleDeg || 0) / 40)));
-      ctrl.setControlValue?.('lowB', Math.max(0, Math.min(1, this.inkHue / 360)));
-    }
-
   async attachToAccuDraw(slice = null) {
       const targetSlice = slice || this.sk._accuDrawSlice || await this.sk._ensureAccuDrawLoaded?.();
       if (!targetSlice || !targetSlice.adapter) return null;
@@ -378,6 +531,17 @@ class MidiSculpt3D {
           }
           if (type === 'queryactive') return true;
           if (type === 'querystate') return this.isWobbleEnabled();
+        });
+        this.adapter.keyScope.addKeyCommand('&midi', '&zpull', 'MZ: Toggle LMB-Drag Mode (Z-Pull 3D Box Face vs Orbit View; Shift inverts)', (type) => {
+          const cmd = this.adapter.activeCommand;
+          const isSoft = Boolean(cmd && cmd.constructor?.name === 'SoftLine3DCommand');
+          if (type === 'command' && isSoft) {
+            cmd.lmbDragMode = cmd.lmbDragMode === 'zpull' ? 'orbit' : 'zpull';
+            cmd._updateCheatBar?.();
+            return cmd.lmbDragMode === 'zpull' ? 'Drag: Z-PULL (Shift=Orbit)' : 'Drag: ORBIT (Shift=Z-Pull)';
+          }
+          if (type === 'queryactive') return isSoft;
+          if (type === 'querystate') return isSoft && cmd.lmbDragMode === 'zpull';
         });
         this.adapter.keyScope.addKeyCommand('&midi', '&origin float', 'MO: Toggle Floating vs Fixed AccuDraw Origin (Shift inverts per-click)', (type) => {
           if (type === 'command') {
@@ -811,325 +975,446 @@ class MidiSculpt3D {
   }
 
   _handleDjControlEvent(evt) {
-      if (!evt || !evt.controlId) return;
-      const id = evt.controlId;
-      const sk = this.sk;
+        if (!evt || !evt.controlId) return;
+        const id = evt.controlId;
+        const sk = this.sk;
 
-      // 1. LiveParamRack priority (for bound or learning SVG sliders)
-      if (sk.paramRack?.handleDjControlEvent?.(evt)) {
-        return;
-      }
+        // 1. LiveParamRack priority (for bound or learning SVG sliders)
+        if (sk.paramRack?.handleDjControlEvent?.(evt)) {
+          return;
+        }
 
-      if (!this.adapter) {
-        this.attachToAccuDraw().catch(() => {});
-      }
+        if (!this.adapter) {
+          this.attachToAccuDraw().catch(() => {});
+        }
 
-      // 2. SoftLine3DCommand active routing (Jog -> Z-plane while leaving Origin anchored!)
-      const activeCmd = this.adapter?.activeCommand;
-      const softCmd = (activeCmd && activeCmd.constructor?.name === 'SoftLine3DCommand') ? activeCmd : null;
+        const activeCmd = this.adapter?.activeCommand;
+        const cmdName = activeCmd?.constructor?.name;
+        const ballCmd = cmdName === 'BallSculptCommand' ? activeCmd : null;
+        const softCmd = cmdName === 'SoftLine3DCommand' ? activeCmd : null;
 
-      if (softCmd) {
+        // 2A. INSANO 22-CONTROL BALL SCULPT MIDI ROUTING!
+        if (ballCmd && sk.ballSculpt) {
+          const bs = sk.ballSculpt;
+          const p = bs.params;
+          if (id === 'jog') {
+            const d = Number(evt.delta) || 0;
+            if (Math.abs(d) > 1e-5 && sk.app?.camera && sk.app?.controls && sk.app?.THREE) {
+              const THREE = sk.app.THREE;
+              sk.app.controls._unwrapWobble?.();
+              const pivot = sk.app.controls._stickyWobblePivot || sk.app.controls.target;
+              const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -d * 0.85);
+              sk.app.camera.position.sub(pivot).applyQuaternion(q).add(pivot);
+              sk.app.controls.target.sub(pivot).applyQuaternion(q).add(pivot);
+              sk.app.camera.lookAt(sk.app.controls.target);
+              sk.app.controls.update();
+              this.adapter?.accuDraw?.syncScaleToView?.(sk.app.camera, false);
+            }
+            return;
+          }
+          if (id === 'faderA') {
+            p.reach = Math.max(0, Math.min(1, Number(evt.value) || 0));
+            ballCmd._updateCheatBar?.(true);
+            return;
+          }
+          if (id === 'crossfader') {
+            p.bipolar = Math.max(-1, Math.min(1, (Number(evt.value ?? 0.5) - 0.5) * 2.0));
+            ballCmd._updateCheatBar?.(true);
+            return;
+          }
+          if (id === 'faderB') {
+            const amp = evt.value * 0.22;
+            this.wobbleAmp = amp;
+            this.setWobble(evt.value > 0.03, amp, this.wobbleSpeed);
+            ballCmd._updateCheatBar?.(true);
+            return;
+          }
+          if (id === 'gainA') {
+            p.ballRadiusMM = Number((0.6 + evt.value * 8.4).toFixed(2));
+            ballCmd._updateCheatBar?.(false);
+            return;
+          }
+          if (id === 'hiA') {
+            p.aimYawDeg = Math.round((evt.value - 0.5) * 160);
+            return;
+          }
+          if (id === 'midA') {
+            p.aimPitchDeg = Math.round((evt.value - 0.5) * 160);
+            return;
+          }
+          if (id === 'lowA') {
+            p.spreadDeg = Number((evt.value * 45).toFixed(1));
+            return;
+          }
+          if (id === 'gainB') {
+            p.standoffMM = Number((6 + evt.value * 59).toFixed(1));
+            return;
+          }
+          if (id === 'hiB') {
+            p.rate = Math.round(15 + evt.value * 435);
+            return;
+          }
+          if (id === 'midB') {
+            p.blastPower = Number((0.05 + evt.value * 0.70).toFixed(2));
+            return;
+          }
+          if (id === 'lowB') {
+            const op = Math.max(0.05, Math.min(1, evt.value));
+            sk.layerManager?.setLayerState('surfaces', { opacity: op }, false);
+            if (sk.layerManager?.getLayer('hanger_surface')) sk.layerManager.setLayerState('hanger_surface', { opacity: op }, false);
+            sk.layerManager?.applyAll();
+            return;
+          }
+          if (id === 'enc1') {
+            const d = Number(evt.delta) || 0;
+            if (Math.abs(d) > 1e-5) {
+              ballCmd.zOffsetMM = Math.max(-80, Math.min(80, Number((ballCmd.zOffsetMM - d * 12.0 * ballCmd.zStepMM).toFixed(2))));
+              this.adapter.refreshMousePosition?.();
+              ballCmd._updateCheatBar?.(true);
+            }
+            return;
+          }
+          if (id === 'enc2') {
+            const d = Number(evt.delta) || 0;
+            if (Math.abs(d) > 1e-5) {
+              p.ballRadiusMM = Math.max(0.6, Math.min(9.0, Number((p.ballRadiusMM - d * 2.5).toFixed(2))));
+              this.djCtrl2D?.setControlValue?.('gainA', (p.ballRadiusMM - 0.6) / 8.4);
+            }
+            return;
+          }
+          if (id === 'encLoad') {
+            const dir = (evt.delta || 0) >= 0 ? 1 : -1;
+            this._encLoadAcc = (this._encLoadAcc || 0) + Math.abs(evt.delta || 0.25);
+            if (this._encLoadAcc >= 0.14) {
+              this._encLoadAcc = 0;
+              this._planeIdx = ((this._planeIdx + dir) % this._planeCycle.length + this._planeCycle.length) % this._planeCycle.length;
+              const pl = this._planeCycle[this._planeIdx];
+              this.slice?.setPlane?.(pl);
+              this._toast(`BallSculpt Plane: ${pl.toUpperCase()}`);
+            }
+            return;
+          }
+          if (evt.type === 'button') {
+            if (id === 'play') {
+              bs.crossfaderAutoFire = !bs.crossfaderAutoFire;
+              this._toast(bs.crossfaderAutoFire ? '🔥 Crossfader Auto-Fire ON' : 'Crossfader Auto-Fire OFF');
+              ballCmd._updateCheatBar?.(true);
+              return;
+            }
+            if (id === 'fx2') {
+              bs.commitAllToRoots();
+              ballCmd._updateCheatBar?.(true);
+              return;
+            }
+            if (id === 'cue') {
+              bs.rescueOrphans();
+              ballCmd._updateCheatBar?.(true);
+              return;
+            }
+            if (id === 'ab') {
+              p.mirrorX = !p.mirrorX;
+              this._toast(p.mirrorX ? 'X=0 Symmetry ON (±X)' : 'X=0 Symmetry OFF');
+              ballCmd._updateCheatBar?.(true);
+              return;
+            }
+            if (id === 'fx1') {
+              this.toggleWobble().then(() => ballCmd._updateCheatBar?.(true));
+              return;
+            }
+            if (id === 'pflA') {
+              p.collideTruck = !p.collideTruck;
+              this._toast(p.collideTruck ? 'Truck Armature Anchor ON' : 'Truck Armature Anchor OFF');
+              ballCmd._updateCheatBar?.(true);
+              return;
+            }
+            if (id === 'pflB') {
+              p.reach = p.reach <= 0.04 ? 0.86 : 0.0;
+              this.djCtrl2D?.setControlValue?.('faderA', p.reach);
+              this._toast(p.reach <= 0.04 ? 'Reach → 0% (Draw Spine)' : 'Reach → 86% (Magnetic Spray)');
+              ballCmd._updateCheatBar?.(true);
+              return;
+            }
+          }
+        }
+
+        // 2B. Focused SoftLine3DCommand MIDI Routing
+        if (softCmd) {
+          if (id === 'jog') {
+            const d = Number(evt.delta) || 0;
+            if (Math.abs(d) > 1e-5 && sk.app?.camera && sk.app?.controls && sk.app?.THREE) {
+              const THREE = sk.app.THREE;
+              sk.app.controls._unwrapWobble?.();
+              const pivot = sk.app.controls._stickyWobblePivot || sk.app.controls.target;
+              const yaw = -d * 0.85;
+              const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+              sk.app.camera.position.sub(pivot).applyQuaternion(q).add(pivot);
+              sk.app.controls.target.sub(pivot).applyQuaternion(q).add(pivot);
+              sk.app.camera.lookAt(sk.app.controls.target);
+              sk.app.controls.update();
+              this.adapter?.accuDraw?.syncScaleToView?.(sk.app.camera, false);
+            }
+            return;
+          }
+          if (id === 'faderA') {
+            softCmd.zOffsetMM = Number(((evt.value - 0.5) * 90.0).toFixed(2));
+            this.adapter.refreshMousePosition?.();
+            softCmd._updateCheatBar?.();
+            return;
+          }
+          if (id === 'enc1') {
+            const d = Number(evt.delta) || 0;
+            if (Math.abs(d) > 1e-5) {
+              softCmd.zOffsetMM = Math.max(-80, Math.min(80, Number((softCmd.zOffsetMM - d * 12.0 * softCmd.zStepMM).toFixed(2))));
+              this.adapter.refreshMousePosition?.();
+              softCmd._updateCheatBar?.();
+            }
+            return;
+          }
+          if (id === 'hiA') {
+            const rMM = Number((evt.value * 6.0).toFixed(2));
+            softCmd.capsuleEnabled = rMM > 0.08;
+            if (rMM > 0.08) softCmd.capsuleRadiusMM = rMM;
+            softCmd.refreshAllSoftLines();
+            softCmd._updateCheatBar?.();
+            return;
+          }
+          if (id === 'midA') {
+            softCmd.boxOpacity = Number((evt.value * 0.6).toFixed(2));
+            if (softCmd._lastHoverWorld) softCmd._renderOffsetBoxAndProtractor(softCmd._lastHoverWorld);
+            return;
+          }
+          if (id === 'lowA') {
+            softCmd.dimOpacity = Number(evt.value.toFixed(2));
+            if (softCmd._lastHoverWorld) softCmd._renderOffsetBoxAndProtractor(softCmd._lastHoverWorld);
+            return;
+          }
+          if (id === 'gainB') {
+            const op = Math.max(0.0, Math.min(1, evt.value));
+            if (sk.layerManager?.getLayer('blueprint_4view')) {
+              sk.layerManager.setLayerState('blueprint_4view', { visible: op > 0.03, opacity: op });
+            }
+            return;
+          }
+          if (id === 'hiB') {
+            const op = Math.max(0.05, Math.min(1, evt.value));
+            sk.layerManager?.setLayerState('surfaces', { opacity: op }, false);
+            if (sk.layerManager?.getLayer('hanger_surface')) {
+              sk.layerManager.setLayerState('hanger_surface', { opacity: op }, false);
+            }
+            sk.layerManager?.applyAll();
+            return;
+          }
+          if (id === 'enc2') {
+            const d = Number(evt.delta) || 0;
+            if (Math.abs(d) > 1e-5) {
+              const nextW = Math.max(1, Math.min(10, Math.round((this.adapter.lineWidth || 3) - d * 4)));
+              this.slice?.setLineWidth?.(nextW);
+              softCmd.refreshAllSoftLines();
+            }
+            return;
+          }
+          if (evt.type === 'button') {
+            if (id === 'play') {
+              softCmd.lmbDragMode = softCmd.lmbDragMode === 'zpull' ? 'orbit' : 'zpull';
+              softCmd._updateCheatBar?.();
+              softCmd._toast(softCmd.lmbDragMode === 'zpull' ? 'LMB-Drag = Z-Pull (Shift=Orbit)' : 'LMB-Drag = Orbit (Shift=Z-Pull)');
+              return;
+            }
+            if (id === 'ab') {
+              this.adapter.floatingOrigin = !this.adapter.floatingOrigin;
+              softCmd._updateCheatBar?.();
+              softCmd._toast(this.adapter.floatingOrigin ? 'Origin: FLOAT (Shift=Keep)' : 'Origin: FIXED (Shift=Move)');
+              return;
+            }
+            if (id === 'pflA') {
+              softCmd.zOffsetMM = 0;
+              this.adapter.refreshMousePosition?.();
+              softCmd._updateCheatBar?.();
+              softCmd._toast('Z-Plane reset to 0.0mm');
+              return;
+            }
+            if (id === 'pflB') {
+              softCmd.capsuleEnabled = !softCmd.capsuleEnabled;
+              softCmd.refreshAllSoftLines();
+              softCmd._updateCheatBar?.();
+              softCmd._toast(softCmd.capsuleEnabled ? `💊 3D Capsule Pipe ON (${softCmd.capsuleRadiusMM}mm)` : '📐 Linear Path Mode');
+              return;
+            }
+            if (id === 'cue') {
+              if (softCmd.tempElement?.vertices?.length > 0) {
+                softCmd.tempElement.vertices.pop();
+                softCmd.tempElement.points.pop();
+                softCmd._rebuildElementVisual(softCmd.tempElement);
+                this.adapter.refreshMousePosition?.();
+                softCmd._toast('Undid last SoftLine vertex');
+              }
+              return;
+            }
+          }
+        }
+
+        // Shared controls
         if (id === 'jog') {
           const d = Number(evt.delta) || 0;
-          if (Math.abs(d) > 1e-5) {
-            const deltaMM = -d * 24.0 * softCmd.zStepMM;
-            softCmd.zOffsetMM = Math.max(-80, Math.min(80, softCmd.zOffsetMM + deltaMM));
-            if (softCmd._activeEdit) {
-              const el = softCmd._activeEdit.element;
-              const idx = softCmd._activeEdit.index;
-              const Z = this.adapter.rotationMatrix?.[2] || [0, 1, 0];
-              const vp = el?.vertices?.[idx]?.point;
-              if (vp) {
-                const dm = deltaMM * 0.001;
-                softCmd._applyEditDrag([vp[0] + Z[0] * dm, vp[1] + Z[1] * dm, vp[2] + Z[2] * dm]);
-              }
+          if (Math.abs(d) > 1e-5) this.nudgeDepthMM(-d * 24.0 * this.depthStepMM);
+          return;
+        }
+        if (id === 'faderA') { this.setDepthAbsoluteMM((evt.value - 0.5) * 90.0); return; }
+        if (id === 'faderB') {
+          const amp = evt.value * 0.22;
+          this.wobbleAmp = amp;
+          this.setWobble(evt.value > 0.03, amp, this.wobbleSpeed);
+          softCmd?._updateCheatBar?.();
+          return;
+        }
+        if (id === 'crossfader') {
+          const offset = (evt.value - 0.5) * 2.0;
+          this.manualPhaseMode = Math.abs(offset) > 0.04;
+          this.manualPhaseRad = offset * Math.PI * 0.65;
+          if (sk.app?.controls) sk.app.controls.update();
+          this.adapter?.refreshMousePosition?.();
+          this._syncUi();
+          return;
+        }
+        if (id === 'enc1') {
+          const dir = (evt.delta || 0) >= 0 ? 1 : -1;
+          this._enc1Acc = (this._enc1Acc || 0) + Math.abs(evt.delta || 0.25);
+          if (this._enc1Acc >= 0.14) { this._enc1Acc = 0; this.cycleFeedbackMode(dir); }
+          return;
+        }
+        if (id === 'encLoad') {
+          const dir = (evt.delta || 0) >= 0 ? 1 : -1;
+          this._encLoadAcc = (this._encLoadAcc || 0) + Math.abs(evt.delta || 0.25);
+          if (this._encLoadAcc >= 0.14) {
+            this._encLoadAcc = 0;
+            if (softCmd) {
+              this._planeIdx = ((this._planeIdx + dir) % this._planeCycle.length + this._planeCycle.length) % this._planeCycle.length;
+              const pl = this._planeCycle[this._planeIdx];
+              this.slice?.setPlane?.(pl);
+              this._toast(`SoftLine Plane: ${pl.toUpperCase()}`);
             } else {
-              this.adapter.refreshMousePosition?.();
+              this.cycleDepthMode(dir);
             }
-            softCmd._toast(`Z-Plane: ${softCmd.zOffsetMM >= 0 ? '+' : ''}${softCmd.zOffsetMM.toFixed(1)}mm`);
           }
           return;
         }
-
-        if (id === 'faderA') {
-          const rMM = Number((evt.value * 6.0).toFixed(2));
-          softCmd.capsuleEnabled = rMM > 0.08;
-          if (rMM > 0.08) softCmd.capsuleRadiusMM = rMM;
-          softCmd.refreshAllSoftLines();
-          softCmd._toast(softCmd.capsuleEnabled ? `3D Capsule R: ${rMM.toFixed(1)}mm` : 'Linear Line Mode');
-          return;
-        }
-
-        if (id === 'hiA') {
-          softCmd.boxOpacity = Number((evt.value * 0.6).toFixed(2));
-          if (softCmd._lastHoverWorld) softCmd._renderOffsetBoxAndProtractor(softCmd._lastHoverWorld);
-          return;
-        }
-
-        if (id === 'midA') {
-          softCmd.dimOpacity = Number(evt.value.toFixed(2));
-          if (softCmd._lastHoverWorld) softCmd._renderOffsetBoxAndProtractor(softCmd._lastHoverWorld);
-          return;
-        }
-
-        if (id === 'lowA') {
-          softCmd.zStepMM = Number((0.2 + evt.value * 2.3).toFixed(2));
-          return;
-        }
-
         if (id === 'enc2') {
           const d = Number(evt.delta) || 0;
-          if (Math.abs(d) > 1e-5) {
-            const nextW = Math.max(1, Math.min(10, Math.round((this.adapter.lineWidth || 3) - d * 4)));
-            this.slice?.setLineWidth?.(nextW);
-            softCmd.refreshAllSoftLines();
+          if (Math.abs(d) > 1e-5) this.nudgeLastVertexDepthMM(-d * 18.0 * this.depthStepMM);
+          return;
+        }
+        if (id === 'gainA') {
+          this.wobbleSpeed = 0.1 + evt.value * 1.1;
+          if (sk._viewSettings) sk._viewSettings.oscillationSpeed = this.wobbleSpeed;
+          this._syncUi();
+          return;
+        }
+        if (id === 'hiA') {
+          this.curvature = Number((0.1 + evt.value * 2.4).toFixed(2));
+          const cmd = this.adapter?.activeCommand;
+          if (cmd && cmd.constructor?.name === 'DrawCurveCommand') {
+            cmd.currentCurvature = this.curvature;
+            cmd.vertices?.forEach(v => { v.curvature = this.curvature; });
+            cmd.updatePermanentCurve?.();
+            if (this.adapter._lastWorldPoint) cmd.updateDynamicPreview?.(this.adapter._lastWorldPoint);
           }
+          this._updateVisualFeedback();
+          this._syncUi();
+          return;
+        }
+        if (id === 'midA') {
+          this.balance = Number((0.1 + evt.value * 1.8).toFixed(2));
+          const cmd = this.adapter?.activeCommand;
+          if (cmd && cmd.constructor?.name === 'DrawCurveCommand') {
+            cmd.currentBalance = this.balance;
+            cmd.vertices?.forEach(v => { v.balance = this.balance; });
+            cmd.updatePermanentCurve?.();
+            if (this.adapter._lastWorldPoint) cmd.updateDynamicPreview?.(this.adapter._lastWorldPoint);
+          }
+          this._updateVisualFeedback();
+          this._syncUi();
+          return;
+        }
+        if (id === 'lowA') { this.depthStepMM = Number((0.15 + evt.value * 2.35).toFixed(2)); this._syncUi(); return; }
+        if (id === 'gainB') {
+          const op = Math.max(0.05, Math.min(1, evt.value));
+          sk.layerManager?.setLayerState('surfaces', { opacity: op }, false);
+          if (sk.layerManager?.getLayer('hanger_surface')) sk.layerManager.setLayerState('hanger_surface', { opacity: op }, false);
+          sk.layerManager?.applyAll();
+          return;
+        }
+        if (id === 'hiB') {
+          const op = Math.max(0.05, Math.min(1, evt.value));
+          if (sk.layerManager?.getLayer('blueprint_4view')) sk.layerManager.setLayerState('blueprint_4view', { visible: op > 0.08, opacity: op });
+          return;
+        }
+        if (id === 'midB') { sk.truckBuilder?.setSteerAngle?.((evt.value - 0.5) * 40.0); return; }
+        if (id === 'lowB') {
+          this.inkHue = Math.round(evt.value * 360);
+          const hex = this._hslToHex(this.inkHue);
+          sk.layerState.sketchColor = hex;
+          this.slice?.setColor?.(hex);
+          this.adapter?.refreshMousePosition?.();
           return;
         }
 
         if (evt.type === 'button') {
           if (id === 'play') {
-            softCmd.capsuleEnabled = !softCmd.capsuleEnabled;
-            softCmd.refreshAllSoftLines();
-            softCmd._toast(softCmd.capsuleEnabled ? `💊 3D Capsule Pipe ON (${softCmd.capsuleRadiusMM}mm)` : '📐 Linear Path Mode');
-            return;
-          }
-          if (id === 'pflA') {
-            softCmd.zOffsetMM = 0;
-            this.adapter.refreshMousePosition?.();
-            softCmd._toast('Z-Plane reset to 0.0mm');
-            return;
-          }
-          if (id === 'pflB') {
-            const on = softCmd.boxOpacity <= 0.01 && softCmd.dimOpacity <= 0.01;
-            softCmd.boxOpacity = on ? 0.24 : 0;
-            softCmd.dimOpacity = on ? 0.92 : 0;
-            if (softCmd._lastHoverWorld) softCmd._renderOffsetBoxAndProtractor(softCmd._lastHoverWorld);
-            softCmd._toast(on ? 'Offset Box & Protractor ON' : 'Offset Box & Protractor OFF');
-            return;
-          }
-          if (id === 'cue') {
-            if (softCmd.tempElement?.vertices?.length > 0) {
-              softCmd.tempElement.vertices.pop();
-              softCmd.tempElement.points.pop();
-              softCmd._rebuildElementVisual(softCmd.tempElement);
+            const cur = this.adapter?.activeCommand?.constructor?.name;
+            const next = cur === 'SoftLine3DCommand' ? 'ballsculpt' : 'softline';
+            sk._selectCadTool?.(next);
+            this._toast(`Tool: ${next.toUpperCase()}`);
+          } else if (id === 'cue') {
+            const cmd = this.adapter?.activeCommand;
+            if (cmd && Array.isArray(cmd.vertices) && cmd.vertices.length > 0) {
+              cmd.vertices.pop();
+              const dot = cmd.vertexDots?.pop?.();
+              if (dot && this.adapter.view?.scene) { this.adapter.view.scene.remove(dot); cmd.disposeObject?.(dot); }
+              cmd.updatePermanentCurve?.();
+              cmd.updatePermanentPath?.();
               this.adapter.refreshMousePosition?.();
-              softCmd._toast('Undid last SoftLine vertex');
+              this._toast('Undid last vertex');
             }
-            return;
-          }
-        }
-      }
-
-      if (id === 'jog') {
-        const d = Number(evt.delta) || 0;
-        if (Math.abs(d) > 1e-5) {
-          const deltaMM = -d * 24.0 * this.depthStepMM;
-          this.nudgeDepthMM(deltaMM);
-        }
-        return;
-      }
-
-      if (id === 'faderA') {
-        const targetMM = (evt.value - 0.5) * 90.0;
-        this.setDepthAbsoluteMM(targetMM);
-        return;
-      }
-
-      if (id === 'faderB') {
-        const amp = evt.value * 0.22;
-        this.wobbleAmp = amp;
-        this.setWobble(evt.value > 0.03, amp, this.wobbleSpeed);
-        return;
-      }
-
-      if (id === 'crossfader') {
-        const offset = (evt.value - 0.5) * 2.0;
-        this.manualPhaseMode = Math.abs(offset) > 0.04;
-        this.manualPhaseRad = offset * Math.PI * 0.65;
-        if (sk.app?.controls) sk.app.controls.update();
-        this.adapter?.refreshMousePosition?.();
-        this._syncUi();
-        return;
-      }
-
-      if (id === 'enc1') {
-        const dir = (evt.delta || 0) >= 0 ? 1 : -1;
-        this._enc1Acc = (this._enc1Acc || 0) + Math.abs(evt.delta || 0.25);
-        if (this._enc1Acc >= 0.14) {
-          this._enc1Acc = 0;
-          this.cycleFeedbackMode(dir);
-        }
-        return;
-      }
-
-      if (id === 'encLoad') {
-        const dir = (evt.delta || 0) >= 0 ? 1 : -1;
-        this._encLoadAcc = (this._encLoadAcc || 0) + Math.abs(evt.delta || 0.25);
-        if (this._encLoadAcc >= 0.14) {
-          this._encLoadAcc = 0;
-          if (softCmd) {
-            this._planeIdx = ((this._planeIdx + dir) % this._planeCycle.length + this._planeCycle.length) % this._planeCycle.length;
+          } else if (id === 'ab') {
+            this.mirrorX = !this.mirrorX;
+            this._updateVisualFeedback();
+            this._syncUi();
+            this._toast(this.mirrorX ? 'X-Mirror (±X) ON' : 'X-Mirror OFF');
+          } else if (id === 'fx1') {
+            this.toggleWobble().then(() => softCmd?._updateCheatBar?.());
+          } else if (id === 'fx2') {
+            this.adapter?.activeCommand?.onRightClick?.();
+            this._toast('Committed 3D line/curve');
+          } else if (id === 'pflA') {
+            this.saveOfficialCurves();
+          } else if (id === 'pflB') {
+            this._planeIdx = (this._planeIdx + 1) % this._planeCycle.length;
             const pl = this._planeCycle[this._planeIdx];
             this.slice?.setPlane?.(pl);
-            this._toast(`SoftLine Plane: ${pl.toUpperCase()}`);
-          } else {
-            this.cycleDepthMode(dir);
+            this._toast(`Plane: ${pl.toUpperCase()}`);
           }
         }
-        return;
       }
-
-      if (id === 'enc2') {
-        const d = Number(evt.delta) || 0;
-        if (Math.abs(d) > 1e-5) {
-          this.nudgeLastVertexDepthMM(-d * 18.0 * this.depthStepMM);
-        }
-        return;
-      }
-
-      if (id === 'gainA') {
-        this.wobbleSpeed = 0.1 + evt.value * 1.1;
-        if (sk._viewSettings) sk._viewSettings.oscillationSpeed = this.wobbleSpeed;
-        this._syncUi();
-        return;
-      }
-
-      if (id === 'hiA') {
-        this.curvature = Number((0.1 + evt.value * 2.4).toFixed(2));
-        const cmd = this.adapter?.activeCommand;
-        if (cmd && cmd.constructor?.name === 'DrawCurveCommand') {
-          cmd.currentCurvature = this.curvature;
-          cmd.vertices?.forEach(v => { v.curvature = this.curvature; });
-          cmd.updatePermanentCurve?.();
-          if (this.adapter._lastWorldPoint) cmd.updateDynamicPreview?.(this.adapter._lastWorldPoint);
-        }
-        this._updateVisualFeedback();
-        this._syncUi();
-        return;
-      }
-
-      if (id === 'midA') {
-        this.balance = Number((0.1 + evt.value * 1.8).toFixed(2));
-        const cmd = this.adapter?.activeCommand;
-        if (cmd && cmd.constructor?.name === 'DrawCurveCommand') {
-          cmd.currentBalance = this.balance;
-          cmd.vertices?.forEach(v => { v.balance = this.balance; });
-          cmd.updatePermanentCurve?.();
-          if (this.adapter._lastWorldPoint) cmd.updateDynamicPreview?.(this.adapter._lastWorldPoint);
-        }
-        this._updateVisualFeedback();
-        this._syncUi();
-        return;
-      }
-
-      if (id === 'lowA') {
-        this.depthStepMM = Number((0.15 + evt.value * 2.35).toFixed(2));
-        this._syncUi();
-        return;
-      }
-
-      if (id === 'gainB') {
-        const op = Math.max(0.05, Math.min(1, evt.value));
-        sk.layerManager?.setLayerState('surfaces', { opacity: op }, false);
-        if (sk.layerManager?.getLayer('hanger_surface')) {
-          sk.layerManager.setLayerState('hanger_surface', { opacity: op }, false);
-        }
-        sk.layerManager?.applyAll();
-        return;
-      }
-
-      if (id === 'hiB') {
-        const op = Math.max(0.05, Math.min(1, evt.value));
-        if (sk.layerManager?.getLayer('blueprint_4view')) {
-          sk.layerManager.setLayerState('blueprint_4view', { visible: op > 0.08, opacity: op });
-        }
-        return;
-      }
-
-      if (id === 'midB') {
-        const deg = (evt.value - 0.5) * 40.0;
-        sk.truckBuilder?.setSteerAngle?.(deg);
-        return;
-      }
-
-      if (id === 'lowB') {
-        this.inkHue = Math.round(evt.value * 360);
-        const hex = this._hslToHex(this.inkHue);
-        sk.layerState.sketchColor = hex;
-        this.slice?.setColor?.(hex);
-        this.adapter?.refreshMousePosition?.();
-        return;
-      }
-
-      if (evt.type === 'button') {
-        if (id === 'play') {
-          const cur = this.adapter?.activeCommand?.constructor?.name;
-          const next = cur === 'SoftLine3DCommand' ? 'curve' : 'softline';
-          sk._selectCadTool?.(next);
-          this._toast(`Tool: ${next.toUpperCase()}`);
-        } else if (id === 'cue') {
-          const cmd = this.adapter?.activeCommand;
-          if (cmd && Array.isArray(cmd.vertices) && cmd.vertices.length > 0) {
-            cmd.vertices.pop();
-            const dot = cmd.vertexDots?.pop?.();
-            if (dot && this.adapter.view?.scene) {
-              this.adapter.view.scene.remove(dot);
-              cmd.disposeObject?.(dot);
-            }
-            cmd.updatePermanentCurve?.();
-            cmd.updatePermanentPath?.();
-            this.adapter.refreshMousePosition?.();
-            this._toast('Undid last vertex');
-          }
-        } else if (id === 'ab') {
-          this.mirrorX = !this.mirrorX;
-          this._updateVisualFeedback();
-          this._syncUi();
-          this._toast(this.mirrorX ? 'X-Mirror (±X) ON' : 'X-Mirror OFF');
-        } else if (id === 'fx1') {
-          this.toggleWobble();
-        } else if (id === 'fx2') {
-          this.adapter?.activeCommand?.onRightClick?.();
-          this._toast('Committed 3D line/curve');
-        } else if (id === 'pflA') {
-          this.saveOfficialCurves();
-        } else if (id === 'pflB') {
-          this._planeIdx = (this._planeIdx + 1) % this._planeCycle.length;
-          const pl = this._planeCycle[this._planeIdx];
-          this.slice?.setPlane?.(pl);
-          this._toast(`Plane: ${pl.toUpperCase()}`);
-        }
-      }
-    }
 
   step() {
-      if (!this.adapter || !this.sk.app?.scene) return;
-      const isDrawing = Boolean(this.adapter.accuDrawActive && !this.adapter.viewModeActive);
-      const wobbleOn = this.isWobbleEnabled() || (this.manualPhaseMode && Math.abs(this.manualPhaseRad) > 1e-4);
-      const cmd = this.adapter.activeCommand;
-      const isSoftLine = Boolean(cmd && cmd.constructor?.name === 'SoftLine3DCommand');
+        if (!this.adapter || !this.sk.app?.scene) return;
+        const isDrawing = Boolean(this.adapter.accuDrawActive && !this.adapter.viewModeActive);
+        const cmd = this.adapter.activeCommand;
+        const cmdName = cmd?.constructor?.name;
+        const ownsOwnCursor = cmdName === 'SoftLine3DCommand' || cmdName === 'BallSculptCommand';
 
-      if (this.fxGroup) {
-        this.fxGroup.visible = isDrawing && this.sculptEnabled && !isSoftLine;
-      }
-      if (!isDrawing) return;
-
-      if (isSoftLine) {
-        // Refresh SoftLine3D preview & box using current wobbled camera WITHOUT drifting _stickyWobblePivot!
-        if (wobbleOn && cmd._lastMouseScreen && !cmd._lmbDrag?.isZPulling && !cmd._viewDrag?.isDragging && !cmd._activeEdit) {
-          cmd.onMouseMove({ mode: 'hover', fromWobbleRefresh: true });
+        if (this.fxGroup) {
+          this.fxGroup.visible = isDrawing && this.sculptEnabled && !ownsOwnCursor;
         }
-        this._updateStageHud(cmd._lastHoverWorld || this.adapter._lastWorldPoint);
-        return;
-      }
+        if (!isDrawing) return;
 
-      if (wobbleOn && this.adapter._lastMousePosition) {
-        this.adapter.refreshMousePosition?.();
-      } else {
+        if (ownsOwnCursor) {
+          this._updateStageHud(cmd._lastHoverWorld || this.sk.ballSculpt?.targetWorld || this.adapter._lastWorldPoint);
+          return;
+        }
+
         this._updateVisualFeedback();
       }
-    }
   _buildVisualFeedbackGroup() {
       const THREE = this.sk.app?.THREE;
       const scene = this.sk.app?.scene;

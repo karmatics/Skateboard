@@ -50,23 +50,24 @@ class SkateboardDocs {
 
   static p_roadmap_status() {
       return [
-        '**Where We Left Off (Fresh-Thread Handoff):** We now have the full **Skateboard CAD + SoftLine 3D + DJ-Tech MIX-101 + SVG Parameter Rack** Lego stack wired in: (1) Calibrated **4-View Orthographic SVG Blueprint** (`orthographic_clean.svg` + `OrthographicBlueprint3D.js` with `blueprintGroup.userData.getSnapPoints()` registration landmarks); (2) **Class-A Quad-Loft Baseplate** + **Hanger 3D Construction Curves** + **Real Pivot-to-Bushing Steering Rig** (`setSteerAngle`) + **EDM Plasma Showreel**; (3) **DJ-Tech MIX-101 (`DjController`)** floating 2D SVG overlay + pop-up 3D hardware view; (4) **`LiveParamRack.js`** (`SvgParamSlider` with relative micro-drag, soft-takeover `SceneControlRouter.applySmartSlider`, hold-pill MIDI learn, color-synced onto the 2D/3D DJ controller, plus `api.showRack(spec)` / `LunoLiveRack.show(spec)` for instant `RUN: CLIENT` UIs); and (5) **`SoftLine3DCommand` (`SoftLine3D.js`)** featuring **Hover Base Plane -> LMB Press & Drag to Pull Perpendicular Colored Box Face (Red=X, Green=Y, Blue=Z) -> Release to Place 3D Point**, native `LMB+RMB` Tentative Snapping (`TentativePointHandler`), MicroStation `RMB Tap` Reset (2x exits to Orbit cleanly), `Shift+Click` Origin-Invert (`M+O` toggles default), `Shift+Hover` Vertex/Midpoint-Split(`◆`)/Endpoint(`◎`) editing, Capsule Pipe mode, and tiny 3D Jack Crosshair + Clear-Protractor Box.',
-        '**Exact Next Steps for the New Thread:** (1) Test `SoftLine 3D` (`C+3`), Tentative Snap (`LMB+RMB`), `RMB` Reset, `LMB-Drag` Z-Pull, `🎚️ SoftLine Rack`, and cursor-centered Wobble (`M+W` + `_stickyWobbleInstant`); note if `LiveParamRack.js` needs any restore/check since the previous multi-turn paste showed `-502 LOC` on `LiveParamRack.js`. (2) Drop in your updated, artifact-free 4-view orthographic SVGs (fixing the kingpin-above-axle mismatch in the original Nano Banana drawing). (3) Use `SoftLine 3D` / `DrawCurve` + MIDI to sculpt & save the **Official Flying-Buttress Curves**, then loft the **Class-A Quad-Flow Hanger Surface** inside `steeringRigOffset` and assemble the full dual-truck concave Skateboard!'
+        '**Where We Left Off (Association for AI Rights Conference Build):** We cleaned up the skateboard truck into a precision CAD armature ready for sculptural ball-spraying: (1) **Baseplate (`_buildUnifiedBaseplateSDF`)** is 100% intact; (2) **Old messy sculptural hanger surfaces** are archived as `obsolete-parametric` / `obsolete-sdf` in `TruckBlockout.js` (kept in code, hidden by default); (3) **Clean Revolved Hanger Armature (`_buildCleanHangerArmature`)** exposes only pure non-sculptural surfaces of revolution — **`Hanger_KingpinRing120`** (~120° outer/front arc sticking out furthest from the kingpin, with radial end-caps and live `kingpinRingArcDeg` slider), **`Hanger_AxleTube`**, and **`Hanger_PivotPin`** — all steering cleanly around the true Pivot-to-Bushing axis; (4) **4-View Orthographic SVGs (`OrthographicBlueprint3D.js`)** now render with a crisp ~50% translucent per-view colored fill (`Path2D` canvas quads aligned 1:1 with the snappable vector lines); (5) **Rigid-Quaternion Wobble (`CameraViewTools.installCameraWobble`)** + `_withSteadyCamera()` keeps the 3D cursor mathematically pinned to the exact screen pixel during wobble, plane flips (`T`/`F`/`S`), and `SoftLine3D` LMB-Drag Z-Pull; and (6) **True MicroStation AccuDraw Tentative Points & Nested Reset (`RMB`)** are hardened across `EventHandlers.js`, `TentativePointHandler.js`, `SoftLine3D.js`, and `TruckBlockout.getSnapPoints()`.',
+        '**Canonical MicroStation AccuDraw Spec (for all future threads):** (a) `LMB+RMB` chord (240ms window + full both-button release suppression) or `Middle-Click` snaps a Tentative Point to ANY CAD vertex/midpoint, truck armature landmark (`KingpinRing120` arc ends/apex/bore, `AxleTube` stations/quadrants, `PivotPin`, Baseplate corners/bolts), dense 4-View SVG segment, or mesh surface. (b) A regular **Data Point (`LMB` click anywhere on the viewport)** unconditionally accepts an active Tentative Point (never hijacked by orbit or Z-pull drag). (c) **Nested `RMB` Reset** always peels off the innermost active state first: `1) Tentative Point / Snap Overlay -> 2) Active Drag -> 3) AccuDraw Locks -> 4) In-Progress Element -> 5) Idle Exit to Orbit` (and clears Tentative Points even in View/Orbit mode).',
+        '**Next Phase (Multi-Surface Axle + ZBrush-Lite Ball Sculpting + Full 12-Input MIDI):** Eventually we will split `Hanger_AxleTube` into minimal inner cuttable surfaces while keeping the outer bearing ends as pure surfaces of revolution inside the smooth flying buttresses. Next up: review screenshots & Claude’s ball-sculpting notes, then build a Luno-native **`BallSculpt3D`** Lego module (spray + sandblast + draw + smooth clay spheres directly onto our clean truck armature, with full 12-control DJ-Tech MIX-101 MIDI mapping + Jog orbit + AccuDraw 3D camera drag) for the **Association for AI Rights** annual conference presentation.'
       ];
     }
 
   static sidebar_roadmap_steps() {
       return [
-        'Completed (Steps 1–11):\n' +
-        '✓ Steps 1–7: Layers, DeckBuilder, 4-View Orthographic SVG + Ortho Cam, Class-A Quad-Loft Baseplate.\n' +
-        '✓ Step 8: Hanger 3D Curves, Pivot-Axis Steering Rig & Plasma EDM Showreel.\n' +
-        '✓ Step 9: DjController (2D SVG default + 3D Pop-Up) + MidiSculpt3D.\n' +
-        '✓ Step 10: SvgParamSlider & LiveParamRack (micro-drag, soft-takeover, color-coded MIDI sync, RUN: CLIENT DSL).\n' +
-        '✓ Step 11: SoftLine3DCommand (LMB-Drag Z-Pull Colored Box Faces, 3D Jack Crosshair, Clear-Protractor Box, Capsule Pipe, Shift-Hover Move/Split/Extend, Tentative LMB+RMB, RMB Reset, Instant Cursor Wobble).\n\n' +
-        'New Thread Starting Point:\n' +
-        '→ 1. Smoke-test SoftLine3D + Tentative Snap + Z-Pull + Wobble + LiveParamRack (verify LiveParamRack.js intact).\n' +
-        '→ 2. Swap in updated clean 4-view SVG drawings (kingpin below axle).\n' +
-        '→ 3. Sculpt Official Buttress Curves & loft Class-A Quad-Flow Hanger inside steeringRigOffset.'
+        'Completed (Steps 1–13):\n' +
+        '✓ Baseplate Class-A Quad-Loft (intact) + Pivot-to-Bushing Steering Rig.\n' +
+        '✓ Clean Non-Sculptural Hanger Armature: ~120° Kingpin Ring, Axle Tube, Pivot Pin (old sculptural surfaces archived as OBSOLETE).\n' +
+        '✓ 4-View Orthographic SVG Blueprints with ~50% translucent per-view colored fill.\n' +
+        '✓ Rigid-Quaternion Wobble + _withSteadyCamera() zero-drift plane projection & SoftLine3D Z-Pull.\n' +
+        '✓ MicroStation Tentative Point (accept-anywhere Data Click + chord cooldown) & 5-level Nested RMB Reset + rich armature snap points.\n\n' +
+        'Upcoming (Conference Showcase):\n' +
+        '→ Review Ball Sculpt screenshots & Claude notes.\n' +
+        '→ Design & build Luno-native BallSculpt3D (Spray/Sandblast/Draw + full 12-control MIDI + Jog orbit + AccuDraw 3D drag).\n' +
+        '→ Multi-surface Axle Tube split so inner cut zone stays minimal inside sculpted flying buttresses.'
       ];
     }
   static p_geometry_details() {

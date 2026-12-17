@@ -444,205 +444,233 @@ class LiveParamRack {
   }
 
   resolveParamSpec(raw, idx = 0) {
-      const sk = this.sk;
-      const color = raw.color || LiveParamRack.PALETTE[idx % LiveParamRack.PALETTE.length];
-      const midi = raw.midi !== undefined ? raw.midi : (LiveParamRack.DEFAULT_SLOTS[idx] || null);
+        const sk = this.sk;
+        const color = raw.color || LiveParamRack.PALETTE[idx % LiveParamRack.PALETTE.length];
+        const midi = raw.midi !== undefined ? raw.midi : (LiveParamRack.DEFAULT_SLOTS[idx] || null);
 
-      if (typeof raw.get === 'function' && typeof raw.set === 'function') {
-        return {
-          ...raw,
-          color,
-          midi,
-          value: raw.value !== undefined ? raw.value : raw.get(sk),
-          onChange: (v) => raw.set(v, sk)
-        };
-      }
+        if (typeof raw.get === 'function' && typeof raw.set === 'function') {
+          return {
+            ...raw,
+            color,
+            midi,
+            value: raw.value !== undefined ? raw.value : raw.get(sk),
+            onChange: (v) => raw.set(v, sk)
+          };
+        }
 
-      const path = String(raw.target || raw.id || '');
-      const parts = path.split(':');
+        const path = String(raw.target || raw.id || '');
+        const parts = path.split(':');
 
-      if (parts[0] === 'softline' && parts[1]) {
-        const key = parts[1];
-        const getCmd = () => {
-          const c = sk._accuDrawSlice?.adapter?.activeCommand;
-          return (c && c.constructor?.name === 'SoftLine3DCommand') ? c : null;
-        };
-        const presets = {
-          zOffsetMM: {
-            label: 'Z-Plane Elevation', min: -45, max: 45, step: 0.25, unit: 'mm',
-            get: () => getCmd()?.zOffsetMM ?? 0,
-            set: (v) => {
-              const cmd = getCmd();
-              if (!cmd) return;
-              cmd.zOffsetMM = v;
-              if (cmd._lastHoverWorld) cmd._renderOffsetBoxAndProtractor(cmd._lastHoverWorld);
-              sk._accuDrawSlice?.adapter?.refreshMousePosition?.();
-            }
-          },
-          capsuleRadiusMM: {
-            label: '3D Capsule Radius', min: 0, max: 6.0, step: 0.1, unit: 'mm',
-            get: () => {
-              const cmd = getCmd();
-              return cmd ? (cmd.capsuleEnabled ? cmd.capsuleRadiusMM : 0) : 0;
+        if (parts[0] === 'ballsculpt' && parts[1] && sk.ballSculpt) {
+          const key = parts[1];
+          const bs = sk.ballSculpt;
+          const p = bs.params;
+          const presets = {
+            reach:        { label: 'Reach (Draw→Coral→Mag)', min: 0, max: 100, step: 1, unit: '%', get: () => Math.round((p.reach || 0) * 100), set: (v) => { p.reach = v / 100; bs._syncUi(); } },
+            bipolar:      { label: 'Blast (−) / Spray (+)',  min: -100, max: 100, step: 2, unit: '%', get: () => Math.round((p.bipolar || 0) * 100), set: (v) => { p.bipolar = v / 100; bs._syncUi(); } },
+            ballRadiusMM: { label: 'Ball Radius (Live Taper)', min: 0.6, max: 9.0, step: 0.1, unit: 'mm', get: () => p.ballRadiusMM, set: (v) => { p.ballRadiusMM = v; bs._syncUi(); } },
+            aimYawDeg:    { label: 'Nozzle Aim Yaw',         min: -80, max: 80, step: 1, unit: '°', get: () => p.aimYawDeg, set: (v) => { p.aimYawDeg = v; } },
+            aimPitchDeg:  { label: 'Nozzle Aim Pitch',       min: -80, max: 80, step: 1, unit: '°', get: () => p.aimPitchDeg, set: (v) => { p.aimPitchDeg = v; } },
+            standoffMM:   { label: 'Nozzle Standoff',        min: 6, max: 65, step: 1, unit: 'mm', get: () => p.standoffMM, set: (v) => { p.standoffMM = v; } },
+            spreadDeg:    { label: 'Spray Spread Cone',      min: 0, max: 45, step: 0.5, unit: '°', get: () => p.spreadDeg, set: (v) => { p.spreadDeg = v; } },
+            rate:         { label: 'Rate / sec',             min: 15, max: 450, step: 5, unit: '/s', get: () => p.rate, set: (v) => { p.rate = v; } },
+            blastPower:   { label: 'Sandblast Power',        min: 5, max: 75, step: 1, unit: '%', get: () => Math.round((p.blastPower || 0.34) * 100), set: (v) => { p.blastPower = v / 100; } }
+          }[key];
+          if (presets) {
+            return {
+              ...presets,
+              ...raw,
+              color,
+              midi,
+              value: presets.get(),
+              onChange: (v) => presets.set(v)
+            };
+          }
+        }
+
+        if (parts[0] === 'softline' && parts[1]) {
+          const key = parts[1];
+          const getCmd = () => {
+            const c = sk._accuDrawSlice?.adapter?.activeCommand;
+            return (c && c.constructor?.name === 'SoftLine3DCommand') ? c : null;
+          };
+          const presets = {
+            zOffsetMM: {
+              label: 'Z-Plane Elevation', min: -45, max: 45, step: 0.25, unit: 'mm',
+              get: () => getCmd()?.zOffsetMM ?? 0,
+              set: (v) => {
+                const cmd = getCmd();
+                if (!cmd) return;
+                cmd.zOffsetMM = v;
+                if (cmd._lastHoverWorld) cmd._renderOffsetBoxAndProtractor(cmd._lastHoverWorld);
+                sk._accuDrawSlice?.adapter?.refreshMousePosition?.();
+              }
             },
-            set: (v) => {
-              const cmd = getCmd();
-              if (!cmd) return;
-              cmd.capsuleEnabled = v > 0.08;
-              if (v > 0.08) cmd.capsuleRadiusMM = v;
-              cmd.refreshAllSoftLines();
+            capsuleRadiusMM: {
+              label: '3D Capsule Radius', min: 0, max: 6.0, step: 0.1, unit: 'mm',
+              get: () => {
+                const cmd = getCmd();
+                return cmd ? (cmd.capsuleEnabled ? cmd.capsuleRadiusMM : 0) : 0;
+              },
+              set: (v) => {
+                const cmd = getCmd();
+                if (!cmd) return;
+                cmd.capsuleEnabled = v > 0.08;
+                if (v > 0.08) cmd.capsuleRadiusMM = v;
+                cmd.refreshAllSoftLines();
+              }
+            },
+            boxOpacity: {
+              label: '3D Offset Box Alpha', min: 0, max: 0.6, step: 0.02, unit: '',
+              get: () => getCmd()?.boxOpacity ?? 0.24,
+              set: (v) => {
+                const cmd = getCmd();
+                if (!cmd) return;
+                cmd.boxOpacity = v;
+                if (cmd._lastHoverWorld) cmd._renderOffsetBoxAndProtractor(cmd._lastHoverWorld);
+              }
+            },
+            dimOpacity: {
+              label: 'Protractor & Dims', min: 0, max: 1.0, step: 0.05, unit: '',
+              get: () => getCmd()?.dimOpacity ?? 0.92,
+              set: (v) => {
+                const cmd = getCmd();
+                if (!cmd) return;
+                cmd.dimOpacity = v;
+                if (cmd._lastHoverWorld) cmd._renderOffsetBoxAndProtractor(cmd._lastHoverWorld);
+              }
             }
-          },
-          boxOpacity: {
-            label: '3D Offset Box Alpha', min: 0, max: 0.6, step: 0.02, unit: '',
-            get: () => getCmd()?.boxOpacity ?? 0.24,
-            set: (v) => {
-              const cmd = getCmd();
-              if (!cmd) return;
-              cmd.boxOpacity = v;
-              if (cmd._lastHoverWorld) cmd._renderOffsetBoxAndProtractor(cmd._lastHoverWorld);
-            }
-          },
-          dimOpacity: {
-            label: 'Protractor & Dims', min: 0, max: 1.0, step: 0.05, unit: '',
-            get: () => getCmd()?.dimOpacity ?? 0.92,
-            set: (v) => {
-              const cmd = getCmd();
-              if (!cmd) return;
-              cmd.dimOpacity = v;
-              if (cmd._lastHoverWorld) cmd._renderOffsetBoxAndProtractor(cmd._lastHoverWorld);
-            }
+          }[key];
+          if (presets) {
+            return {
+              ...presets,
+              ...raw,
+              color,
+              midi,
+              value: presets.get(),
+              onChange: (v) => presets.set(v)
+            };
           }
-        }[key];
-        if (presets) {
+        }
+
+        if (parts[0] === 'truck' && parts[1] && sk.truckBuilder) {
+          const key = parts[1];
+          const presets = {
+            steerAngleDeg:   { label: 'Truck Steer / Carve', min: -20, max: 20, step: 0.2, unit: '°' },
+            kingpinAngleDeg: { label: 'Kingpin Angle', min: 10, max: 26, step: 0.2, unit: '°' },
+            kingpinSeatH:    { label: 'Kingpin Pedestal H', min: 10, max: 24, step: 0.2, unit: 'mm' },
+            kingpinBaseZ:    { label: 'Kingpin Base Z', min: -28, max: -12, step: 0.2, unit: 'mm' },
+            axleHeight:      { label: 'Axle Height', min: 40, max: 56, step: 0.2, unit: 'mm' },
+            axleOffsetZ:     { label: 'Axle Offset Z', min: 4, max: 20, step: 0.2, unit: 'mm' },
+            hangerWidth:     { label: 'Hanger Width', min: 125, max: 160, step: 0.5, unit: 'mm' },
+            baseWidth:       { label: 'Baseplate Width', min: 48, max: 64, step: 0.2, unit: 'mm' },
+            baseLength:      { label: 'Baseplate Length', min: 66, max: 82, step: 0.2, unit: 'mm' },
+            baseThick:       { label: 'Base Flange Thick', min: 4, max: 9, step: 0.1, unit: 'mm' },
+            baseTopFilletR:  { label: 'Base Top Radius', min: 0.4, max: 3.5, step: 0.1, unit: 'mm' },
+            towerBaseWidth:  { label: 'Spine Base Width', min: 18, max: 32, step: 0.5, unit: 'mm' },
+            towerTopWidth:   { label: 'Spine Top Width', min: 14, max: 24, step: 0.5, unit: 'mm' },
+            pivotCupZ:       { label: 'Pivot Cup Z', min: 16, max: 30, step: 0.2, unit: 'mm' },
+            pivotCupY:       { label: 'Pivot Cup Y', min: 12, max: 26, step: 0.2, unit: 'mm' }
+          }[key] || { label: key, min: 0, max: 100, step: 0.5, unit: '' };
+
+          const merged = { ...presets, ...raw, color, midi };
+          const isSteer = key === 'steerAngleDeg';
           return {
-            ...presets,
+            ...merged,
+            value: isSteer ? (sk.truckBuilder.steerAngleDeg || 0) : (sk.truckBuilder.params[key] ?? merged.min),
+            onChange: (v) => {
+              if (isSteer) {
+                sk.truckBuilder.setSteerAngle(v);
+                sk.ballSculpt?.markArmatureDirty?.();
+              } else {
+                sk.truckBuilder.updateParams({ [key]: v });
+                if (sk._sliderBindings?.[key]) sk._sliderBindings[key].setValue(v);
+                sk._rebuildTruck();
+              }
+            }
+          };
+        }
+
+        if (parts[0] === 'sculpt' && parts[1]) {
+          const key = parts[1];
+          const ms = sk.midiSculpt;
+          const presets = {
+            depthOffsetMM: { label: '3D Depth Offset', min: -45, max: 45, step: 0.2, unit: 'mm', get: () => ms?.depthOffsetMM || 0, set: (v) => ms?.setDepthAbsoluteMM(v) },
+            wobbleAmpDeg:  { label: 'Wobble Parallax', min: 0, max: 12, step: 0.2, unit: '°', get: () => ms?.isWobbleEnabled() ? ((ms.wobbleAmp * 180) / Math.PI) : 0, set: (v) => ms?.setWobble(v > 0.15, (v * Math.PI) / 180, ms.wobbleSpeed) },
+            wobbleSpeed:   { label: 'Wobble Speed', min: 0.1, max: 1.4, step: 0.05, unit: 'Hz', get: () => ms?.wobbleSpeed || 0.42, set: (v) => ms?.setWobble(ms.isWobbleEnabled(), ms.wobbleAmp, v) },
+            curvature:     { label: 'Curve Fullness', min: 0.1, max: 2.5, step: 0.05, unit: '', get: () => ms?.curvature || 1.0, set: (v) => { if (ms) ms._handleDjControlEvent({ controlId: 'hiA', value: (v - 0.1) / 2.4 }); } },
+            balance:       { label: 'Curve Balance', min: 0.1, max: 1.9, step: 0.05, unit: '', get: () => ms?.balance || 1.0, set: (v) => { if (ms) ms._handleDjControlEvent({ controlId: 'midA', value: (v - 0.1) / 1.8 }); } }
+          }[key];
+          if (presets) {
+            return {
+              ...presets,
+              ...raw,
+              color,
+              midi,
+              value: presets.get(),
+              onChange: (v) => presets.set(v)
+            };
+          }
+        }
+
+        if (parts[0] === 'layer' && parts[1]) {
+          const layerId = parts[1];
+          const lyr = sk.layerManager?.getLayer?.(layerId);
+          return {
+            label: raw.label || `${layerId} Opacity`,
+            min: 0, max: 100, step: 2, unit: '%',
             ...raw,
             color,
             midi,
-            value: presets.get(),
-            onChange: (v) => presets.set(v)
-          };
-        }
-      }
-
-      if (parts[0] === 'truck' && parts[1] && sk.truckBuilder) {
-        const key = parts[1];
-        const presets = {
-          steerAngleDeg:   { label: 'Truck Steer / Carve', min: -20, max: 20, step: 0.2, unit: '°' },
-          kingpinAngleDeg: { label: 'Kingpin Angle', min: 10, max: 26, step: 0.2, unit: '°' },
-          kingpinSeatH:    { label: 'Kingpin Pedestal H', min: 10, max: 24, step: 0.2, unit: 'mm' },
-          kingpinBaseZ:    { label: 'Kingpin Base Z', min: -28, max: -12, step: 0.2, unit: 'mm' },
-          axleHeight:      { label: 'Axle Height', min: 40, max: 56, step: 0.2, unit: 'mm' },
-          axleOffsetZ:     { label: 'Axle Offset Z', min: 4, max: 20, step: 0.2, unit: 'mm' },
-          hangerWidth:     { label: 'Hanger Width', min: 125, max: 160, step: 0.5, unit: 'mm' },
-          baseWidth:       { label: 'Baseplate Width', min: 48, max: 64, step: 0.2, unit: 'mm' },
-          baseLength:      { label: 'Baseplate Length', min: 66, max: 82, step: 0.2, unit: 'mm' },
-          baseThick:       { label: 'Base Flange Thick', min: 4, max: 9, step: 0.1, unit: 'mm' },
-          baseTopFilletR:  { label: 'Base Top Radius', min: 0.4, max: 3.5, step: 0.1, unit: 'mm' },
-          towerBaseWidth:  { label: 'Spine Base Width', min: 18, max: 32, step: 0.5, unit: 'mm' },
-          towerTopWidth:   { label: 'Spine Top Width', min: 14, max: 24, step: 0.5, unit: 'mm' },
-          pivotCupZ:       { label: 'Pivot Cup Z', min: 16, max: 30, step: 0.2, unit: 'mm' },
-          pivotCupY:       { label: 'Pivot Cup Y', min: 12, max: 26, step: 0.2, unit: 'mm' }
-        }[key] || { label: key, min: 0, max: 100, step: 0.5, unit: '' };
-
-        const merged = { ...presets, ...raw, color, midi };
-        const isSteer = key === 'steerAngleDeg';
-        return {
-          ...merged,
-          value: isSteer ? (sk.truckBuilder.steerAngleDeg || 0) : (sk.truckBuilder.params[key] ?? merged.min),
-          onChange: (v) => {
-            if (isSteer) {
-              sk.truckBuilder.setSteerAngle(v);
-            } else {
-              sk.truckBuilder.updateParams({ [key]: v });
-              if (sk._sliderBindings?.[key]) sk._sliderBindings[key].setValue(v);
-              sk._rebuildTruck();
-            }
-          }
-        };
-      }
-
-      if (parts[0] === 'sculpt' && parts[1]) {
-        const key = parts[1];
-        const ms = sk.midiSculpt;
-        const presets = {
-          depthOffsetMM: { label: '3D Depth Offset', min: -45, max: 45, step: 0.2, unit: 'mm', get: () => ms?.depthOffsetMM || 0, set: (v) => ms?.setDepthAbsoluteMM(v) },
-          wobbleAmpDeg:  { label: 'Wobble Parallax', min: 0, max: 12, step: 0.2, unit: '°', get: () => ms?.isWobbleEnabled() ? ((ms.wobbleAmp * 180) / Math.PI) : 0, set: (v) => ms?.setWobble(v > 0.15, (v * Math.PI) / 180, ms.wobbleSpeed) },
-          wobbleSpeed:   { label: 'Wobble Speed', min: 0.1, max: 1.4, step: 0.05, unit: 'Hz', get: () => ms?.wobbleSpeed || 0.42, set: (v) => ms?.setWobble(ms.isWobbleEnabled(), ms.wobbleAmp, v) },
-          curvature:     { label: 'Curve Fullness', min: 0.1, max: 2.5, step: 0.05, unit: '', get: () => ms?.curvature || 1.0, set: (v) => { if (ms) ms._handleDjControlEvent({ controlId: 'hiA', value: (v - 0.1) / 2.4 }); } },
-          balance:       { label: 'Curve Balance', min: 0.1, max: 1.9, step: 0.05, unit: '', get: () => ms?.balance || 1.0, set: (v) => { if (ms) ms._handleDjControlEvent({ controlId: 'midA', value: (v - 0.1) / 1.8 }); } }
-        }[key];
-        if (presets) {
-          return {
-            ...presets,
-            ...raw,
-            color,
-            midi,
-            value: presets.get(),
-            onChange: (v) => presets.set(v)
-          };
-        }
-      }
-
-      if (parts[0] === 'layer' && parts[1]) {
-        const layerId = parts[1];
-        const lyr = sk.layerManager?.getLayer?.(layerId);
-        return {
-          label: raw.label || `${layerId} Opacity`,
-          min: 0, max: 100, step: 2, unit: '%',
-          ...raw,
-          color,
-          midi,
-          value: lyr ? Math.round(lyr.opacity * 100) : 100,
-          onChange: (v) => {
-            sk._syncLayerManager?.();
-            if (sk.layerManager?.getLayer(layerId)) {
-              sk.layerManager.setLayerState(layerId, { visible: v > 2, opacity: v / 100 });
-            }
-          }
-        };
-      }
-
-      if (path === 'cam:fov') {
-        return {
-          label: raw.label || 'Camera FOV',
-          min: 18, max: 70, step: 0.5, unit: '°',
-          ...raw,
-          color,
-          midi,
-          value: sk.app?.camera?.fov || 48,
-          onChange: (v) => {
-            sk.photoState.fov = v;
-            if (sk._perspCamera) {
-              sk._perspCamera.fov = v;
-              sk._perspCamera.updateProjectionMatrix();
-            }
-          }
-        };
-      }
-
-      if (path === 'blueprint:spread') {
-        return {
-          label: raw.label || '4-View Spread',
-          min: 0, max: 180, step: 2, unit: 'mm',
-          ...raw,
-          color,
-          midi,
-          value: sk.blueprintSpreadMM || 85,
-          onChange: (v) => {
-            sk.blueprintSpreadMM = v;
-            sk.blueprintMode = v < 1 ? 'slice' : 'cage';
-            if (sk._blueprintParsed && sk.blueprintEnabled) {
-              sk._rebuildBlueprintGroup?.();
+            value: lyr ? Math.round(lyr.opacity * 100) : 100,
+            onChange: (v) => {
               sk._syncLayerManager?.();
+              if (sk.layerManager?.getLayer(layerId)) {
+                sk.layerManager.setLayerState(layerId, { visible: v > 2, opacity: v / 100 });
+              }
             }
-          }
-        };
-      }
+          };
+        }
 
-      return { ...raw, color, midi };
-    }
+        if (path === 'cam:fov') {
+          return {
+            label: raw.label || 'Camera FOV',
+            min: 18, max: 70, step: 0.5, unit: '°',
+            ...raw,
+            color,
+            midi,
+            value: sk.app?.camera?.fov || 48,
+            onChange: (v) => {
+              sk.photoState.fov = v;
+              if (sk._perspCamera) {
+                sk._perspCamera.fov = v;
+                sk._perspCamera.updateProjectionMatrix();
+              }
+            }
+          };
+        }
+
+        if (path === 'blueprint:spread') {
+          return {
+            label: raw.label || '4-View Spread',
+            min: 0, max: 180, step: 2, unit: 'mm',
+            ...raw,
+            color,
+            midi,
+            value: sk.blueprintSpreadMM || 85,
+            onChange: (v) => {
+              sk.blueprintSpreadMM = v;
+              sk.blueprintMode = v < 1 ? 'slice' : 'cage';
+              if (sk._blueprintParsed && sk.blueprintEnabled) {
+                sk._rebuildBlueprintGroup?.();
+                sk._syncLayerManager?.();
+              }
+            }
+          };
+        }
+
+        return { ...raw, color, midi };
+      }
   static getDefaultTruckRackParams() {
     return [
       { target: 'truck:steerAngleDeg',   midi: 'jog',        color: '#00f2fe' },
@@ -659,47 +687,48 @@ class LiveParamRack {
   }
 
   async open(spec = {}) {
-      const isSoftLine = spec.preset === 'softline';
-      this._title = spec.title || (isSoftLine ? '〰 SoftLine 3D + Wobble Rack' : '🎛️ Live 3D Parameter Rack');
-      const rawParams = Array.isArray(spec.params) && spec.params.length > 0
-        ? spec.params
-        : (isSoftLine ? LiveParamRack.getSoftLineRackParams() : LiveParamRack.getDefaultTruckRackParams());
+        const isBall = spec.preset === 'ballsculpt' || (!spec.preset && this.sk._activeCadTool === 'ballsculpt');
+        const isSoftLine = spec.preset === 'softline';
+        this._title = spec.title || (isBall ? '🫧 Ball Sculpt 3D + MIX-101 Rack' : (isSoftLine ? '〰 SoftLine 3D + Wobble Rack' : '🎛️ Live 3D Parameter Rack'));
+        const rawParams = Array.isArray(spec.params) && spec.params.length > 0
+          ? spec.params
+          : (isBall ? LiveParamRack.getBallSculptRackParams() : (isSoftLine ? LiveParamRack.getSoftLineRackParams() : LiveParamRack.getDefaultTruckRackParams()));
 
-      if (this.sk._ensureMidiSculptReady) {
-        await this.sk._ensureMidiSculptReady();
-      }
-      if (spec.openDj) {
-        const djMode = spec.openDj === '3d' ? '3d' : '2d';
-        await this.sk.midiSculpt?.openDjSurface(djMode);
-      }
-
-      this._ensureStyles();
-      this._clearSliders();
-
-      rawParams.forEach((p, idx) => {
-        const resolved = this.resolveParamSpec(p, idx);
-        const slider = new SvgParamSlider({
-          ...resolved,
-          onAssignHold: (sl, holding) => this._handleAssignHold(sl, holding)
-        });
-        this.sliders.push(slider);
-        if (slider.midiControl) {
-          this.midiToSlider.set(slider.midiControl, slider);
+        if (this.sk._ensureMidiSculptReady) {
+          await this.sk._ensureMidiSculptReady();
         }
-      });
+        if (spec.openDj) {
+          const djMode = spec.openDj === '3d' ? '3d' : '2d';
+          await this.sk.midiSculpt?.openDjSurface(djMode);
+        }
 
-      if (this.dialog?.element && this.dialog.element.isConnected) {
-        this.dialog.setTitle?.(this._title);
-        this._renderDialogBody();
-        this.dialog.element.style.display = 'flex';
-        this.dialog.bringToFront?.();
-      } else {
-        this._createDialog();
+        this._ensureStyles();
+        this._clearSliders();
+
+        rawParams.forEach((p, idx) => {
+          const resolved = this.resolveParamSpec(p, idx);
+          const slider = new SvgParamSlider({
+            ...resolved,
+            onAssignHold: (sl, holding) => this._handleAssignHold(sl, holding)
+          });
+          this.sliders.push(slider);
+          if (slider.midiControl) {
+            this.midiToSlider.set(slider.midiControl, slider);
+          }
+        });
+
+        if (this.dialog?.element && this.dialog.element.isConnected) {
+          this.dialog.setTitle?.(this._title);
+          this._renderDialogBody();
+          this.dialog.element.style.display = 'flex';
+          this.dialog.bringToFront?.();
+        } else {
+          this._createDialog();
+        }
+
+        this.syncToDjController();
+        return this;
       }
-
-      this.syncToDjController();
-      return this;
-    }
   _clearSliders() {
     this.sliders = [];
     this.midiToSlider.clear();
@@ -943,6 +972,21 @@ class LiveParamRack {
         { target: 'cam:fov',                  midi: 'lowB',   color: '#a78bfa' }
       ];
     }
+
+  static getBallSculptRackParams() {
+        return [
+          { target: 'ballsculpt:reach',        midi: 'faderA',     color: '#34d399' },
+          { target: 'ballsculpt:bipolar',      midi: 'crossfader', color: '#fb923c' },
+          { target: 'ballsculpt:ballRadiusMM', midi: 'gainA',      color: '#a3e635' },
+          { target: 'ballsculpt:aimYawDeg',    midi: 'hiA',        color: '#38bdf8' },
+          { target: 'ballsculpt:aimPitchDeg',  midi: 'midA',       color: '#60a5fa' },
+          { target: 'ballsculpt:spreadDeg',    midi: 'lowA',       color: '#fbbf24' },
+          { target: 'ballsculpt:standoffMM',   midi: 'gainB',      color: '#f472b6' },
+          { target: 'ballsculpt:rate',         midi: 'hiB',        color: '#fb7185' },
+          { target: 'ballsculpt:blastPower',   midi: 'midB',       color: '#ef4444' },
+          { target: 'sculpt:wobbleAmpDeg',     midi: 'faderB',     color: '#c084fc' }
+        ];
+      }
 }
 
 globalThis.SvgParamSlider = SvgParamSlider;

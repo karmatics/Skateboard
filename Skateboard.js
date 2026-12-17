@@ -10,321 +10,345 @@
 class Skateboard {
 
   constructor() {
-              this.enable3D = true;
+        this.enable3D = true;
 
-              this.env = null;
-              this.meta = null;
-              this.rootElement = null;
-              this.rootGroup = null;
-              this.activeView = 'stage'; // 'stage' | 'docs'
+        this.env = null;
+        this.meta = null;
+        this.rootElement = null;
+        this.rootGroup = null;
+        this.activeView = 'stage'; // 'stage' | 'docs'
 
-              // 3D state — Class-A Analytical Quad-Loft Baseplate + Steerable Hanger Skin!
-              this.app = null;
-              this.assemblyMode = 'truck'; // 'truck' | 'full'
-              this.truckBuilder = new TruckBlockout({
-                flippedForPhoto: true,
-                baseplateStyle: 'parametric',
-                hangerStyle: 'parametric',
-                showHanger: true
-              });
-              this.deckBuilder = new SkateboardDeckBuilder();
-              this._fullBoardBundle = null;
-              this.meshes = [];
-              this.grid = null;
-              this.loadedModel = null;
-              this.envEnabled = true;
-              this.raycastingEnabled = true;
-              this.intersected = null;
+        // 3D state — Intact Class-A Baseplate + Clean Revolved Hanger Armature (120° Ring + Axle Tube + Pivot Pin)
+        this.app = null;
+        this.assemblyMode = 'truck'; // 'truck' | 'full'
+        this.truckBuilder = new TruckBlockout({
+          flippedForPhoto: true,
+          baseplateStyle: 'parametric',
+          hangerStyle: 'armature',
+          showHanger: true
+        });
+        this.deckBuilder = new SkateboardDeckBuilder();
+        this._fullBoardBundle = null;
+        this.meshes = [];
+        this.grid = null;
+        this.loadedModel = null;
+        this.envEnabled = true;
+        this.raycastingEnabled = true;
+        this.intersected = null;
 
-              // 4-View Orthographic Blueprint + Camera Projection state (Expanded with Top View ABOVE!)
-              this.blueprintGroup = null;
-              this._blueprintParsed = null;
-              this._blueprintCalibration = null;
-              this.blueprintEnabled = true;
-              this.blueprintMode = 'cage';
-              this.blueprintSpreadMM = 85;
-              this.isOrthoCamera = false;
-              this._perspCamera = null;
-              this._orthoCamera = null;
+        // 4-View Orthographic Blueprint + Camera Projection state (Expanded with Top View ABOVE!)
+        this.blueprintGroup = null;
+        this._blueprintParsed = null;
+        this._blueprintCalibration = null;
+        this.blueprintEnabled = true;
+        this.blueprintMode = 'cage';
+        this.blueprintSpreadMM = 85;
+        this.isOrthoCamera = false;
+        this._perspCamera = null;
+        this._orthoCamera = null;
 
-              // Shared Lego Layer Manager & Sketch Appearance
-              this.layerManager = null;
-              this._accuDrawPanel = null;
-              this.layerState = {
-                sketchColor: '#00ff88',
-                sketchLineWidth: 3,
-                filletRadiusMM: 0
-              };
-              this.comparisonGroup = null;
+        // Shared Lego Layer Manager & Sketch Appearance
+        this.layerManager = null;
+        this._accuDrawPanel = null;
+        this.layerState = {
+          sketchColor: '#00ff88',
+          sketchLineWidth: 3,
+          filletRadiusMM: 0
+        };
+        this.comparisonGroup = null;
 
-              // Lazy AccuDraw / Manipulator / View / MIDI Sculpt / Live Rack state
-              this._accuDrawSlice = null;
-              this._cadToolsLoaded = false;
-              this._activeCadTool = 'orbit';
-              this._manipulator = null;
-              this._advancedViewLoaded = false;
-              this._flyState = null;
-              this._viewSettings = {
-                oscillationEnabled: false,
-                oscillationRadius: 0.085,
-                oscillationSpeed: 0.42
-              };
-              this._wobbleCleanup = null;
-              this._cursorZoomCleanup = null;
-              this.midiSculpt = null;
-              this.paramRack = null;
-              this._renderMidiSculptControls = null;
+        // Lazy AccuDraw / Manipulator / View / MIDI Sculpt / Live Rack / Ball Sculpt state
+        this._accuDrawSlice = null;
+        this._cadToolsLoaded = false;
+        this._activeCadTool = 'orbit';
+        this._manipulator = null;
+        this._advancedViewLoaded = false;
+        this._flyState = null;
+        this._viewSettings = {
+          oscillationEnabled: false,
+          oscillationRadius: 0.085,
+          oscillationSpeed: 0.42
+        };
+        this._wobbleCleanup = null;
+        this._cursorZoomCleanup = null;
+        this.midiSculpt = null;
+        this.paramRack = null;
+        this.ballSculpt = null;
+        this._renderMidiSculptControls = null;
 
-              // Reference Photo state
-              this.photoState = {
-                dataUrl: null,
-                fileName: '',
-                visible: true,
-                layer: 'behind',
-                fit: 'contain',
-                opacity: 1.0,
-                scale: 1.0,
-                offsetX: 0,
-                offsetY: 0,
-                rotation: 0,
-                fov: 48
-              };
-              this._photoOverlayEl = null;
-              this._photoImgEl = null;
-              this._dropBannerEl = null;
-              this._hudEl = null;
-              this._uiHidden = false;
-              this._sliderBindings = {};
+        // Reference Photo state
+        this.photoState = {
+          dataUrl: null,
+          fileName: '',
+          visible: true,
+          layer: 'behind',
+          fit: 'contain',
+          opacity: 1.0,
+          scale: 1.0,
+          offsetX: 0,
+          offsetY: 0,
+          rotation: 0,
+          fov: 48
+        };
+        this._photoOverlayEl = null;
+        this._photoImgEl = null;
+        this._dropBannerEl = null;
+        this._hudEl = null;
+        this._uiHidden = false;
+        this._sliderBindings = {};
 
-              // UI & Docs state
-              this.controlsDialog = null;
-              this.extraDialogs = [];
-              this.reader = null;
-              this.sidePanel = null;
-              this.aardvark = null;
-              this._cleanupFns = [];
-            }
+        // UI & Docs state
+        this.controlsDialog = null;
+        this.extraDialogs = [];
+        this.reader = null;
+        this.sidePanel = null;
+        this.aardvark = null;
+        this._cleanupFns = [];
+      }
 
   async run(env) {
-          if (this.rootElement) this.destroy();
-          if (!env || !env.container) {
-            throw new Error('[Skateboard] run() requires an env object with a valid container.');
+        if (this.rootElement) this.destroy();
+        if (!env || !env.container) {
+          throw new Error('[Skateboard] run() requires an env object with a valid container.');
+        }
+
+        if (typeof DomBasics !== 'undefined' && typeof DomBasics.run === 'function') {
+          DomBasics.run();
+        }
+
+        this.env = env;
+        this.meta = env.meta || { name: 'Skateboard' };
+        globalThis._starterTemplateMeta = this.meta;
+
+        const appTitle = this.meta.title || this.meta.name || 'Skateboard';
+        if (typeof document !== 'undefined') {
+          document.title = appTitle;
+        }
+
+        applyCss(`
+          .sk-ctrl-group { display: flex; flex-direction: column; gap: 7px; font-size: 12px; color: #c9d1d9; }
+          .sk-section {
+            display: flex; flex-direction: column; gap: 6px;
+            padding: 8px; border-radius: 8px;
+            background: rgba(13, 17, 23, 0.62); border: 1px solid #21262d;
           }
-
-          if (typeof DomBasics !== 'undefined' && typeof DomBasics.run === 'function') {
-            DomBasics.run();
+          .sk-section-title {
+            font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+            color: #00f2fe; display: flex; align-items: center; justify-content: space-between;
           }
-
-          this.env = env;
-          this.meta = env.meta || { name: 'Skateboard' };
-          globalThis._starterTemplateMeta = this.meta;
-
-          const appTitle = this.meta.title || this.meta.name || 'Skateboard';
-          if (typeof document !== 'undefined') {
-            document.title = appTitle;
+          .sk-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+          .sk-grid-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+          .sk-slider-row { display: flex; flex-direction: column; gap: 1px; }
+          .sk-slider-hdr { display: flex; justify-content: space-between; font-size: 11px; color: #8b949e; }
+          .sk-slider-val { font-family: ui-monospace, monospace; color: #f0f6fc; font-size: 11px; }
+          .sk-range { width: 100%; accent-color: #00f2fe; cursor: pointer; height: 14px; }
+          .sk-select {
+            flex: 1; padding: 4px 6px; border-radius: 6px; border: 1px solid #30363d;
+            background: #161b22; color: #f0f6fc; font-size: 10.5px; font-weight: 600; cursor: pointer;
           }
+          .sk-btn-sm {
+            padding: 5px 6px; border-radius: 6px; border: 1px solid #30363d;
+            background: #21262d; color: #f0f6fc; font-weight: 600; font-size: 10.5px; cursor: pointer;
+            flex: 1; text-align: center; white-space: nowrap;
+          }
+          .sk-btn-sm:hover { background: #2d333b; border-color: #00f2fe; }
+          .sk-btn-sm.active { background: #0d2818; border-color: #3fb950; color: #7ee787; }
+          .sk-btn-sm.primary { background: #1f6feb; border-color: #58a6ff; color: #ffffff; }
+          .sk-btn-sm.primary:hover { background: #388bfd; }
+          .sk-btn-sm.danger { border-color: #6e2b2b; color: #ff7b72; }
+          .sk-chk-row { display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; user-select: none; color: #c9d1d9; }
+          .sk-chk-row input { accent-color: #00f2fe; cursor: pointer; }
+          .sk-swatch {
+            width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid rgba(255,255,255,0.25);
+            cursor: pointer; transition: transform 0.1s;
+          }
+          .sk-swatch.active { border-color: #ffffff; transform: scale(1.14); box-shadow: 0 0 8px rgba(0,242,254,0.6); }
+          .sk-drop-zone {
+            border: 1.5px dashed #30363d; border-radius: 8px; padding: 8px; text-align: center;
+            font-size: 11px; color: #8b949e; background: rgba(13, 17, 23, 0.72);
+            cursor: pointer; transition: all 0.15s ease;
+          }
+          .sk-drop-zone:hover, .sk-drop-zone.dragover {
+            border-color: #00f2fe; background: rgba(0, 242, 254, 0.12); color: #00f2fe;
+          }
+          .sk-status { font-family: ui-monospace, monospace; font-size: 10.5px; color: #7ee787; min-height: 1.2em; word-break: break-word; }
+          .sk-hint { font-family: ui-monospace, monospace; font-size: 9.5px; color: #8b949e; line-height: 1.35; }
+          .st-stage-3d { z-index: 4; background: transparent !important; outline: none; }
+          .st-stage-3d canvas { background: transparent !important; outline: none; }
+          .sk-photo-overlay {
+            position: absolute; inset: 0; pointer-events: none; z-index: 2;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+          }
+          .sk-photo-overlay.layer-over { z-index: 8; }
+          .sk-photo-overlay img {
+            width: 100%; height: 100%; object-fit: contain;
+            transform-origin: center center; user-select: none; pointer-events: none;
+            will-change: transform, opacity;
+          }
+          .sk-photo-overlay.fit-cover img { object-fit: cover; }
+          .sk-stage-drop-banner {
+            position: absolute; inset: 14px; z-index: 30; pointer-events: none;
+            border: 2.5px dashed #00f2fe; border-radius: 14px;
+            background: rgba(0, 242, 254, 0.10);
+            display: none; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 700; color: #00f2fe; text-shadow: 0 2px 8px #000;
+          }
+          .sk-stage-drop-banner.show { display: flex; }
+          .sk-hud {
+            position: absolute; right: 12px; bottom: 10px; z-index: 12; pointer-events: none;
+            padding: 6px 9px; border-radius: 6px; background: rgba(13, 17, 23, 0.80);
+            border: 1px solid rgba(48, 54, 61, 0.9); font-family: ui-monospace, monospace;
+            font-size: 10.5px; color: #8b949e; line-height: 1.4; text-align: right;
+          }
+          .sk-hud strong { color: #00f2fe; }
+          details.sk-details summary {
+            cursor: pointer; font-size: 11px; font-weight: 700; color: #58a6ff;
+            user-select: none; list-style: none; padding: 2px 0;
+          }
+          details.sk-details summary::-webkit-details-marker { display: none; }
+          details.sk-details[open] summary { margin-bottom: 6px; }
+        `, 'skateboard-studio-styles');
 
-          applyCss(`
-            .sk-ctrl-group { display: flex; flex-direction: column; gap: 7px; font-size: 12px; color: #c9d1d9; }
-            .sk-section {
-              display: flex; flex-direction: column; gap: 6px;
-              padding: 8px; border-radius: 8px;
-              background: rgba(13, 17, 23, 0.62); border: 1px solid #21262d;
-            }
-            .sk-section-title {
-              font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-              color: #00f2fe; display: flex; align-items: center; justify-content: space-between;
-            }
-            .sk-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-            .sk-grid-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-            .sk-slider-row { display: flex; flex-direction: column; gap: 1px; }
-            .sk-slider-hdr { display: flex; justify-content: space-between; font-size: 11px; color: #8b949e; }
-            .sk-slider-val { font-family: ui-monospace, monospace; color: #f0f6fc; font-size: 11px; }
-            .sk-range { width: 100%; accent-color: #00f2fe; cursor: pointer; height: 14px; }
-            .sk-select {
-              flex: 1; padding: 4px 6px; border-radius: 6px; border: 1px solid #30363d;
-              background: #161b22; color: #f0f6fc; font-size: 10.5px; font-weight: 600; cursor: pointer;
-            }
-            .sk-btn-sm {
-              padding: 5px 6px; border-radius: 6px; border: 1px solid #30363d;
-              background: #21262d; color: #f0f6fc; font-weight: 600; font-size: 10.5px; cursor: pointer;
-              flex: 1; text-align: center; white-space: nowrap;
-            }
-            .sk-btn-sm:hover { background: #2d333b; border-color: #00f2fe; }
-            .sk-btn-sm.active { background: #0d2818; border-color: #3fb950; color: #7ee787; }
-            .sk-btn-sm.primary { background: #1f6feb; border-color: #58a6ff; color: #ffffff; }
-            .sk-btn-sm.primary:hover { background: #388bfd; }
-            .sk-btn-sm.danger { border-color: #6e2b2b; color: #ff7b72; }
-            .sk-chk-row { display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; user-select: none; color: #c9d1d9; }
-            .sk-chk-row input { accent-color: #00f2fe; cursor: pointer; }
-            .sk-swatch {
-              width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid rgba(255,255,255,0.25);
-              cursor: pointer; transition: transform 0.1s;
-            }
-            .sk-swatch.active { border-color: #ffffff; transform: scale(1.14); box-shadow: 0 0 8px rgba(0,242,254,0.6); }
-            .sk-drop-zone {
-              border: 1.5px dashed #30363d; border-radius: 8px; padding: 8px; text-align: center;
-              font-size: 11px; color: #8b949e; background: rgba(13, 17, 23, 0.72);
-              cursor: pointer; transition: all 0.15s ease;
-            }
-            .sk-drop-zone:hover, .sk-drop-zone.dragover {
-              border-color: #00f2fe; background: rgba(0, 242, 254, 0.12); color: #00f2fe;
-            }
-            .sk-status { font-family: ui-monospace, monospace; font-size: 10.5px; color: #7ee787; min-height: 1.2em; word-break: break-word; }
-            .sk-hint { font-family: ui-monospace, monospace; font-size: 9.5px; color: #8b949e; line-height: 1.35; }
-            .st-stage-3d { z-index: 4; background: transparent !important; outline: none; }
-            .st-stage-3d canvas { background: transparent !important; outline: none; }
-            .sk-photo-overlay {
-              position: absolute; inset: 0; pointer-events: none; z-index: 2;
-              display: flex; align-items: center; justify-content: center; overflow: hidden;
-            }
-            .sk-photo-overlay.layer-over { z-index: 8; }
-            .sk-photo-overlay img {
-              width: 100%; height: 100%; object-fit: contain;
-              transform-origin: center center; user-select: none; pointer-events: none;
-              will-change: transform, opacity;
-            }
-            .sk-photo-overlay.fit-cover img { object-fit: cover; }
-            .sk-stage-drop-banner {
-              position: absolute; inset: 14px; z-index: 30; pointer-events: none;
-              border: 2.5px dashed #00f2fe; border-radius: 14px;
-              background: rgba(0, 242, 254, 0.10);
-              display: none; align-items: center; justify-content: center;
-              font-size: 16px; font-weight: 700; color: #00f2fe; text-shadow: 0 2px 8px #000;
-            }
-            .sk-stage-drop-banner.show { display: flex; }
-            .sk-hud {
-              position: absolute; right: 12px; bottom: 10px; z-index: 12; pointer-events: none;
-              padding: 6px 9px; border-radius: 6px; background: rgba(13, 17, 23, 0.80);
-              border: 1px solid rgba(48, 54, 61, 0.9); font-family: ui-monospace, monospace;
-              font-size: 10.5px; color: #8b949e; line-height: 1.4; text-align: right;
-            }
-            .sk-hud strong { color: #00f2fe; }
-            details.sk-details summary {
-              cursor: pointer; font-size: 11px; font-weight: 700; color: #58a6ff;
-              user-select: none; list-style: none; padding: 2px 0;
-            }
-            details.sk-details summary::-webkit-details-marker { display: none; }
-            details.sk-details[open] summary { margin-bottom: 6px; }
-          `, 'skateboard-studio-styles');
+        const parent = env.container;
+        parent.innerHTML = '';
 
-          const parent = env.container;
-          parent.innerHTML = '';
+        this._brandBadge = makeElement('span', { className: 'st-brand-badge' }, 'Ruckus Baseplate CAD');
 
-          this._brandBadge = makeElement('span', { className: 'st-brand-badge' }, 'Ruckus Baseplate CAD');
+        this._stageBtn = makeElement('button', {
+          className: 'st-btn active',
+          onclick: () => this.switchView('stage')
+        }, '🛹 Stage');
 
-          this._stageBtn = makeElement('button', {
-            className: 'st-btn active',
-            onclick: () => this.switchView('stage')
-          }, '🛹 Stage');
-
-          this._djBtn = makeElement('button', {
-            className: 'st-btn',
-            title: 'Open DJ-Tech MIX-101 2D SVG MIDI overlay (with Pop-Up 3D toggle)',
-            onclick: async () => {
-              if (this.activeView !== 'stage') await this.switchView('stage');
+        this._ballSculptBtn = makeElement('button', {
+          className: 'st-btn',
+          title: 'Toggle 3D Ball Sculptor (AccuDraw Cursor + Reach/Root/Commit + 22-Control MIDI Halo, Hotkey: C+4)',
+          onclick: async () => {
+            if (this.activeView !== 'stage') await this.switchView('stage');
+            const next = this._activeCadTool === 'ballsculpt' ? 'softline' : 'ballsculpt';
+            await this._selectCadTool(next);
+            if (next === 'ballsculpt') {
               await this._ensureMidiSculptReady();
-              await this.midiSculpt.toggleDjSurface();
-              this._djBtn.classList.toggle('active', Boolean(this.midiSculpt?.djActive));
-            }
-          }, '🎛️ DJ MIDI');
-
-          this._rackBtn = makeElement('button', {
-            className: 'st-btn',
-            title: 'Open 10-Slider Color-Coded SVG Parameter Rack + MIDI Sync',
-            onclick: async () => {
-              if (this.activeView !== 'stage') await this.switchView('stage');
-              if (this.paramRack?.dialog?.element?.isConnected) {
-                const hidden = this.paramRack.dialog.element.style.display === 'none';
-                this.paramRack.dialog.element.style.display = hidden ? 'flex' : 'none';
-                if (hidden) this.paramRack.dialog.bringToFront?.();
-                this._rackBtn.classList.toggle('active', hidden);
-              } else {
-                await this.openParamRack({ openDj: '2d' });
-                this._rackBtn.classList.add('active');
+              if (!this.midiSculpt?.djActive) {
+                await this.midiSculpt?.openDjSurface('2d');
               }
             }
-          }, '🎚️ Rack');
-
-          this._captureBtn = makeElement('button', {
-            className: 'st-btn',
-            title: 'Export composite PNG of Reference Photo + 3D Truck + Sketch Layer',
-            onclick: () => this.captureAlignmentPng()
-          }, '📸 Snapshot');
-
-          this._controlsBtn = makeElement('button', {
-            className: 'st-btn active',
-            onclick: () => this.toggleControlsDialog()
-          }, '🎛️ Controls');
-
-          this._docsBtn = makeElement('button', {
-            className: 'st-btn',
-            onclick: () => this.switchView('docs')
-          }, '📖 Docs');
-
-          const topBar = makeElement('div', { className: 'st-topbar' }, [
-            makeElement('div', { className: 'st-brand' }, [
-              makeElement('span', {}, appTitle),
-              this._brandBadge
-            ]),
-            makeElement('div', { className: 'st-nav' }, [
-              this._stageBtn,
-              this._djBtn,
-              this._rackBtn,
-              this._captureBtn,
-              this._controlsBtn,
-              this._docsBtn
-            ])
-          ]);
-
-          this._stage3dEl = makeElement('div', { className: 'st-stage-3d', tabIndex: 0 });
-          this._photoImgEl = makeElement('img', { alt: 'Reference truck photo', style: { display: 'none' } });
-          this._photoOverlayEl = makeElement('div', { className: 'sk-photo-overlay' }, [this._photoImgEl]);
-          this._dropBannerEl = makeElement('div', { className: 'sk-stage-drop-banner' }, '📷 Drop truck photo here');
-          this._hudEl = makeElement('div', { className: 'sk-hud' }, 'Loading 3D + Baseplate CAD...');
-          this._stage2dEl = makeElement('div', { className: 'st-stage-2d' });
-          this._stageDocsEl = makeElement('div', { className: 'st-stage-docs' });
-
-          this._stageWrap = makeElement('div', { className: 'st-stage-wrap' }, [
-            this._photoOverlayEl,
-            this._stage3dEl,
-            this._dropBannerEl,
-            this._hudEl,
-            this._stage2dEl,
-            this._stageDocsEl
-          ]);
-
-          this.rootElement = makeElement('div', { className: 'st-shell' }, [topBar, this._stageWrap]);
-          parent.appendChild(this.rootElement);
-
-          this._installStageDropAndPaste();
-          await this._init3D();
-
-          if (!env.hideUi) {
-            this._openControlsDialog();
-          }
-
-          // Lazy-boot AccuDraw + Advanced View + Expanded 4-View Blueprint + MidiSculpt3D right after first frame
-          Promise.all([
-            this._ensureAccuDrawLoaded(),
-            this._ensureAdvancedViewLoaded()
-          ]).then(async () => {
-            if (this.blueprintEnabled && !this._blueprintParsed && typeof this._loadBlueprintIfNeeded === 'function') {
-              await this._loadBlueprintIfNeeded();
-            }
-            await this._ensureMidiSculptReady();
-            if (this._renderCadControls) this._renderCadControls();
-            if (this._renderAdvViewControls) this._renderAdvViewControls();
+            this._ballSculptBtn.classList.toggle('active', this._activeCadTool === 'ballsculpt');
             if (this._renderMidiSculptControls) this._renderMidiSculptControls();
-            this._setStatus('Baseplate & Hanger CAD + 4-View SVG + 🎚️ SVG Rack & DJ MIDI ready!');
-          }).catch((err) => {
-            console.warn('[Skateboard] Background lazy tools warning:', err);
-          });
+          }
+        }, '🫧 Ball Sculpt');
 
-          globalThis._activeStarterTemplate = this;
-          globalThis._activeSkateboard = this;
-          return this;
+        this._djBtn = makeElement('button', {
+          className: 'st-btn',
+          title: 'Open DJ-Tech MIX-101 2D SVG MIDI overlay (with Orbiting Dashed-Bezier Halo & 3D Pop-Up)',
+          onclick: async () => {
+            if (this.activeView !== 'stage') await this.switchView('stage');
+            await this._ensureMidiSculptReady();
+            await this.midiSculpt.toggleDjSurface();
+            this._djBtn.classList.toggle('active', Boolean(this.midiSculpt?.djActive));
+          }
+        }, '🎛️ DJ MIDI');
+
+        this._rackBtn = makeElement('button', {
+          className: 'st-btn',
+          title: 'Open Color-Coded SVG Parameter Rack + MIDI Sync',
+          onclick: async () => {
+            if (this.activeView !== 'stage') await this.switchView('stage');
+            if (this.paramRack?.dialog?.element?.isConnected) {
+              const hidden = this.paramRack.dialog.element.style.display === 'none';
+              this.paramRack.dialog.element.style.display = hidden ? 'flex' : 'none';
+              if (hidden) this.paramRack.dialog.bringToFront?.();
+              this._rackBtn.classList.toggle('active', hidden);
+            } else {
+              const preset = this._activeCadTool === 'ballsculpt' ? 'ballsculpt' : 'softline';
+              await this.openParamRack({ preset, openDj: '2d' });
+              this._rackBtn.classList.add('active');
+            }
+          }
+        }, '🎚️ Rack');
+
+        this._captureBtn = makeElement('button', {
+          className: 'st-btn',
+          title: 'Export composite PNG of Reference Photo + 3D Truck + Sketch Layer',
+          onclick: () => this.captureAlignmentPng()
+        }, '📸 Snapshot');
+
+        this._controlsBtn = makeElement('button', {
+          className: 'st-btn active',
+          onclick: () => this.toggleControlsDialog()
+        }, '🎛️ Controls');
+
+        this._docsBtn = makeElement('button', {
+          className: 'st-btn',
+          onclick: () => this.switchView('docs')
+        }, '📖 Docs');
+
+        const topBar = makeElement('div', { className: 'st-topbar' }, [
+          makeElement('div', { className: 'st-brand' }, [
+            makeElement('span', {}, appTitle),
+            this._brandBadge
+          ]),
+          makeElement('div', { className: 'st-nav' }, [
+            this._stageBtn,
+            this._ballSculptBtn,
+            this._djBtn,
+            this._rackBtn,
+            this._captureBtn,
+            this._controlsBtn,
+            this._docsBtn
+          ])
+        ]);
+
+        this._stage3dEl = makeElement('div', { className: 'st-stage-3d', tabIndex: 0 });
+        this._photoImgEl = makeElement('img', { alt: 'Reference truck photo', style: { display: 'none' } });
+        this._photoOverlayEl = makeElement('div', { className: 'sk-photo-overlay' }, [this._photoImgEl]);
+        this._dropBannerEl = makeElement('div', { className: 'sk-stage-drop-banner' }, '📷 Drop truck photo here');
+        this._hudEl = makeElement('div', { className: 'sk-hud' }, 'Loading 3D + Baseplate CAD...');
+        this._stage2dEl = makeElement('div', { className: 'st-stage-2d' });
+        this._stageDocsEl = makeElement('div', { className: 'st-stage-docs' });
+
+        this._stageWrap = makeElement('div', { className: 'st-stage-wrap' }, [
+          this._photoOverlayEl,
+          this._stage3dEl,
+          this._dropBannerEl,
+          this._hudEl,
+          this._stage2dEl,
+          this._stageDocsEl
+        ]);
+
+        this.rootElement = makeElement('div', { className: 'st-shell' }, [topBar, this._stageWrap]);
+        parent.appendChild(this.rootElement);
+
+        this._installStageDropAndPaste();
+        await this._init3D();
+
+        if (!env.hideUi) {
+          this._openControlsDialog();
         }
+
+        Promise.all([
+          this._ensureAccuDrawLoaded(),
+          this._ensureAdvancedViewLoaded()
+        ]).then(async () => {
+          if (this.blueprintEnabled && !this._blueprintParsed && typeof this._loadBlueprintIfNeeded === 'function') {
+            await this._loadBlueprintIfNeeded();
+          }
+          await this._ensureMidiSculptReady();
+          await this._selectCadTool('ballsculpt');
+          this._accuDrawSlice?.setPlane?.('top');
+          this._accuDrawSlice?.setOrigin?.([0, 0.036, 0.004]);
+          if (this._ballSculptBtn) this._ballSculptBtn.classList.add('active');
+          if (this._renderCadControls) this._renderCadControls();
+          if (this._renderAdvViewControls) this._renderAdvViewControls();
+          if (this._renderMidiSculptControls) this._renderMidiSculptControls();
+          this._setStatus('🫧 Ball Sculpt 3D active! Hold LMB to spray onto truck • Click 🎛️ DJ MIDI for 22-control Bezier Halo!');
+        }).catch((err) => {
+          console.warn('[Skateboard] Background lazy tools warning:', err);
+        });
+
+        globalThis._activeStarterTemplate = this;
+        globalThis._activeSkateboard = this;
+        return this;
+      }
   _installStageDropAndPaste() {
       const wrap = this._stageWrap;
       let dragCounter = 0;
@@ -638,7 +662,7 @@ class Skateboard {
           this._perspCamera = this.app.camera;
         }
         if (this.app.controls) {
-          this.app.controls.target.set(0, 0.06, 0);
+          this.app.controls.target.set(0, 0.028, 0);
           this.app.controls.minDistance = 0.04;
           this.app.controls.maxDistance = 3.0;
           this.app.controls.enableDamping = true;
@@ -655,11 +679,18 @@ class Skateboard {
         this.comparisonGroup.name = 'SkateboardComparisonOverlay';
         this.app.scene.add(this.comparisonGroup);
 
+        if (typeof globalThis.BallSculpt3D !== 'undefined') {
+          this.ballSculpt = new globalThis.BallSculpt3D(this);
+        }
+
         this._rebuildTruck();
         this.setCameraPreset(this.assemblyMode === 'full' ? 'iso' : 'front-truck');
         this._setupRaycasting();
 
-        // Clean live-control API + RUN: CLIENT DSL for instant 10-slider MIDI racks & 3D control
+        if (typeof globalThis.ElementContextMenu !== 'undefined') {
+          this.elementContextMenu = new globalThis.ElementContextMenu(this);
+        }
+
         this.api = {
           getSummary: () => ({
             assemblyMode: this.assemblyMode,
@@ -668,6 +699,7 @@ class Skateboard {
             blueprint: { enabled: this.blueprintEnabled, mode: this.blueprintMode, spreadMM: this.blueprintSpreadMM },
             truckParams: this.truckBuilder.getGeometrySummary(),
             deckParams: { ...this.deckBuilder.params },
+            ballSculpt: this.ballSculpt ? this.ballSculpt.getStats() : null,
             midiSculpt: this.midiSculpt ? {
               djActive: this.midiSculpt.djActive,
               djViewMode: this.midiSculpt.djViewMode,
@@ -683,7 +715,11 @@ class Skateboard {
             partsCount: this.layerManager ? this.layerManager.getParts().length : 0,
             sketchCount: (this._accuDrawSlice?.adapter?.cadElements || []).filter(e => !e.isTemporary).length
           }),
-          setSteerAngle: (deg) => this.truckBuilder.setSteerAngle(deg),
+          setSteerAngle: (deg) => {
+            const res = this.truckBuilder.setSteerAngle(deg);
+            this.ballSculpt?.markArmatureDirty?.();
+            return res;
+          },
           setAssemblyMode: (mode) => {
             this.assemblyMode = mode === 'truck' ? 'truck' : 'full';
             this._rebuildTruck();
@@ -725,6 +761,8 @@ class Skateboard {
           setFeedbackMode: (m) => this.midiSculpt?.setFeedbackMode(m),
           setDepthMode: (m) => this.midiSculpt?.setDepthMode(m),
           saveOfficialCurves: () => this.midiSculpt?.saveOfficialCurves(),
+          exportBallSculpt: () => this.ballSculpt?.exportJsonPayload?.(),
+          exportElementNotes: () => this.elementContextMenu?.exportNotesJson?.(),
           exportSketch: () => this.exportSketchPayload(),
           importSketch: (json, asOverlay = false) => this._loadSketchOrOverlayJson(json, asOverlay),
           extractCrossSection: (offsetInches = 6) => this.extractMidlineCrossSection(offsetInches)
@@ -736,6 +774,7 @@ class Skateboard {
           openDj: (mode = '2d') => this.api.openDj(mode)
         };
       }
+
   _rebuildTruck() {
         if (!this.app?.THREE || !this.app?.scene) return;
         if (this.rootGroup) {
@@ -758,6 +797,8 @@ class Skateboard {
           this._rebuildBlueprintGroup();
         }
         this._syncLayerManager();
+        this.elementContextMenu?.applyAllToScene?.();
+        this.ballSculpt?.markArmatureDirty?.();
       }
   _applyLayerAppearance() {
       if (this.layerManager) {
@@ -782,117 +823,122 @@ class Skateboard {
     }
 
   setCameraPreset(preset) {
-          if (!this.app?.camera || !this.app?.controls) return;
-          const p = this.truckBuilder.params;
-          const isFlipped = p.flippedForPhoto;
-          const isFull = this.assemblyMode === 'full';
-          const totalH = (p.axleHeight + p.wheelDiameter * 0.5) * 0.001;
-          const cy = isFlipped ? 0.038 : (isFull ? totalH * 0.55 : 0.044);
-          const frontZ = isFull ? (this._fullBoardBundle?.truckCenterZ || 204.79) * 0.001 : 0.002;
-          const spreadM = this.blueprintEnabled ? (this.blueprintSpreadMM || 0) * 0.001 : 0;
-          const t = this.app.controls.target;
-          const c = this.app.camera.position;
+      if (!this.app?.camera || !this.app?.controls) return;
+      this.app.controls._unwrapWobble?.();
+      const p = this.truckBuilder.params;
+      const isFlipped = p.flippedForPhoto;
+      const isFull = this.assemblyMode === 'full';
+      const totalH = (p.axleHeight + p.wheelDiameter * 0.5) * 0.001;
+      const cy = isFlipped ? 0.028 : (isFull ? totalH * 0.55 : 0.044);
+      const frontZ = isFull ? (this._fullBoardBundle?.truckCenterZ || 204.79) * 0.001 : 0.0;
+      const spreadM = this.blueprintEnabled ? (this.blueprintSpreadMM || 0) * 0.001 : 0;
+      const t = this.app.controls.target;
+      const c = this.app.camera.position;
 
-          if (preset === 'front-truck') {
-            t.set(0, cy, frontZ);
-            const d = 0.22 + spreadM * 0.8;
-            c.set(d, cy + d * 0.5, frontZ + d * 0.85);
-          } else if (preset === 'photo-angle') {
-            t.set(0, cy, frontZ);
-            c.set(0.18, cy + 0.085, frontZ - 0.17);
-          } else if (preset === 'top') {
-            t.set(0, cy, isFull && !this.blueprintEnabled ? 0 : frontZ);
-            c.set(0, cy + (isFull && !this.blueprintEnabled ? 0.88 : (0.36 + spreadM)), t.z + 0.0005);
-          } else if (preset === 'side') {
-            t.set(0, cy, isFull && !this.blueprintEnabled ? 0 : frontZ);
-            const sideDist = (isFull && !this.blueprintEnabled) ? 0.82 : (0.38 + spreadM * 1.15);
-            c.set(sideDist, cy, t.z);
-          } else if (preset === 'back') {
-            t.set(0, cy, frontZ);
-            c.set(0, cy, frontZ - (0.38 + spreadM * 1.15));
-          } else if (preset === 'front') {
-            t.set(0, cy, frontZ);
-            c.set(0, cy, frontZ + (0.38 + spreadM * 1.15));
-          } else {
-            t.set(0, cy, isFull ? 0 : 0.002);
-            const span = (isFull ? 0.48 : 0.24) + spreadM * 0.7;
-            c.set(span, cy + span * 0.62, span * 1.15);
-          }
-          this.app.controls.update();
+      if (preset === 'front-truck') {
+        // Hero 3/4 view looking cleanly at Kingpin + 120° Ring + Baseplate + Axle Tube
+        t.set(0, cy, frontZ);
+        c.set(0.145, cy + 0.068, frontZ - 0.165);
+      } else if (preset === 'photo-angle') {
+        t.set(0, cy, frontZ);
+        c.set(0.18, cy + 0.085, frontZ - 0.17);
+      } else if (preset === 'top') {
+        t.set(0, cy, isFull && !this.blueprintEnabled ? 0 : frontZ);
+        c.set(0, cy + (isFull && !this.blueprintEnabled ? 0.88 : (0.36 + spreadM)), t.z + 0.0005);
+      } else if (preset === 'side') {
+        t.set(0, cy, isFull && !this.blueprintEnabled ? 0 : frontZ);
+        const sideDist = (isFull && !this.blueprintEnabled) ? 0.82 : (0.38 + spreadM * 1.15);
+        c.set(sideDist, cy, t.z);
+      } else if (preset === 'back') {
+        t.set(0, cy, frontZ);
+        c.set(0, cy, frontZ - (0.38 + spreadM * 1.15));
+      } else if (preset === 'front') {
+        t.set(0, cy, frontZ);
+        c.set(0, cy, frontZ + (0.38 + spreadM * 1.15));
+      } else {
+        t.set(0, cy, isFull ? 0 : 0.0);
+        const span = (isFull ? 0.48 : 0.22) + spreadM * 0.55;
+        c.set(span, cy + span * 0.52, -span * 1.05);
+      }
+      this.app.controls.update();
 
-          if (this.isOrthoCamera && this._orthoCamera && this._stage3dEl) {
-            const halfH = isFull && !this.blueprintEnabled && (preset === 'iso' || preset === 'top' || preset === 'side')
-              ? 0.46
-              : Math.max(0.085, 0.12 + spreadM * 0.25);
-            const aspect = (this._stage3dEl.clientWidth || 800) / Math.max(1, this._stage3dEl.clientHeight || 600);
-            this._orthoCamera.left = -halfH * aspect;
-            this._orthoCamera.right = halfH * aspect;
-            this._orthoCamera.top = halfH;
-            this._orthoCamera.bottom = -halfH;
-            this._orthoCamera.zoom = 1;
-            this._orthoCamera.updateProjectionMatrix();
-          }
+      if (this.isOrthoCamera && this._orthoCamera && this._stage3dEl) {
+        const halfH = isFull && !this.blueprintEnabled && (preset === 'iso' || preset === 'top' || preset === 'side')
+          ? 0.46
+          : Math.max(0.085, 0.12 + spreadM * 0.25);
+        const aspect = (this._stage3dEl.clientWidth || 800) / Math.max(1, this._stage3dEl.clientHeight || 600);
+        this._orthoCamera.left = -halfH * aspect;
+        this._orthoCamera.right = halfH * aspect;
+        this._orthoCamera.top = halfH;
+        this._orthoCamera.bottom = -halfH;
+        this._orthoCamera.zoom = 1;
+        this._orthoCamera.updateProjectionMatrix();
+      }
 
-          this._accuDrawSlice?.adapter?.refreshMousePosition?.();
-          this._setStatus(`Camera preset: ${preset}${this.isOrthoCamera ? ' [ORTHO]' : ''}`);
-        }
+      this._accuDrawSlice?.adapter?.refreshMousePosition?.();
+      this._setStatus(`Camera preset: ${preset}${this.isOrthoCamera ? ' [ORTHO]' : ''}`);
+    }
 
   _setupRaycasting() {
-        if (!this.app || !this.app.raycaster) return;
-        const THREE = this.app.THREE;
-        this.pointer = new THREE.Vector2(-9, -9);
+          if (!this.app || !this.app.raycaster) return;
+          const THREE = this.app.THREE;
+          this.pointer = new THREE.Vector2(-9, -9);
 
-        const onPointerMove = (event) => {
-          if (this._accuDrawSlice?.adapter) {
-            this._accuDrawSlice.adapter._lastMousePosition = { clientX: event.clientX, clientY: event.clientY };
-          }
-          if (!this.raycastingEnabled || !this.app?.renderer) return;
-          const rect = this.app.renderer.domElement.getBoundingClientRect();
-          this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-          this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-        };
+          const onPointerMove = (event) => {
+            if (this._accuDrawSlice?.adapter) {
+              this._accuDrawSlice.adapter._lastMousePosition = { clientX: event.clientX, clientY: event.clientY };
+            }
+            if (!this.raycastingEnabled || !this.app?.renderer) return;
+            const rect = this.app.renderer.domElement.getBoundingClientRect();
+            this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+          };
 
-        const domEl = this.app.renderer.domElement;
-        domEl.addEventListener('pointermove', onPointerMove);
-        this._cleanupFns.push(() => domEl.removeEventListener('pointermove', onPointerMove));
+          const domEl = this.app.renderer.domElement;
+          domEl.addEventListener('pointermove', onPointerMove);
+          this._cleanupFns.push(() => domEl.removeEventListener('pointermove', onPointerMove));
 
-        let lastFrameMs = performance.now();
-        this.app.onUpdateCallback = () => {
-          const nowMs = performance.now();
-          const dtMs = Math.min(80, Math.max(1, nowMs - lastFrameMs));
-          lastFrameMs = nowMs;
+          let lastFrameMs = performance.now();
+          this.app.onUpdateCallback = () => {
+            const nowMs = performance.now();
+            const dtMs = Math.min(80, Math.max(1, nowMs - lastFrameMs));
+            lastFrameMs = nowMs;
 
-          if (this._plasmaShowreel?.active) {
-            this._plasmaShowreel.step(dtMs / 1000);
-          }
+            if (this._plasmaShowreel?.active) {
+              this._plasmaShowreel.step(dtMs / 1000);
+            }
 
-          if (this._flyState && typeof globalThis.CameraViewTools !== 'undefined') {
-            const dtStep = this._flyState.duration > 10 ? dtMs : dtMs / 1000;
-            const stillFlying = globalThis.CameraViewTools.stepCameraFly(
-              this.app.THREE,
-              this.app.camera,
-              this.app.controls,
-              this._flyState,
-              dtStep
-            );
-            if (!stillFlying) this._flyState = null;
-          }
+            if (this.ballSculpt) {
+              this.ballSculpt.step(dtMs / 1000);
+            }
 
-          const wobbleSpinning = Boolean(this._viewSettings?.oscillationEnabled || this.app.controls?._isWobbleActive?.());
-          if (this.app.controls?._accuCadPaused && wobbleSpinning) {
-            this.app.controls.update();
-          }
+            if (this._flyState && typeof globalThis.CameraViewTools !== 'undefined') {
+              const dtStep = this._flyState.duration > 10 ? dtMs : dtMs / 1000;
+              const stillFlying = globalThis.CameraViewTools.stepCameraFly(
+                this.app.THREE,
+                this.app.camera,
+                this.app.controls,
+                this._flyState,
+                dtStep
+              );
+              if (!stillFlying) this._flyState = null;
+            }
 
-          if (this._manipulator && typeof this._manipulator.update === 'function') {
-            this._manipulator.update(dtMs / 1000);
-          }
+            const wobbleSpinning = Boolean(this._viewSettings?.oscillationEnabled || this.app.controls?._isWobbleActive?.());
+            if (this.app.controls?._accuCadPaused && wobbleSpinning) {
+              this.app.controls.update();
+            }
 
-          if (!this._plasmaShowreel?.active) {
-            this._updateRaycasting();
-          }
-          this._updateHud();
-        };
-      }
+            if (this._manipulator && typeof this._manipulator.update === 'function') {
+              this._manipulator.update(dtMs / 1000);
+            }
+
+            if (!this._plasmaShowreel?.active) {
+              this._updateRaycasting();
+            }
+            this._updateHud();
+          };
+        }
   _updateHud() {
     if (!this._hudEl || !this.app?.camera) return;
     const hovered = this.intersected?.userData?.partName || '—';
@@ -973,245 +1019,307 @@ class Skateboard {
   }
 
   async _ensureAccuDrawLoaded() {
-          if (!this.app) return null;
-          if (!this._accuDrawSlice && typeof this.app.loadAccuDraw === 'function') {
-            const cy = this.truckBuilder.params.flippedForPhoto ? 0.036 : 0.044;
-            this._accuDrawSlice = await this.app.loadAccuDraw({
-              size: 0.04,
-              center: [0, cy, 0.004],
-              initialPlane: 'top',
-              units: 'mm',
-              autoShowUi: true,
-              showUi: false,
-              keyboard: true,
-              snapping: true,
-              active: false,
-              pauseKeyboardWhenInactive: false,
-              viewMode: 'smart-background',
-              wheelZoomMode: 'always',
-              wheelZoomWhenInactive: false,
-              currentColor: this.layerState.sketchColor,
-              lineWidth: this.layerState.sketchLineWidth,
-              commandControlValue: this.layerState.filletRadiusMM * 0.001,
-              keyboardContainer: this._stage3dEl,
-              extraContainers: this.controlsDialog?.element ? [this.controlsDialog.element] : [],
-              formatWorldPointForDisplay: (pt) => this._worldToTruckMM(pt),
-              onBeforeActivateAccuDraw: () => {
+        if (!this.app) return null;
+        if (!this._accuDrawSlice && typeof this.app.loadAccuDraw === 'function') {
+          this._accuDrawSlice = await this.app.loadAccuDraw({
+            size: 0.04,
+            center: [0, 0, 0],
+            initialPlane: 'top',
+            units: 'mm',
+            autoShowUi: true,
+            showUi: false,
+            keyboard: true,
+            snapping: true,
+            active: false,
+            pauseKeyboardWhenInactive: false,
+            viewMode: 'smart-background',
+            wheelZoomMode: 'always',
+            wheelZoomWhenInactive: false,
+            currentColor: this.layerState.sketchColor,
+            lineWidth: this.layerState.sketchLineWidth,
+            commandControlValue: this.layerState.filletRadiusMM * 0.001,
+            keyboardContainer: this._stage3dEl,
+            extraContainers: this.controlsDialog?.element ? [this.controlsDialog.element] : [],
+            formatWorldPointForDisplay: (pt) => this._worldToTruckMM(pt),
+            onBeforeActivateAccuDraw: () => {
+              if (this._manipulator) {
+                try { this._manipulator.dispose?.(); } catch (e) {}
+                this._manipulator = null;
+              }
+            },
+            onRequestManipulator: () => this._selectCadTool('manipulate'),
+            onExportSketchJson: () => this._copySketchJsonForLlm(),
+            onImportSketchJson: () => {
+              const raw = window.prompt('Paste Sketch JSON (loads comparison overlay or truck params):');
+              if (raw) this._loadSketchOrOverlayJson(raw, true);
+            },
+            onFourViewCapture: () => this._openFourViewInspector(),
+            onSnapshotCapture: () => this.captureAlignmentPng(),
+            onToolChange: (cmd) => {
+              const adapter = this._accuDrawSlice?.adapter;
+              if (!cmd) {
+                if (this._activeCadTool !== 'manipulate') this._activeCadTool = 'orbit';
+              } else {
                 if (this._manipulator) {
                   try { this._manipulator.dispose?.(); } catch (e) {}
                   this._manipulator = null;
                 }
-              },
-              onRequestManipulator: () => this._selectCadTool('manipulate'),
-              onExportSketchJson: () => this._copySketchJsonForLlm(),
-              onImportSketchJson: () => {
-                const raw = window.prompt('Paste Sketch JSON (loads comparison overlay or truck params):');
-                if (raw) this._loadSketchOrOverlayJson(raw, true);
-              },
-              onFourViewCapture: () => this._openFourViewInspector(),
-              onSnapshotCapture: () => this.captureAlignmentPng(),
-              onToolChange: (cmd) => {
-                const adapter = this._accuDrawSlice?.adapter;
-                if (!cmd) {
-                  if (this._activeCadTool !== 'manipulate') this._activeCadTool = 'orbit';
-                } else {
-                  if (this._manipulator) {
-                    try { this._manipulator.dispose?.(); } catch (e) {}
-                    this._manipulator = null;
-                  }
-                  if (adapter?.commands) {
-                    const match = Object.keys(adapter.commands).find(k => adapter.commands[k] === cmd);
-                    if (match) this._activeCadTool = match;
-                  }
+                if (adapter?.commands) {
+                  const match = Object.keys(adapter.commands).find(k => adapter.commands[k] === cmd);
+                  if (match) this._activeCadTool = match;
                 }
-                this._accuDrawPanel?.refresh();
-                this._applyLayerAppearance();
-              },
-              onActiveChange: (isActive) => {
-                if (!isActive && this._activeCadTool !== 'manipulate') {
-                  this._activeCadTool = 'orbit';
-                }
-                this._accuDrawPanel?.refresh();
-                this._applyLayerAppearance();
               }
-            });
-
-            const adapter = this._accuDrawSlice?.adapter;
-            if (adapter) {
-              adapter.onOpenMidiPanel = () => this._openMidiPanel();
-              adapter.onViewModeEscape = () => this._selectCadTool('orbit');
-            }
-
-            if (typeof globalThis.SoftLine3DCommand !== 'undefined') {
-              this._accuDrawSlice.registerCustomCommand('softline', globalThis.SoftLine3DCommand, {
-                hotkey: '&create',
-                subkey: '&3',
-                desc: 'C+3: SoftLine 3D (Z-Pull Box Face + Tentative Snap + Reset)',
-                activate: false
-              });
-            }
-
-            if (adapter?.keyScope) {
-              adapter.keyScope.addKeyCommand('view', 'depth', 'set view depth at cursor/truck', (type) => {
-                if (type === 'command') {
-                  this.setViewDepthAtCursor();
-                  return 'View Depth Set';
-                }
-                if (type === 'queryactive') return true;
-              });
-              adapter.keyScope.addKeyCommand('view', 'oscillate', 'toggle camera wobble', (type) => {
-                if (type === 'command') {
-                  this._viewSettings.oscillationEnabled = !this._viewSettings.oscillationEnabled;
-                  if (this._renderAdvViewControls) this._renderAdvViewControls();
-                  return this._viewSettings.oscillationEnabled ? 'Wobble ON' : 'Wobble OFF';
-                }
-                if (type === 'queryactive') return true;
-                if (type === 'querystate') return Boolean(this._viewSettings.oscillationEnabled);
-              });
-              adapter.keyScope.addKeyCommand('view', 'center', 'frame truck', (type) => {
-                if (type === 'command') {
-                  this.flyToTarget(this.rootGroup);
-                  return 'Framed Truck';
-                }
-                if (type === 'queryactive') return true;
-              });
-              adapter.keyScope.addKeyCommand('&export', '&wire+const', 'EW: Wireframe outer surfaces + show construction/midline', (type) => {
-                if (type === 'command') {
-                  this._syncLayerManager();
-                  this.layerManager?.applyPreset('wire-construction');
-                  return 'Wireframe + Construction';
-                }
-                if (type === 'queryactive') return Boolean(this.layerManager);
-              });
-              adapter.keyScope.addKeyCommand('&export', '&xray+mid', 'EX: X-Ray surfaces + highlight midline', (type) => {
-                if (type === 'command') {
-                  this._syncLayerManager();
-                  this.layerManager?.applyPreset('xray-midline');
-                  return 'X-Ray + Midline';
-                }
-                if (type === 'queryactive') return Boolean(this.layerManager);
-              });
-              adapter.keyScope.addKeyCommand('&export', '&midline toggle', 'EM: Toggle X=0 Midline plane & profile', (type) => {
-                if (type === 'command' && this.layerManager) {
-                  const cur = this.layerManager.getLayer('midline');
-                  if (cur) {
-                    this.layerManager.setLayerState('midline', { visible: !cur.visible });
-                    return !cur.visible ? 'Midline ON' : 'Midline OFF';
-                  }
-                }
-                if (type === 'queryactive') return Boolean(this.layerManager?.getLayer('midline'));
-              });
-            }
-
-            this._syncLayerManager();
-            await this._ensureMidiSculptReady();
-
-            if (localStorage.getItem('midi-controller-enabled') === 'true' && typeof globalThis.CadModules !== 'undefined') {
-              globalThis.CadModules.attachMidiBridge(this._accuDrawSlice, {
-                autoConnect: true,
-                onColorChange: (hex) => { this.layerState.sketchColor = hex; },
-                onLineWidthChange: (w) => { this.layerState.sketchLineWidth = w; },
-                onRadiusChange: (mmVal) => { this.layerState.filletRadiusMM = mmVal; },
-                onSetModelOpacity: (op) => {
-                  this.layerManager?.setLayerState('surfaces', { opacity: op });
-                }
-              }).catch(() => {});
-            }
-          }
-          this._cadToolsLoaded = true;
-          return this._accuDrawSlice;
-        }
-  async _selectCadTool(toolId, targetOverride = null) {
-          this._activeCadTool = toolId || 'orbit';
-
-          if (this._activeCadTool !== 'manipulate' && this._manipulator) {
-            try { this._manipulator.dispose?.(); } catch (e) {}
-            this._manipulator = null;
-          }
-
-          if (this._activeCadTool === 'orbit') {
-            if (this._accuDrawSlice && typeof this._accuDrawSlice.setTool === 'function') {
-              try { await this._accuDrawSlice.setTool('orbit'); } catch (e) {}
-            }
-            if (this.app?.controls) this.app.controls.enabled = true;
-            this._accuDrawPanel?.refresh();
-            return;
-          }
-
-          if (this._activeCadTool === 'manipulate') {
-            if (this._accuDrawSlice && typeof this._accuDrawSlice.setTool === 'function') {
-              try { await this._accuDrawSlice.setTool('orbit'); } catch (e) {}
-            }
-            await this._ensureManipulatorLoaded();
-            const overrideObj = targetOverride?.part?.object
-              || targetOverride?.element?.threejsObject
-              || (targetOverride?.isObject3D ? targetOverride : null);
-            const target = overrideObj
-              || (this.intersected?.isMesh ? this.intersected : null)
-              || this.rootGroup
-              || this.meshes[0];
-            if (target && typeof globalThis.AccuDrawManipulator !== 'undefined') {
-              const threeCtx = {
-                THREE: this.app.THREE,
-                scene: this.app.scene,
-                camera: this.app.camera,
-                renderer: this.app.renderer,
-                controls: this.app.controls
-              };
-              const hudTitle = targetOverride?.part?.label
-                || targetOverride?.element?.name
-                || targetOverride?.element?.label
-                || target.userData?.partName
-                || target.name
-                || 'Truck Part';
-              this._manipulator = globalThis.AccuDrawManipulator.attach(threeCtx, target, {
-                hudTitle,
-                discRadius: 0.045,
-                dialRadius: 0.06,
-                autoFlipAfterDrag: true,
-                onDragEnd: () => {
-                  this._accuDrawPanel?.refreshPartsAndMarkup?.();
-                },
-                onDismiss: () => {
-                  this._manipulator = null;
-                  this._activeCadTool = 'orbit';
-                  this._accuDrawPanel?.refresh();
-                }
-              });
-            }
-            this._accuDrawPanel?.refresh();
-            return;
-          }
-
-          await this._ensureAccuDrawLoaded();
-          if (this._accuDrawSlice) {
-            if (this._activeCadTool === 'softline') {
-              if (typeof globalThis.PathElement === 'undefined' && typeof this._accuDrawSlice.loadTool === 'function') {
-                await this._accuDrawSlice.loadTool('path', false);
+              if (this._ballSculptBtn) {
+                this._ballSculptBtn.classList.toggle('active', this._activeCadTool === 'ballsculpt');
               }
-              if (!this._accuDrawSlice.adapter.commands.softline && typeof globalThis.SoftLine3DCommand !== 'undefined') {
-                this._accuDrawSlice.registerCustomCommand('softline', globalThis.SoftLine3DCommand, { activate: false });
+              if (this.ballSculpt && this._activeCadTool !== 'ballsculpt') {
+                this.ballSculpt.active = false;
+                this.ballSculpt.firing = false;
               }
-              this._accuDrawSlice.setColor(this.layerState.sketchColor);
-              this._accuDrawSlice.setLineWidth(this.layerState.sketchLineWidth);
-              this._accuDrawSlice.adapter.setCommandByName('softline');
               this._accuDrawPanel?.refresh();
-              this._stage3dEl?.focus?.();
+              this._applyLayerAppearance();
+              this.midiSculpt?._syncControllerVisualState?.(this.midiSculpt.djCtrl2D);
+              this.midiSculpt?._syncControllerVisualState?.(this.midiSculpt.djCtrl3D);
+              if (this._renderMidiSculptControls) this._renderMidiSculptControls();
+            },
+            onActiveChange: (isActive) => {
+              if (!isActive && this._activeCadTool !== 'manipulate') {
+                this._activeCadTool = 'orbit';
+                if (this.ballSculpt) {
+                  this.ballSculpt.active = false;
+                  this.ballSculpt.firing = false;
+                }
+              }
+              if (this._ballSculptBtn) {
+                this._ballSculptBtn.classList.toggle('active', this._activeCadTool === 'ballsculpt');
+              }
+              this._accuDrawPanel?.refresh();
+              this._applyLayerAppearance();
+            }
+          });
+
+          const adapter = this._accuDrawSlice?.adapter;
+          if (adapter) {
+            adapter.onOpenMidiPanel = () => this._openMidiPanel();
+            adapter.onViewModeEscape = () => this._selectCadTool('orbit');
+          }
+
+          if (typeof globalThis.SoftLine3DCommand !== 'undefined') {
+            this._accuDrawSlice.registerCustomCommand('softline', globalThis.SoftLine3DCommand, {
+              hotkey: '&create',
+              subkey: '&3',
+              desc: 'C+3: SoftLine 3D (Z-Pull Box Face + Tentative Snap + Reset)',
+              activate: false
+            });
+          }
+
+          if (typeof globalThis.BallSculptCommand !== 'undefined') {
+            this._accuDrawSlice.registerCustomCommand('ballsculpt', globalThis.BallSculptCommand, {
+              hotkey: '&create',
+              subkey: '&4',
+              desc: 'C+4: Ball Sculpt 3D (Reach Draw/Coral/Spray + Roots + 22-Control MIDI)',
+              activate: false
+            });
+          }
+
+          if (adapter?.keyScope) {
+            adapter.keyScope.addKeyCommand('view', 'depth', 'set view depth at cursor/truck', (type) => {
+              if (type === 'command') {
+                this.setViewDepthAtCursor();
+                return 'View Depth Set';
+              }
+              if (type === 'queryactive') return true;
+            });
+            adapter.keyScope.addKeyCommand('view', 'oscillate', 'toggle camera wobble', (type) => {
+              if (type === 'command') {
+                this._viewSettings.oscillationEnabled = !this._viewSettings.oscillationEnabled;
+                if (this._renderAdvViewControls) this._renderAdvViewControls();
+                return this._viewSettings.oscillationEnabled ? 'Wobble ON' : 'Wobble OFF';
+              }
+              if (type === 'queryactive') return true;
+              if (type === 'querystate') return Boolean(this._viewSettings.oscillationEnabled);
+            });
+            adapter.keyScope.addKeyCommand('view', 'center', 'frame truck', (type) => {
+              if (type === 'command') {
+                this.flyToTarget(this.rootGroup);
+                return 'Framed Truck';
+              }
+              if (type === 'queryactive') return true;
+            });
+            adapter.keyScope.addKeyCommand('&export', '&wire+const', 'EW: Wireframe outer surfaces + show construction/midline', (type) => {
+              if (type === 'command') {
+                this._syncLayerManager();
+                this.layerManager?.applyPreset('wire-construction');
+                return 'Wireframe + Construction';
+              }
+              if (type === 'queryactive') return Boolean(this.layerManager);
+            });
+            adapter.keyScope.addKeyCommand('&export', '&xray+mid', 'EX: X-Ray surfaces + highlight midline', (type) => {
+              if (type === 'command') {
+                this._syncLayerManager();
+                this.layerManager?.applyPreset('xray-midline');
+                return 'X-Ray + Midline';
+              }
+              if (type === 'queryactive') return Boolean(this.layerManager);
+            });
+            adapter.keyScope.addKeyCommand('&export', '&midline toggle', 'EM: Toggle X=0 Midline plane & profile', (type) => {
+              if (type === 'command' && this.layerManager) {
+                const cur = this.layerManager.getLayer('midline');
+                if (cur) {
+                  this.layerManager.setLayerState('midline', { visible: !cur.visible });
+                  return !cur.visible ? 'Midline ON' : 'Midline OFF';
+                }
+              }
+              if (type === 'queryactive') return Boolean(this.layerManager?.getLayer('midline'));
+            });
+          }
+
+          this._syncLayerManager();
+          await this._ensureMidiSculptReady();
+
+          if (localStorage.getItem('midi-controller-enabled') === 'true' && typeof globalThis.CadModules !== 'undefined') {
+            globalThis.CadModules.attachMidiBridge(this._accuDrawSlice, {
+              autoConnect: true,
+              onColorChange: (hex) => { this.layerState.sketchColor = hex; },
+              onLineWidthChange: (w) => { this.layerState.sketchLineWidth = w; },
+              onRadiusChange: (mmVal) => { this.layerState.filletRadiusMM = mmVal; },
+              onSetModelOpacity: (op) => {
+                this.layerManager?.setLayerState('surfaces', { opacity: op });
+              }
+            }).catch(() => {});
+          }
+        }
+        this._cadToolsLoaded = true;
+        return this._accuDrawSlice;
+      }
+
+  async _selectCadTool(toolId, targetOverride = null) {
+            this._activeCadTool = toolId || 'orbit';
+
+            if (this._activeCadTool !== 'manipulate' && this._manipulator) {
+              try { this._manipulator.dispose?.(); } catch (e) {}
+              this._manipulator = null;
+            }
+
+            if (this.ballSculpt && this._activeCadTool !== 'ballsculpt') {
+              this.ballSculpt.active = false;
+              this.ballSculpt.firing = false;
+            }
+
+            if (this._activeCadTool === 'orbit') {
+              if (this._accuDrawSlice && typeof this._accuDrawSlice.setTool === 'function') {
+                try { await this._accuDrawSlice.setTool('orbit'); } catch (e) {}
+              }
+              if (this.app?.controls) this.app.controls.enabled = true;
+              if (this._ballSculptBtn) this._ballSculptBtn.classList.remove('active');
+              this._accuDrawPanel?.refresh();
+              if (this._renderMidiSculptControls) this._renderMidiSculptControls();
               return;
             }
 
-            this._accuDrawSlice.setColor(this.layerState.sketchColor);
-            this._accuDrawSlice.setLineWidth(this.layerState.sketchLineWidth);
-            if (this._accuDrawSlice.adapter) {
-              this._accuDrawSlice.adapter.commandControlValue = this.layerState.filletRadiusMM * 0.001;
+            if (this._activeCadTool === 'manipulate') {
+              if (this._accuDrawSlice && typeof this._accuDrawSlice.setTool === 'function') {
+                try { await this._accuDrawSlice.setTool('orbit'); } catch (e) {}
+              }
+              await this._ensureManipulatorLoaded();
+              const overrideObj = targetOverride?.part?.object
+                || targetOverride?.element?.threejsObject
+                || (targetOverride?.isObject3D ? targetOverride : null);
+              const target = overrideObj
+                || (this.intersected?.isMesh ? this.intersected : null)
+                || this.rootGroup
+                || this.meshes[0];
+              if (target && typeof globalThis.AccuDrawManipulator !== 'undefined') {
+                const threeCtx = {
+                  THREE: this.app.THREE,
+                  scene: this.app.scene,
+                  camera: this.app.camera,
+                  renderer: this.app.renderer,
+                  controls: this.app.controls
+                };
+                const hudTitle = targetOverride?.part?.label
+                  || targetOverride?.element?.name
+                  || targetOverride?.element?.label
+                  || target.userData?.partName
+                  || target.name
+                  || 'Truck Part';
+                this._manipulator = globalThis.AccuDrawManipulator.attach(threeCtx, target, {
+                  hudTitle,
+                  discRadius: 0.045,
+                  dialRadius: 0.06,
+                  autoFlipAfterDrag: true,
+                  onDragEnd: () => {
+                    this._accuDrawPanel?.refreshPartsAndMarkup?.();
+                  },
+                  onDismiss: () => {
+                    this._manipulator = null;
+                    this._activeCadTool = 'orbit';
+                    this._accuDrawPanel?.refresh();
+                  }
+                });
+              }
+              this._accuDrawPanel?.refresh();
+              return;
             }
-            if (typeof this._accuDrawSlice.loadTool === 'function') {
-              await this._accuDrawSlice.loadTool(this._activeCadTool, true);
+
+            await this._ensureAccuDrawLoaded();
+            if (this._accuDrawSlice) {
+              const adapter = this._accuDrawSlice.adapter;
+              if (this._activeCadTool === 'ballsculpt') {
+                if (!adapter.commands.ballsculpt && typeof globalThis.BallSculptCommand !== 'undefined') {
+                  this._accuDrawSlice.registerCustomCommand('ballsculpt', globalThis.BallSculptCommand, { activate: false });
+                }
+                adapter.viewModeActive = false;
+                adapter.accuDrawActive = true;
+                if (typeof this._accuDrawSlice.setActive === 'function') {
+                  this._accuDrawSlice.setActive(true);
+                }
+                adapter.setCommandByName('ballsculpt');
+                if (this.ballSculpt) {
+                  this.ballSculpt.active = true;
+                  this.ballSculpt.markArmatureDirty();
+                }
+                adapter.activeCommand?._ensureDomListeners?.();
+                adapter.activeCommand?._updateCheatBar?.(true);
+                if (this._ballSculptBtn) this._ballSculptBtn.classList.add('active');
+                this._accuDrawPanel?.refresh();
+                if (this._renderMidiSculptControls) this._renderMidiSculptControls();
+                this._stage3dEl?.focus?.();
+                return;
+              }
+
+              if (this._activeCadTool === 'softline') {
+                if (typeof globalThis.PathElement === 'undefined' && typeof this._accuDrawSlice.loadTool === 'function') {
+                  await this._accuDrawSlice.loadTool('path', false);
+                }
+                if (!adapter.commands.softline && typeof globalThis.SoftLine3DCommand !== 'undefined') {
+                  this._accuDrawSlice.registerCustomCommand('softline', globalThis.SoftLine3DCommand, { activate: false });
+                }
+                adapter.viewModeActive = false;
+                adapter.accuDrawActive = true;
+                this._accuDrawSlice.setColor(this.layerState.sketchColor);
+                this._accuDrawSlice.setLineWidth(this.layerState.sketchLineWidth);
+                adapter.setCommandByName('softline');
+                if (this._ballSculptBtn) this._ballSculptBtn.classList.remove('active');
+                this._accuDrawPanel?.refresh();
+                if (this._renderMidiSculptControls) this._renderMidiSculptControls();
+                this._stage3dEl?.focus?.();
+                return;
+              }
+
+              this._accuDrawSlice.setColor(this.layerState.sketchColor);
+              this._accuDrawSlice.setLineWidth(this.layerState.sketchLineWidth);
+              if (adapter) {
+                adapter.commandControlValue = this.layerState.filletRadiusMM * 0.001;
+              }
+              if (typeof this._accuDrawSlice.loadTool === 'function') {
+                await this._accuDrawSlice.loadTool(this._activeCadTool, true);
+              }
+              this._accuDrawPanel?.refresh();
+              if (this._renderMidiSculptControls) this._renderMidiSculptControls();
+              this._stage3dEl?.focus?.();
             }
-            this._accuDrawPanel?.refresh();
-            this._stage3dEl?.focus?.();
           }
-        }
   async _ensureManipulatorLoaded() {
     if (typeof ThreeJSLoader !== 'undefined' && typeof ThreeJSLoader.loadScript === 'function') {
       const resolve = (p) => (typeof LunoLoader !== 'undefined' ? LunoLoader.resolveScriptUrl(p) : '/' + p);
@@ -1470,618 +1578,585 @@ class Skateboard {
   }
 
   _openControlsDialog() {
-                const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-                const p = this.truckBuilder.params;
-                const st = this.photoState;
-                this._sliderBindings = {};
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+        const p = this.truckBuilder.params;
+        const st = this.photoState;
+        this._sliderBindings = {};
 
-                const feedback = makeElement('div', { className: 'sk-status' }, 'Class-A Baseplate + Quad-Loft Hanger + 〰 SoftLine 3D + 🎚️ SVG Rack!');
-                this._feedbackEl = feedback;
+        const feedback = makeElement('div', { className: 'sk-status' }, '🫧 Hold Left-Click on truck to spray clay • Click 🎛️ 2D DJ for 22-control Bezier Halo!');
+        this._feedbackEl = feedback;
 
-                const toggleOrthoCamera = (forceOrtho = null) => {
-                  if (!this.app?.THREE || !this.app?.controls || !this._perspCamera) return;
-                  const THREE = this.app.THREE;
-                  const nextOrtho = forceOrtho !== null ? Boolean(forceOrtho) : !this.isOrthoCamera;
-                  if (nextOrtho === this.isOrthoCamera) return;
+        const toggleOrthoCamera = (forceOrtho = null) => {
+          if (!this.app?.THREE || !this.app?.controls || !this._perspCamera) return;
+          const THREE = this.app.THREE;
+          const nextOrtho = forceOrtho !== null ? Boolean(forceOrtho) : !this.isOrthoCamera;
+          if (nextOrtho === this.isOrthoCamera) return;
 
-                  const curCam = this.app.camera;
-                  const target = this.app.controls.target.clone();
-                  const pos = curCam.position.clone();
-                  const w = Math.max(1, this._stage3dEl?.clientWidth || 800);
-                  const h = Math.max(1, this._stage3dEl?.clientHeight || 600);
-                  const aspect = w / h;
+          const curCam = this.app.camera;
+          const target = this.app.controls.target.clone();
+          const pos = curCam.position.clone();
+          const w = Math.max(1, this._stage3dEl?.clientWidth || 800);
+          const h = Math.max(1, this._stage3dEl?.clientHeight || 600);
+          const aspect = w / h;
 
-                  if (nextOrtho) {
-                    const dist = Math.max(0.05, pos.distanceTo(target));
-                    const halfH = dist * Math.tan(THREE.MathUtils.degToRad((this._perspCamera.fov || 50) * 0.5));
-                    if (!this._orthoCamera) {
-                      this._orthoCamera = new THREE.OrthographicCamera(-halfH * aspect, halfH * aspect, halfH, -halfH, 0.001, 25);
-                    } else {
-                      this._orthoCamera.left = -halfH * aspect;
-                      this._orthoCamera.right = halfH * aspect;
-                      this._orthoCamera.top = halfH;
-                      this._orthoCamera.bottom = -halfH;
-                      this._orthoCamera.zoom = 1;
-                    }
-                    this._orthoCamera.position.copy(pos);
-                    this._orthoCamera.up.copy(curCam.up);
-                    this._orthoCamera.lookAt(target);
-                    this._orthoCamera.updateProjectionMatrix();
-                    this.app.camera = this._orthoCamera;
-                  } else {
-                    this._perspCamera.position.copy(pos);
-                    this._perspCamera.up.copy(curCam.up);
-                    this._perspCamera.aspect = aspect;
-                    this._perspCamera.lookAt(target);
-                    this._perspCamera.updateProjectionMatrix();
-                    this.app.camera = this._perspCamera;
-                  }
+          if (nextOrtho) {
+            const dist = Math.max(0.05, pos.distanceTo(target));
+            const halfH = dist * Math.tan(THREE.MathUtils.degToRad((this._perspCamera.fov || 50) * 0.5));
+            if (!this._orthoCamera) {
+              this._orthoCamera = new THREE.OrthographicCamera(-halfH * aspect, halfH * aspect, halfH, -halfH, 0.001, 25);
+            } else {
+              this._orthoCamera.left = -halfH * aspect;
+              this._orthoCamera.right = halfH * aspect;
+              this._orthoCamera.top = halfH;
+              this._orthoCamera.bottom = -halfH;
+              this._orthoCamera.zoom = 1;
+            }
+            this._orthoCamera.position.copy(pos);
+            this._orthoCamera.up.copy(curCam.up);
+            this._orthoCamera.lookAt(target);
+            this._orthoCamera.updateProjectionMatrix();
+            this.app.camera = this._orthoCamera;
+          } else {
+            this._perspCamera.position.copy(pos);
+            this._perspCamera.up.copy(curCam.up);
+            this._perspCamera.aspect = aspect;
+            this._perspCamera.lookAt(target);
+            this._perspCamera.updateProjectionMatrix();
+            this.app.camera = this._perspCamera;
+          }
 
-                  this.isOrthoCamera = nextOrtho;
-                  this.app.controls.object = this.app.camera;
-                  this.app.controls.target.copy(target);
-                  this.app.controls.update();
-                  if (this._accuDrawSlice?.threeDView) {
-                    this._accuDrawSlice.threeDView.camera = this.app.camera;
-                    this._accuDrawSlice.accuDraw?.syncScaleToView?.(this.app.camera, true);
-                  }
-                  if (orthoBtn) {
-                    orthoBtn.classList.toggle('active', this.isOrthoCamera);
-                    orthoBtn.textContent = this.isOrthoCamera ? '📐 Ortho: ON' : '📐 Ortho Cam';
-                  }
-                  this._setStatus(this.isOrthoCamera ? 'Orthographic Camera ON (zero parallax!)' : 'Perspective Camera ON');
-                };
+          this.isOrthoCamera = nextOrtho;
+          this.app.controls.object = this.app.camera;
+          this.app.controls.target.copy(target);
+          this.app.controls.update();
+          if (this._accuDrawSlice?.threeDView) {
+            this._accuDrawSlice.threeDView.camera = this.app.camera;
+            this._accuDrawSlice.accuDraw?.syncScaleToView?.(this.app.camera, true);
+          }
+          if (orthoBtn) {
+            orthoBtn.classList.toggle('active', this.isOrthoCamera);
+            orthoBtn.textContent = this.isOrthoCamera ? '📐 Ortho: ON' : '📐 Ortho Cam';
+          }
+          this._setStatus(this.isOrthoCamera ? 'Orthographic Camera ON (zero parallax!)' : 'Perspective Camera ON');
+        };
 
-                const snapCompassToBoardPlane = async (planePreset) => {
-                  await this._ensureAccuDrawLoaded();
-                  if (!this._accuDrawSlice) return;
-                  const tp = this.truckBuilder.params;
-                  const bParams = this.deckBuilder.params;
-                  const MM = 0.001;
-                  const totalH = (tp.axleHeight + tp.wheelDiameter * 0.5) * MM;
-                  const isFlipped = tp.flippedForPhoto;
-                  const frontZ = this.assemblyMode === 'full' ? (this._fullBoardBundle?.truckCenterZ || 204.79) * MM : 0;
+        const snapCompassToBoardPlane = async (planePreset) => {
+          await this._ensureAccuDrawLoaded();
+          if (!this._accuDrawSlice) return;
+          const tp = this.truckBuilder.params;
+          const bParams = this.deckBuilder.params;
+          const MM = 0.001;
+          const totalH = (tp.axleHeight + tp.wheelDiameter * 0.5) * MM;
+          const isFlipped = tp.flippedForPhoto;
+          const frontZ = this.assemblyMode === 'full' ? (this._fullBoardBundle?.truckCenterZ || 204.79) * MM : 0;
 
-                  let origin = [0, 0, 0];
-                  let plane = 'top';
-                  if (planePreset === 'deck-top') {
-                    const y = isFlipped ? -bParams.deckThick * MM : totalH + bParams.deckThick * MM;
-                    origin = [0, y, 0];
-                    plane = 'top';
-                  } else if (planePreset === 'deck-bot') {
-                    const y = isFlipped ? 0 : totalH;
-                    origin = [0, y, frontZ];
-                    plane = 'top';
-                  } else if (planePreset === 'midline') {
-                    const y = isFlipped ? tp.baseThick * MM : (totalH - tp.baseThick * MM);
-                    origin = [0, y, frontZ];
-                    plane = 'side';
-                  } else if (planePreset === 'front-axle') {
-                    const y = isFlipped ? tp.axleHeight * MM : (totalH - tp.axleHeight * MM);
-                    origin = [0, y, frontZ + tp.axleOffsetZ * MM];
-                    plane = 'front';
-                  }
+          let origin = [0, 0, 0];
+          let plane = 'top';
+          if (planePreset === 'deck-top') {
+            origin = [0, isFlipped ? -bParams.deckThick * MM : totalH + bParams.deckThick * MM, 0];
+            plane = 'top';
+          } else if (planePreset === 'deck-bot') {
+            origin = [0, isFlipped ? 0 : totalH, frontZ];
+            plane = 'top';
+          } else if (planePreset === 'midline') {
+            origin = [0, isFlipped ? tp.baseThick * MM : (totalH - tp.baseThick * MM), frontZ];
+            plane = 'side';
+          } else if (planePreset === 'front-axle') {
+            origin = [0, isFlipped ? tp.axleHeight * MM : (totalH - tp.axleHeight * MM), frontZ + tp.axleOffsetZ * MM];
+            plane = 'front';
+          }
 
-                  if (this._activeCadTool === 'orbit' || this._activeCadTool === 'manipulate') {
-                    await this._selectCadTool('softline');
-                  }
-                  this._accuDrawSlice.setPlane(plane);
-                  this._accuDrawSlice.setOrigin(origin);
-                  this._setStatus(`Compass anchored to ${planePreset} (${plane.toUpperCase()} plane) — ready to draw!`);
-                };
+          if (this._activeCadTool === 'orbit' || this._activeCadTool === 'manipulate') {
+            await this._selectCadTool('ballsculpt');
+          }
+          this._accuDrawSlice.setPlane(plane);
+          this._accuDrawSlice.setOrigin(origin);
+          this._setStatus(`Compass anchored to ${planePreset} (${plane.toUpperCase()} plane)`);
+        };
 
-                const rebuildBlueprint = () => {
-                  if (!this.app?.THREE || !this.app?.scene || !this._blueprintParsed) return;
-                  if (this.blueprintGroup) {
-                    this.app.scene.remove(this.blueprintGroup);
-                    this._disposeGroup(this.blueprintGroup);
-                    this.blueprintGroup = null;
-                  }
-                  const tp = this.truckBuilder.params;
-                  const totalH = tp.axleHeight + tp.wheelDiameter * 0.5;
-                  const truckOffsetZ = this.assemblyMode === 'full' ? (this._fullBoardBundle?.truckCenterZ || 204.79) : 0;
-                  const built = globalThis.OrthographicBlueprint3D.build3DGroup(this.app.THREE, this._blueprintParsed, {
-                    projectionMode: this.blueprintMode,
-                    spreadMM: this.blueprintMode === 'slice' ? 0 : this.blueprintSpreadMM,
-                    flippedForPhoto: tp.flippedForPhoto,
-                    totalHeightMM: totalH,
-                    truckOffsetZ_MM: truckOffsetZ,
-                    normalizeBackHeight: true
-                  });
-                  if (built?.group) {
-                    this.blueprintGroup = built.group;
-                    this.blueprintGroup.visible = this.blueprintEnabled;
-                    this.blueprintGroup.userData.getSnapPoints = () => this._getBlueprintSnapPoints();
-                    this.app.scene.add(this.blueprintGroup);
-                  }
-                };
-                this._rebuildBlueprintGroup = rebuildBlueprint;
+        const rebuildBlueprint = () => {
+          if (!this.app?.THREE || !this.app?.scene || !this._blueprintParsed) return;
+          if (this.blueprintGroup) {
+            this.app.scene.remove(this.blueprintGroup);
+            this._disposeGroup(this.blueprintGroup);
+            this.blueprintGroup = null;
+          }
+          const tp = this.truckBuilder.params;
+          const totalH = tp.axleHeight + tp.wheelDiameter * 0.5;
+          const truckOffsetZ = this.assemblyMode === 'full' ? (this._fullBoardBundle?.truckCenterZ || 204.79) : 0;
+          const built = globalThis.OrthographicBlueprint3D.build3DGroup(this.app.THREE, this._blueprintParsed, {
+            projectionMode: this.blueprintMode,
+            spreadMM: this.blueprintMode === 'slice' ? 0 : this.blueprintSpreadMM,
+            flippedForPhoto: tp.flippedForPhoto,
+            totalHeightMM: totalH,
+            truckOffsetZ_MM: truckOffsetZ,
+            normalizeBackHeight: true,
+            showFill: true
+          });
+          if (built?.group) {
+            this.blueprintGroup = built.group;
+            this.blueprintGroup.visible = this.blueprintEnabled;
+            this.blueprintGroup.userData.getSnapPoints = () => this._getBlueprintSnapPoints();
+            this.app.scene.add(this.blueprintGroup);
+          }
+        };
+        this._rebuildBlueprintGroup = rebuildBlueprint;
 
-                const loadBlueprintIfNeeded = async () => {
-                  if (typeof globalThis.OrthographicBlueprint3D === 'undefined') {
-                    if (typeof LunoLoader !== 'undefined' && typeof LunoLoader.lazyLoad === 'function') {
-                      await LunoLoader.lazyLoad(['Library/cad/OrthographicBlueprint3D.js']);
-                    }
-                  }
-                  if (typeof globalThis.OrthographicBlueprint3D === 'undefined') return false;
-                  if (!this._blueprintParsed) {
-                    const url = (typeof ThreeJSLoader !== 'undefined' && ThreeJSLoader.resolveAppUrl)
-                      ? ThreeJSLoader.resolveAppUrl('Skateboard/orthographic_clean.svg')
-                      : '/Skateboard/orthographic_clean.svg';
-                    const loaded = await globalThis.OrthographicBlueprint3D.loadFromUrl(this.app.THREE, url, {
-                      projectionMode: this.blueprintMode,
-                      spreadMM: this.blueprintSpreadMM,
-                      flippedForPhoto: this.truckBuilder.params.flippedForPhoto
-                    });
-                    this._blueprintParsed = loaded.parsed;
-                    this._blueprintCalibration = loaded.calibration;
-                  }
-                  rebuildBlueprint();
-                  this._syncLayerManager();
-                  return true;
-                };
-                this._loadBlueprintIfNeeded = loadBlueprintIfNeeded;
+        const loadBlueprintIfNeeded = async () => {
+          if (typeof globalThis.OrthographicBlueprint3D === 'undefined') {
+            if (typeof LunoLoader !== 'undefined' && typeof LunoLoader.lazyLoad === 'function') {
+              await LunoLoader.lazyLoad(['Library/cad/OrthographicBlueprint3D.js']);
+            }
+          }
+          if (typeof globalThis.OrthographicBlueprint3D === 'undefined') return false;
+          if (!this._blueprintParsed) {
+            const url = (typeof ThreeJSLoader !== 'undefined' && ThreeJSLoader.resolveAppUrl)
+              ? ThreeJSLoader.resolveAppUrl('Skateboard/orthographic_clean.svg')
+              : '/Skateboard/orthographic_clean.svg';
+            const loaded = await globalThis.OrthographicBlueprint3D.loadFromUrl(this.app.THREE, url, {
+              projectionMode: this.blueprintMode,
+              spreadMM: this.blueprintSpreadMM,
+              flippedForPhoto: this.truckBuilder.params.flippedForPhoto,
+              showFill: true
+            });
+            this._blueprintParsed = loaded.parsed;
+            this._blueprintCalibration = loaded.calibration;
+          }
+          rebuildBlueprint();
+          this._syncLayerManager();
+          return true;
+        };
+        this._loadBlueprintIfNeeded = loadBlueprintIfNeeded;
 
-                const toggleBlueprint4View = async () => {
-                  try {
-                    const ok = await loadBlueprintIfNeeded();
-                    if (!ok) {
-                      this._setStatus('OrthographicBlueprint3D unavailable.');
-                      return;
-                    }
-                  } catch (err) {
-                    this._setStatus('Blueprint SVG load error: ' + err.message);
-                    return;
-                  }
-                  this.blueprintEnabled = !this.blueprintEnabled;
-                  rebuildBlueprint();
-                  if (this.layerManager?.getLayer('blueprint_4view')) {
-                    this.layerManager.setLayerState('blueprint_4view', { visible: this.blueprintEnabled }, false);
-                  }
-                  this._syncLayerManager();
-                  bpToggleBtn.classList.toggle('active', this.blueprintEnabled);
-                  bpToggleBtn.textContent = this.blueprintEnabled ? '📐 4-View SVG: ON' : '📐 Load 4-View SVG';
-                  this._setStatus(this.blueprintEnabled
-                    ? `4-View Blueprint ON (Top View above, spread ${this.blueprintSpreadMM}mm)`
-                    : '4-View Blueprint hidden.');
-                };
+        const toggleBlueprint4View = async () => {
+          try {
+            const ok = await loadBlueprintIfNeeded();
+            if (!ok) { this._setStatus('OrthographicBlueprint3D unavailable.'); return; }
+          } catch (err) {
+            this._setStatus('Blueprint SVG load error: ' + err.message);
+            return;
+          }
+          this.blueprintEnabled = !this.blueprintEnabled;
+          rebuildBlueprint();
+          if (this.layerManager?.getLayer('blueprint_4view')) {
+            this.layerManager.setLayerState('blueprint_4view', { visible: this.blueprintEnabled }, false);
+          }
+          this._syncLayerManager();
+          bpToggleBtn.classList.toggle('active', this.blueprintEnabled);
+          bpToggleBtn.textContent = this.blueprintEnabled ? '📐 4-View SVG: ON' : '📐 Load 4-View SVG';
+          this._setStatus(this.blueprintEnabled ? `4-View Blueprint ON (spread ${this.blueprintSpreadMM}mm)` : '4-View Blueprint hidden.');
+        };
 
-                // --- Section 0: Truck Surface Mode (Baseplate + Hanger), Steering Carve & 4-View Blueprint ---
-                const surfBtns = [];
-                const setSurfaceDisplayMode = (mode) => {
-                  this._syncLayerManager();
-                  if (!this.layerManager) return;
-                  const op = mode === 'xray' ? 0.34 : (mode === 'wireframe' ? 0.94 : 1.0);
-                  this.layerManager.setLayerState('surfaces', { visible: true, mode, opacity: op }, false);
-                  if (this.layerManager.getLayer('hanger_surface')) {
-                    this.layerManager.setLayerState('hanger_surface', { visible: true, mode, opacity: op }, false);
-                  }
-                  this.layerManager.applyAll();
-                  surfBtns.forEach(b => b.el.classList.toggle('active', b.mode === mode));
-                  const lbl = mode === 'solid' ? 'Polished Cast Aluminum' : (mode === 'wireframe' ? 'Class-A Quad Wireframe' : (mode === 'xray' ? 'Ghost X-Ray' : 'Crisp Edges'));
-                  this._setStatus(`Truck Surfaces (Baseplate + Hanger) → ${lbl}`);
-                };
-                [
-                  { mode: 'wireframe', label: '🕸 Quad Wire' },
-                  { mode: 'solid',     label: '✨ Aluminum' },
-                  { mode: 'xray',      label: '👻 Ghost' },
-                  { mode: 'edges',     label: 'Edges' }
-                ].forEach(it => {
-                  const curMode = this.layerManager?.getLayer('surfaces')?.mode || 'wireframe';
-                  const el = makeElement('button', {
-                    className: 'sk-btn-sm' + (curMode === it.mode ? ' active' : ''),
-                    onclick: () => setSurfaceDisplayMode(it.mode)
-                  }, it.label);
-                  surfBtns.push({ mode: it.mode, el });
-                });
+        // --- FRONT & CENTER: Ball Sculpt 3D, SoftLine 3D & 22-Control DJ MIDI Halo ---
+        const midiSculptSlot = makeElement('div', { className: 'sk-section' });
+        const renderMidiSculptControls = () => {
+          midiSculptSlot.innerHTML = '';
+          const ms = this.midiSculpt;
+          const bs = this.ballSculpt;
+          const isBall = this._activeCadTool === 'ballsculpt';
+          const isSoft = this._activeCadTool === 'softline';
+          const isDj2D = Boolean(ms?.djActive && ms.djViewMode === '2d');
+          const isDj3D = Boolean(ms?.djActive && ms.djViewMode === '3d');
+          const wobOn = Boolean(ms?.isWobbleEnabled());
 
-                const steerSlider = this._makeSlider('Steer / Carve (Pivot Axis)', -20, 20, 0.5, this.truckBuilder.steerAngleDeg || 0, '°', (v) => {
-                  this.truckBuilder.setSteerAngle(v);
-                });
+          const hdr = makeElement('div', { className: 'sk-section-title' }, [
+            makeElement('span', {}, isBall ? '🫧 Ball Sculpt 3D + MIDI Halo' : '〰 Active Sculpt & DJ MIDI'),
+            makeElement('span', { style: { color: isBall ? '#fb923c' : '#a3e635', fontSize: '9.5px' } }, isBall ? 'BALL LIVE' : (isSoft ? 'SOFTLINE' : 'ORBIT'))
+          ]);
 
-                const toggleLinesRow = makeElement('div', { className: 'sk-row' }, [
-                  this._makeCheckbox('sk-show-hanger-skin', 'Hanger Skin', true, (checked) => {
-                    this._syncLayerManager();
-                    if (this.layerManager?.getLayer('hanger_surface')) {
-                      this.layerManager.setLayerState('hanger_surface', { visible: checked });
-                    }
-                  }),
-                  this._makeCheckbox('sk-show-hanger-curves', 'Hanger Curves', true, (checked) => {
-                    this._syncLayerManager();
-                    this.layerManager?.setLayerState('hanger_construction', { visible: checked });
-                  })
-                ]);
-
-                const bpToggleBtn = makeElement('button', {
-                  className: 'sk-btn-sm primary' + (this.blueprintEnabled ? ' active' : ''),
-                  title: 'Toggle 4-View Orthographic SVG Blueprint (Top View sits above truck!)',
-                  onclick: () => toggleBlueprint4View()
-                }, this.blueprintEnabled ? '📐 4-View SVG: ON' : '📐 Load 4-View SVG');
-
-                const bpModeBtn = makeElement('button', {
-                  className: 'sk-btn-sm',
-                  title: 'Switch between Expanded Projection Box and Centerline Slice',
-                  onclick: () => {
-                    this.blueprintMode = this.blueprintMode === 'cage' ? 'slice' : 'cage';
-                    bpModeBtn.textContent = this.blueprintMode === 'cage' ? 'Expanded' : 'Slice';
-                    if (this._blueprintParsed) {
-                      rebuildBlueprint();
-                      this._syncLayerManager();
-                    }
-                    this._setStatus(`Blueprint projection: ${this.blueprintMode.toUpperCase()}`);
-                  }
-                }, this.blueprintMode === 'cage' ? 'Expanded' : 'Slice');
-
-                const spreadSlider = this._makeSlider('Blueprint Spread', 0, 180, 5, this.blueprintSpreadMM, 'mm', (v) => {
-                  this.blueprintSpreadMM = v;
-                  this.blueprintMode = v < 1 ? 'slice' : 'cage';
-                  bpModeBtn.textContent = this.blueprintMode === 'cage' ? 'Expanded' : 'Slice';
-                  if (this._blueprintParsed && this.blueprintEnabled) {
-                    rebuildBlueprint();
-                    this._syncLayerManager();
-                  }
-                });
-
-                const drawPlanesRow = makeElement('div', { className: 'sk-row' }, [
-                  { id: 'midline', label: '✏️ X=0 Mid' },
-                  { id: 'deck-bot', label: 'Base Y=0' },
-                  { id: 'front-axle', label: 'Axle' },
-                  { id: 'deck-top', label: 'Deck Top' }
-                ].map(dp => makeElement('button', {
-                  className: 'sk-btn-sm',
-                  title: `Anchor AccuDraw compass directly on ${dp.label} plane and start SoftLine 3D`,
-                  onclick: () => snapCompassToBoardPlane(dp.id)
-                }, dp.label)));
-
-                const assemblySection = makeElement('div', { className: 'sk-section' }, [
-                  makeElement('div', { className: 'sk-section-title' }, '🔧 Class-A Truck Surfaces, Steering & 4-View SVG'),
-                  makeElement('div', { className: 'sk-row' }, surfBtns.map(b => b.el)),
-                  steerSlider.el,
-                  toggleLinesRow,
-                  makeElement('div', { className: 'sk-row' }, [bpToggleBtn, bpModeBtn]),
-                  spreadSlider.el,
-                  makeElement('div', { className: 'sk-hint' }, 'Quick Draw Planes:'),
-                  drawPlanesRow
-                ]);
-
-                // --- Section 0.5: SoftLine 3D + DJ-Tech MIX-101 + SVG Param Rack + Wobble ---
-                const midiSculptSlot = makeElement('div', { className: 'sk-section' });
-                const renderMidiSculptControls = () => {
-                  midiSculptSlot.innerHTML = '';
-                  const ms = this.midiSculpt;
-                  const isSoft = this._activeCadTool === 'softline';
-                  const isDj2D = Boolean(ms?.djActive && ms.djViewMode === '2d');
-                  const isDj3D = Boolean(ms?.djActive && ms.djViewMode === '3d');
-                  const wobOn = Boolean(ms?.isWobbleEnabled());
-
-                  const hdr = makeElement('div', { className: 'sk-section-title' }, [
-                    makeElement('span', {}, '〰 SoftLine 3D, DJ MIDI & SVG Rack'),
-                    makeElement('span', { style: { color: '#a3e635', fontSize: '9.5px' } }, ms ? `${ms.depthOffsetMM >= 0 ? '+' : ''}${ms.depthOffsetMM.toFixed(1)}mm` : '0.0mm')
-                  ]);
-
-                  const primaryRow = makeElement('div', { className: 'sk-row' }, [
-                    makeElement('button', {
-                      className: 'sk-btn-sm ' + (isSoft ? 'active' : 'primary'),
-                      title: 'Click=place • LMB-Drag=Pull Z-Face • LMB+RMB=Tentative • RMB=Reset (C+3)',
-                      onclick: async () => {
-                        await this._selectCadTool(isSoft ? 'orbit' : 'softline');
-                        renderMidiSculptControls();
-                      }
-                    }, isSoft ? '〰 SoftLine: ON' : '〰 SoftLine 3D'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm',
-                      title: 'Open 10-slider Color-Coded SoftLine + Wobble SVG Rack',
-                      onclick: async () => {
-                        await this.openParamRack({ preset: 'softline', openDj: '2d' });
-                        renderMidiSculptControls();
-                      }
-                    }, '🎚️ SoftLine Rack'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm',
-                      title: 'Open 10-slider Truck & Sculpt SVG Rack',
-                      onclick: async () => {
-                        await this.openParamRack({ openDj: '2d' });
-                        renderMidiSculptControls();
-                      }
-                    }, '🎚️ Truck Rack')
-                  ]);
-
-                  const djRow = makeElement('div', { className: 'sk-row' }, [
-                    makeElement('button', {
-                      className: 'sk-btn-sm' + (isDj2D ? ' active' : ''),
-                      title: 'Toggle floating translucent 2D SVG MIX-101 overlay',
-                      onclick: async () => {
-                        const ready = await this._ensureMidiSculptReady();
-                        if (!ready) return;
-                        if (ready.djActive && ready.djViewMode === '2d') ready.closeDjSurface();
-                        else await ready.openDjSurface('2d');
-                        renderMidiSculptControls();
-                      }
-                    }, isDj2D ? '2D DJ ON' : '🎛️ 2D DJ'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm' + (isDj3D ? ' active' : ''),
-                      title: 'Pop up interactive 3D DJ-Tech MIX-101 hardware dialog',
-                      onclick: async () => {
-                        const ready = await this._ensureMidiSculptReady();
-                        if (!ready) return;
-                        if (ready.djActive && ready.djViewMode === '3d') ready.openDjSurface('2d');
-                        else await ready.openDjSurface('3d');
-                        renderMidiSculptControls();
-                      }
-                    }, isDj3D ? '3D DJ ON' : '🧊 3D DJ'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm' + (wobOn ? ' active' : ''),
-                      title: 'Toggle cursor-centered View Wobble (Hotkey: M+W)',
-                      onclick: async () => {
-                        const ready = await this._ensureMidiSculptReady();
-                        await ready?.toggleWobble();
-                        renderMidiSculptControls();
-                      }
-                    }, wobOn ? '🌊 Wobble ON' : '🌊 Wobble')
-                  ]);
-
-                  const actionRow = makeElement('div', { className: 'sk-row' }, [
-                    makeElement('button', {
-                      className: 'sk-btn-sm',
-                      title: 'Save drawn curves/paths as Official Buttress Curves',
-                      onclick: async () => { (await this._ensureMidiSculptReady())?.saveOfficialCurves(); }
-                    }, '💾 Official'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm',
-                      title: 'Load saved Official Buttress Curves',
-                      onclick: async () => { (await this._ensureMidiSculptReady())?.loadOfficialCurves(false); }
-                    }, '📥 Load'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm',
-                      title: 'Activate 3D Bezier Curve tool',
-                      onclick: async () => { await this._selectCadTool('curve'); renderMidiSculptControls(); }
-                    }, '〰 Curve')
-                  ]);
-
-                  const hint = makeElement('div', { className: 'sk-hint' }, 'Click=Pt • LMB-Drag=Z-Face • LMB+RMB=Tentative • G=Origin • RMB=Reset (2x Exit)');
-                  midiSculptSlot.append(hdr, primaryRow, djRow, actionRow, hint);
-                };
-                this._renderMidiSculptControls = renderMidiSculptControls;
+          const toolRow = makeElement('div', { className: 'sk-row' }, [
+            makeElement('button', {
+              className: 'sk-btn-sm ' + (isBall ? 'active' : 'primary'),
+              title: 'Start Ball Sculpt 3D (Hotkey: C+4)',
+              onclick: async () => {
+                await this._selectCadTool(isBall ? 'orbit' : 'ballsculpt');
                 renderMidiSculptControls();
-
-                // --- Section 1: Shared Lego AccuDrawPanel ---
-                const cadSlot = makeElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } });
-                const renderCadControls = () => {
-                  cadSlot.innerHTML = '';
-                  if (!this._cadToolsLoaded || typeof globalThis.AccuDrawPanel === 'undefined') {
-                    cadSlot.appendChild(makeElement('button', {
-                      className: 'sk-btn-sm primary',
-                      onclick: async () => {
-                        this._setStatus('Loading AccuDraw & CAD Layers...');
-                        await this._ensureAccuDrawLoaded();
-                        renderCadControls();
-                        this._setStatus('AccuDraw & Layers ready!');
-                      }
-                    }, '🧭 Load AccuDraw & CAD Studio'));
-                    return;
-                  }
-
-                  this._syncLayerManager();
-                  if (this._accuDrawPanel) {
-                    try { this._accuDrawPanel.destroy(); } catch (e) {}
-                  }
-                  this._accuDrawPanel = new globalThis.AccuDrawPanel(this._accuDrawSlice, {
-                    embedded: true,
-                    layerManager: this.layerManager,
-                    onToolSelect: (toolId) => this._selectCadTool(toolId),
-                    onManipulate: () => this._selectCadTool('manipulate'),
-                    onManipulateItem: (item) => this._selectCadTool('manipulate', item),
-                    onExportSketch: () => this._copySketchJsonForLlm(),
-                    onImportSketch: () => {
-                      const raw = window.prompt('Paste Sketch JSON (to overlay or reload):');
-                      if (raw) this._loadSketchOrOverlayJson(raw, true);
-                    },
-                    onFourView: () => this._openFourViewInspector(),
-                    onSnapshot: () => this.captureAlignmentPng()
-                  });
-                  cadSlot.appendChild(this._accuDrawPanel.buildContentElement());
-
-                  const crossRow = makeElement('div', { className: 'sk-row' }, [
-                    makeElement('button', {
-                      className: 'sk-btn-sm primary',
-                      title: 'Slice X=0 midline cross-section through active meshes and copy +6 inches along centerline',
-                      onclick: () => this.extractMidlineCrossSection(6)
-                    }, '✂ X-Section (+6")'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm',
-                      title: 'Slice X=0 midline cross-section directly on truck (0 offset)',
-                      onclick: () => this.extractMidlineCrossSection(0)
-                    }, '✂ On Truck'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm danger',
-                      onclick: () => {
-                        this._accuDrawSlice?.clearElements?.();
-                        while (this.comparisonGroup?.children.length) {
-                          const ch = this.comparisonGroup.children.pop();
-                          this.comparisonGroup.remove(ch);
-                          this._disposeGroup(ch);
-                        }
-                        this._accuDrawPanel?.refreshPartsAndMarkup?.();
-                        this._setStatus('Sketch & comparison overlay cleared.');
-                      }
-                    }, '🗑 Clear')
-                  ]);
-                  cadSlot.appendChild(crossRow);
-                };
-                this._renderCadControls = renderCadControls;
-                renderCadControls();
-
-                // --- Section 2: Camera Views + Ortho Toggle + Depth / Wobble ---
-                const orthoBtn = makeElement('button', {
-                  className: 'sk-btn-sm' + (this.isOrthoCamera ? ' active' : ''),
-                  title: 'Toggle true Orthographic Camera (zero perspective distortion for 4-view blueprint matching!)',
-                  onclick: () => toggleOrthoCamera()
-                }, this.isOrthoCamera ? '📐 Ortho: ON' : '📐 Ortho Cam');
-
-                const presetRow = makeElement('div', { className: 'sk-grid-tools' }, [
-                  { id: 'front', label: 'Front (+Z)' },
-                  { id: 'top', label: 'Top (Y)' },
-                  { id: 'back', label: 'Back (-Z)' },
-                  { id: 'side', label: 'Side (X=0)' },
-                  { id: 'front-truck', label: '🔧 3/4 View' },
-                  { id: 'iso', label: '🛹 Full 3/4' }
-                ].map(pr => makeElement('button', {
-                  className: 'sk-btn-sm',
-                  onclick: () => this.setCameraPreset(pr.id)
-                }, pr.label)));
-
-                const advViewSlot = makeElement('div', { className: 'sk-row' });
-                const renderAdvViewControls = () => {
-                  advViewSlot.innerHTML = '';
-                  advViewSlot.append(
-                    orthoBtn,
-                    makeElement('button', {
-                      className: 'sk-btn-sm',
-                      title: 'Set camera orbit depth plane to cursor/truck (Hotkey: V+D)',
-                      onclick: async () => {
-                        await this._ensureAdvancedViewLoaded();
-                        this.setViewDepthAtCursor();
-                      }
-                    }, '🎯 Depth'),
-                    makeElement('button', {
-                      className: 'sk-btn-sm' + (this._viewSettings.oscillationEnabled ? ' active' : ''),
-                      title: 'Toggle subtle 3D parallax camera wobble (Hotkey: V+O)',
-                      onclick: async () => {
-                        await this._ensureAdvancedViewLoaded();
-                        this._viewSettings.oscillationEnabled = !this._viewSettings.oscillationEnabled;
-                        renderAdvViewControls();
-                        renderMidiSculptControls();
-                        this._setStatus(this._viewSettings.oscillationEnabled ? 'Camera wobble ON' : 'Camera wobble OFF');
-                      }
-                    }, this._viewSettings.oscillationEnabled ? '🌊 Wobble ON' : '🌊 Wobble')
-                  );
-                };
-                this._renderAdvViewControls = renderAdvViewControls;
-                renderAdvViewControls();
-
-                const viewSection = makeElement('div', { className: 'sk-section' }, [
-                  makeElement('div', { className: 'sk-section-title' }, '📷 Camera Views & Ortho Projection'),
-                  makeElement('div', { className: 'sk-row' }, [
-                    this._makeCheckbox('sk-flip-photo', 'Flipped (Upside-Down)', p.flippedForPhoto, (checked) => {
-                      this.truckBuilder.updateParams({ flippedForPhoto: checked });
-                      this._rebuildTruck();
-                      this.setCameraPreset(this.assemblyMode === 'full' ? 'iso' : 'front-truck');
-                    }),
-                    this._makeCheckbox('sk-show-grid', 'Floor Grid', this.grid ? this.grid.visible : true, (checked) => {
-                      if (this.grid) this.grid.visible = checked;
-                    })
-                  ]),
-                  presetRow,
-                  advViewSlot,
-                  this._makeSlider('Camera FOV', 18, 70, 1, st.fov ?? 48, '°', (v) => {
-                    st.fov = v;
-                    if (this._perspCamera) {
-                      this._perspCamera.fov = v;
-                      this._perspCamera.updateProjectionMatrix();
-                    }
-                  }).el
-                ]);
-
-                // --- Section 3: Truck Millimeter Tweaks ---
-                const bindParam = (key, label, min, max, step, unit) => {
-                  const s = this._makeSlider(label, min, max, step, p[key], unit, (v) => {
-                    this.truckBuilder.updateParams({ [key]: v });
-                    this._rebuildTruck();
-                  });
-                  this._sliderBindings[key] = s;
-                  return s.el;
-                };
-
-                const paramDetails = makeElement('details', { className: 'sk-details' }, [
-                  makeElement('summary', {}, '▸ 🔧 Baseplate & Hanger Dimensions (mm)'),
-                  makeElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } }, [
-                    bindParam('baseWidth', 'Baseplate Width', 48, 64, 0.2, 'mm'),
-                    bindParam('baseLength', 'Baseplate Length', 66, 82, 0.2, 'mm'),
-                    bindParam('baseThick', 'Flange Thickness', 4.0, 9.0, 0.1, 'mm'),
-                    bindParam('baseCornerR', 'Plan Corner R', 1.0, 8.0, 0.2, 'mm'),
-                    bindParam('baseTopFilletR', 'Top Edge Radius', 0.4, 3.5, 0.1, 'mm'),
-                    bindParam('baseBottomFilletR', 'Bottom Edge Radius', 0.0, 1.5, 0.1, 'mm'),
-                    bindParam('towerBaseWidth', 'Spine Base Width', 18, 32, 0.5, 'mm'),
-                    bindParam('towerTopWidth', 'Spine Top Width', 14, 24, 0.5, 'mm'),
-                    bindParam('kingpinAngleDeg', 'Kingpin Angle', 10, 26, 0.2, '°'),
-                    bindParam('kingpinBaseZ', 'Kingpin Base Z', -28, -12, 0.2, 'mm'),
-                    bindParam('kingpinSeatH', 'Kingpin Seat H', 10, 24, 0.2, 'mm'),
-                    bindParam('axleHeight', 'Axle Height', 40, 56, 0.2, 'mm'),
-                    bindParam('axleOffsetZ', 'Axle Offset Z', 4, 20, 0.2, 'mm'),
-                    bindParam('hangerWidth', 'Hanger Width', 125, 160, 0.5, 'mm')
-                  ])
-                ]);
-                const paramSection = makeElement('div', { className: 'sk-section' }, [paramDetails]);
-
-                // --- Grand Finale Button at Bottom of Controls Dialog! ---
-                const plasmaBtn = makeElement('button', {
-                  style: {
-                    width: '100%',
-                    padding: '10px 10px',
-                    borderRadius: '10px',
-                    border: '1.5px solid #00f2fe',
-                    background: 'linear-gradient(135deg, #0ea5e9 0%, #9333ea 52%, #ec4899 100%)',
-                    color: '#ffffff',
-                    fontWeight: '800',
-                    fontSize: '11.5px',
-                    letterSpacing: '0.02em',
-                    cursor: 'pointer',
-                    textShadow: '0 1px 6px rgba(0,0,0,0.65)',
-                    boxShadow: '0 0 18px rgba(0,242,254,0.35), 0 0 28px rgba(236,72,153,0.28)',
-                    lineHeight: '1.3'
-                  },
-                  onclick: async () => {
-                    if (!this._plasmaShowreel && typeof globalThis.PlasmaShowreel !== 'undefined') {
-                      this._plasmaShowreel = new globalThis.PlasmaShowreel(this);
-                    }
-                    if (!this._plasmaShowreel) return;
-                    if (this._plasmaShowreel.active) {
-                      this._plasmaShowreel.stop();
-                    } else {
-                      await this._ensureAccuDrawLoaded();
-                      if (!this._blueprintParsed) {
-                        try { await loadBlueprintIfNeeded(); } catch (e) {}
-                      }
-                      this._syncLayerManager();
-                      plasmaBtn.textContent = '⏹ Stop Plasma Animation & Bass';
-                      this._plasmaShowreel.start(() => {
-                        plasmaBtn.textContent = '🔊✨ Cool Freaking Animation So Rob Can Sleep Tonight';
-                      });
-                    }
-                  }
-                }, '🔊✨ Cool Freaking Animation So Rob Can Sleep Tonight');
-
-                const content = makeElement('div', { className: 'sk-ctrl-group' }, [
-                  assemblySection,
-                  midiSculptSlot,
-                  cadSlot,
-                  viewSection,
-                  paramSection,
-                  feedback,
-                  plasmaBtn
-                ]);
-
-                const dlgW = isMobile ? Math.min(290, window.innerWidth - 16) : 306;
-                const dlgH = Math.min(720, Math.max(380, window.innerHeight - 66));
-
-                this.controlsDialog = UITools.makeDialog({
-                  env: this.env,
-                  title: '🛹 Ruckus Truck CAD',
-                  contentElement: content,
-                  size: [dlgW, dlgH],
-                  position: [isMobile ? 8 : 14, 56],
-                  onClose: () => {
-                    this.controlsDialog = null;
-                    if (this._controlsBtn) this._controlsBtn.classList.remove('active');
-                  }
-                });
-
-                if (this._accuDrawSlice?.addKeyboardContainer && this.controlsDialog?.element) {
-                  this._accuDrawSlice.addKeyboardContainer(this.controlsDialog.element);
-                }
-
-                if (this._controlsBtn) this._controlsBtn.classList.add('active');
               }
+            }, isBall ? '🫧 Ball Sculpt: ON' : '🫧 Ball Sculpt'),
+            makeElement('button', {
+              className: 'sk-btn-sm' + (isSoft ? ' active' : ''),
+              title: 'Switch to SoftLine 3D (Hotkey: C+3)',
+              onclick: async () => {
+                await this._selectCadTool(isSoft ? 'orbit' : 'softline');
+                renderMidiSculptControls();
+              }
+            }, isSoft ? '〰 SoftLine: ON' : '〰 SoftLine'),
+            makeElement('button', {
+              className: 'sk-btn-sm' + (isDj2D ? ' active' : ' primary'),
+              title: 'Open 22-Control DJ-Tech MIX-101 with Orbiting Dashed-Bezier Halo',
+              onclick: async () => {
+                const ready = await this._ensureMidiSculptReady();
+                if (!ready) return;
+                if (ready.djActive && ready.djViewMode === '2d') ready.closeDjSurface();
+                else await ready.openDjSurface('2d');
+                renderMidiSculptControls();
+              }
+            }, isDj2D ? '🎛️ 2D DJ: ON' : '🎛️ 2D DJ Halo')
+          ]);
+
+          midiSculptSlot.append(hdr, toolRow);
+
+          if (isBall && bs) {
+            const bp = bs.params;
+            const reachSlider = this._makeSlider('Reach (0=Draw · 50=Coral · 100=Mag)', 0, 100, 2, Math.round(bp.reach * 100), '%', (v) => {
+              bp.reach = v / 100;
+              this._accuDrawSlice?.adapter?.activeCommand?._syncExternalUi?.();
+            });
+            const radSlider = this._makeSlider('Ball Radius (Live Spine Taper)', 0.6, 9.0, 0.2, bp.ballRadiusMM, 'mm', (v) => {
+              bp.ballRadiusMM = v;
+              this._accuDrawSlice?.adapter?.activeCommand?._syncExternalUi?.();
+            });
+            const isBlast = bp.bipolar < -0.08;
+            const modeRow = makeElement('div', { className: 'sk-row' }, [
+              makeElement('button', {
+                className: 'sk-btn-sm' + (!isBlast ? ' active' : ''),
+                onclick: () => { bp.bipolar = 0.78; this._accuDrawSlice?.adapter?.activeCommand?._syncExternalUi?.('Spray (+)'); renderMidiSculptControls(); }
+              }, '🎨 Spray +'),
+              makeElement('button', {
+                className: 'sk-btn-sm' + (isBlast ? ' active' : ''),
+                onclick: () => { bp.bipolar = -0.78; this._accuDrawSlice?.adapter?.activeCommand?._syncExternalUi?.('Sandblast (−)'); renderMidiSculptControls(); }
+              }, '💨 Blast −'),
+              makeElement('button', {
+                className: 'sk-btn-sm' + (bp.mirrorX ? ' active' : ''),
+                onclick: () => { bp.mirrorX = !bp.mirrorX; this._accuDrawSlice?.adapter?.activeCommand?._syncExternalUi?.(); renderMidiSculptControls(); }
+              }, bp.mirrorX ? '±X: ON' : '±X: OFF')
+            ]);
+            const workRow = makeElement('div', { className: 'sk-row' }, [
+              makeElement('button', {
+                className: 'sk-btn-sm',
+                title: 'Seed symmetric buttress starter spines onto the truck',
+                onclick: () => { bs.seedOnArmature(); renderMidiSculptControls(); }
+              }, '🌱 Seed'),
+              makeElement('button', {
+                className: 'sk-btn-sm',
+                title: 'Promote all spheres to Roots & autosave [Enter]',
+                onclick: () => { bs.commitAllToRoots(); renderMidiSculptControls(); }
+              }, '🔒 Commit'),
+              makeElement('button', {
+                className: 'sk-btn-sm',
+                title: 'Export Spines + Roots + Clay JSON (mm) to clipboard & Outbox',
+                onclick: () => bs.copyExportToClipboard()
+              }, '📋 Export'),
+              makeElement('button', {
+                className: 'sk-btn-sm danger',
+                title: 'Clear all sculpted spheres',
+                onclick: () => { bs.clearAll(); renderMidiSculptControls(); }
+              }, '🧹')
+            ]);
+            midiSculptSlot.append(reachSlider.el, radSlider.el, modeRow, workRow);
+          }
+
+          const actionRow = makeElement('div', { className: 'sk-row' }, [
+            makeElement('button', {
+              className: 'sk-btn-sm' + (wobOn ? ' active' : ''),
+              title: 'Toggle Rigid Cursor-Centered Wobble (Space / M+W)',
+              onclick: async () => {
+                const ready = await this._ensureMidiSculptReady();
+                await ready?.toggleWobble();
+                renderMidiSculptControls();
+              }
+            }, wobOn ? '🌊 Wobble ON' : '🌊 Wobble'),
+            makeElement('button', {
+              className: 'sk-btn-sm' + (isDj3D ? ' active' : ''),
+              title: 'Pop up interactive 3D DJ-Tech MIX-101 hardware dialog',
+              onclick: async () => {
+                const ready = await this._ensureMidiSculptReady();
+                if (!ready) return;
+                if (ready.djActive && ready.djViewMode === '3d') ready.openDjSurface('2d');
+                else await ready.openDjSurface('3d');
+                renderMidiSculptControls();
+              }
+            }, isDj3D ? '🧊 3D DJ ON' : '🧊 3D DJ'),
+            makeElement('button', {
+              className: 'sk-btn-sm',
+              title: 'Open SVG Parameter Rack synced with MIDI',
+              onclick: async () => {
+                await this.openParamRack({ preset: isBall ? 'ballsculpt' : 'softline', openDj: '2d' });
+                renderMidiSculptControls();
+              }
+            }, '🎚️ Rack')
+          ]);
+
+          const hint = makeElement('div', { className: 'sk-hint' }, isBall
+            ? 'Hold Left-Click on truck to spray • Right-Drag orbits • Keys 1-4: Draw/Coral/Spray/Blast • R: Rescue'
+            : 'Shift+RMB on any 3D part → Snap/Mesh Density & IndexedDB Notes');
+          midiSculptSlot.append(actionRow, hint);
+        };
+        this._renderMidiSculptControls = renderMidiSculptControls;
+        renderMidiSculptControls();
+
+        // --- COLLAPSIBLE DRAWER 1: Truck Armature, Surface Mode & 4-View Blueprint ---
+        const surfBtns = [];
+        const setSurfaceDisplayMode = (mode) => {
+          this._syncLayerManager();
+          if (!this.layerManager) return;
+          const op = mode === 'xray' ? 0.34 : (mode === 'wireframe' ? 0.94 : 1.0);
+          this.layerManager.setLayerState('surfaces', { visible: true, mode, opacity: op }, false);
+          if (this.layerManager.getLayer('hanger_surface')) {
+            this.layerManager.setLayerState('hanger_surface', { visible: true, mode, opacity: op }, false);
+          }
+          this.layerManager.applyAll();
+          surfBtns.forEach(b => b.el.classList.toggle('active', b.mode === mode));
+          this._setStatus(`Truck Surfaces → ${mode}`);
+        };
+        [
+          { mode: 'wireframe', label: '🕸 Wire' },
+          { mode: 'solid',     label: '✨ Alum' },
+          { mode: 'xray',      label: '👻 Ghost' },
+          { mode: 'edges',     label: 'Edges' }
+        ].forEach(it => {
+          const curMode = this.layerManager?.getLayer('surfaces')?.mode || 'solid';
+          const el = makeElement('button', {
+            className: 'sk-btn-sm' + (curMode === it.mode ? ' active' : ''),
+            onclick: () => setSurfaceDisplayMode(it.mode)
+          }, it.label);
+          surfBtns.push({ mode: it.mode, el });
+        });
+
+        const steerSlider = this._makeSlider('Steer / Carve (Pivot Axis)', -20, 20, 0.5, this.truckBuilder.steerAngleDeg || 0, '°', (v) => {
+          this.truckBuilder.setSteerAngle(v);
+          this.ballSculpt?.markArmatureDirty?.();
+        });
+
+        const toggleLinesRow = makeElement('div', { className: 'sk-row' }, [
+          this._makeCheckbox('sk-show-hanger-skin', 'Hanger Armature', true, (checked) => {
+            this._syncLayerManager();
+            if (this.layerManager?.getLayer('hanger_surface')) {
+              this.layerManager.setLayerState('hanger_surface', { visible: checked });
+            }
+            this.ballSculpt?.markArmatureDirty?.();
+          }),
+          this._makeCheckbox('sk-show-hanger-curves', 'Hanger Curves', false, (checked) => {
+            this._syncLayerManager();
+            this.layerManager?.setLayerState('hanger_construction', { visible: checked });
+          })
+        ]);
+
+        const bpToggleBtn = makeElement('button', {
+          className: 'sk-btn-sm primary' + (this.blueprintEnabled ? ' active' : ''),
+          onclick: () => toggleBlueprint4View()
+        }, this.blueprintEnabled ? '📐 4-View SVG: ON' : '📐 Load 4-View SVG');
+
+        const bpModeBtn = makeElement('button', {
+          className: 'sk-btn-sm',
+          onclick: () => {
+            this.blueprintMode = this.blueprintMode === 'cage' ? 'slice' : 'cage';
+            bpModeBtn.textContent = this.blueprintMode === 'cage' ? 'Expanded' : 'Slice';
+            if (this._blueprintParsed) {
+              rebuildBlueprint();
+              this._syncLayerManager();
+            }
+          }
+        }, this.blueprintMode === 'cage' ? 'Expanded' : 'Slice');
+
+        const spreadSlider = this._makeSlider('Blueprint Spread', 0, 180, 5, this.blueprintSpreadMM, 'mm', (v) => {
+          this.blueprintSpreadMM = v;
+          this.blueprintMode = v < 1 ? 'slice' : 'cage';
+          bpModeBtn.textContent = this.blueprintMode === 'cage' ? 'Expanded' : 'Slice';
+          if (this._blueprintParsed && this.blueprintEnabled) {
+            rebuildBlueprint();
+            this._syncLayerManager();
+          }
+        });
+
+        const drawPlanesRow = makeElement('div', { className: 'sk-row' }, [
+          { id: 'midline', label: '✏️ X=0 Mid' },
+          { id: 'deck-bot', label: 'Base Y=0' },
+          { id: 'front-axle', label: 'Axle' },
+          { id: 'deck-top', label: 'Deck Top' }
+        ].map(dp => makeElement('button', {
+          className: 'sk-btn-sm',
+          onclick: () => snapCompassToBoardPlane(dp.id)
+        }, dp.label)));
+
+        const assemblySection = makeElement('div', { className: 'sk-section' }, [
+          makeElement('details', { className: 'sk-details' }, [
+            makeElement('summary', {}, '▸ 🔧 Armature, Surfaces & 4-View SVG'),
+            makeElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, [
+              makeElement('div', { className: 'sk-row' }, surfBtns.map(b => b.el)),
+              steerSlider.el,
+              toggleLinesRow,
+              makeElement('div', { className: 'sk-row' }, [bpToggleBtn, bpModeBtn]),
+              spreadSlider.el,
+              drawPlanesRow
+            ])
+          ])
+        ]);
+
+        // --- COLLAPSIBLE DRAWER 2: Full AccuDraw Tools, Layers & Parts ---
+        const cadSlot = makeElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } });
+        const renderCadControls = () => {
+          cadSlot.innerHTML = '';
+          if (!this._cadToolsLoaded || typeof globalThis.AccuDrawPanel === 'undefined') {
+            cadSlot.appendChild(makeElement('button', {
+              className: 'sk-btn-sm primary',
+              onclick: async () => {
+                await this._ensureAccuDrawLoaded();
+                renderCadControls();
+              }
+            }, '🧭 Load AccuDraw & CAD Studio'));
+            return;
+          }
+
+          this._syncLayerManager();
+          if (this._accuDrawPanel) {
+            try { this._accuDrawPanel.destroy(); } catch (e) {}
+          }
+          this._accuDrawPanel = new globalThis.AccuDrawPanel(this._accuDrawSlice, {
+            embedded: true,
+            layerManager: this.layerManager,
+            onToolSelect: (toolId) => this._selectCadTool(toolId),
+            onManipulate: () => this._selectCadTool('manipulate'),
+            onManipulateItem: (item) => this._selectCadTool('manipulate', item),
+            onExportSketch: () => this._copySketchJsonForLlm(),
+            onImportSketch: () => {
+              const raw = window.prompt('Paste Sketch JSON (to overlay or reload):');
+              if (raw) this._loadSketchOrOverlayJson(raw, true);
+            },
+            onFourView: () => this._openFourViewInspector(),
+            onSnapshot: () => this.captureAlignmentPng()
+          });
+          cadSlot.appendChild(this._accuDrawPanel.buildContentElement());
+        };
+        this._renderCadControls = renderCadControls;
+        renderCadControls();
+
+        const cadDrawer = makeElement('div', { className: 'sk-section' }, [
+          makeElement('details', { className: 'sk-details' }, [
+            makeElement('summary', {}, '▸ 🧭 CAD Tools, Layers & Parts'),
+            cadSlot
+          ])
+        ]);
+
+        // --- COLLAPSIBLE DRAWER 3: Camera Views & Ortho Projection ---
+        const orthoBtn = makeElement('button', {
+          className: 'sk-btn-sm' + (this.isOrthoCamera ? ' active' : ''),
+          onclick: () => toggleOrthoCamera()
+        }, this.isOrthoCamera ? '📐 Ortho: ON' : '📐 Ortho Cam');
+
+        const presetRow = makeElement('div', { className: 'sk-grid-tools' }, [
+          { id: 'front', label: 'Front (+Z)' },
+          { id: 'top', label: 'Top (Y)' },
+          { id: 'back', label: 'Back (-Z)' },
+          { id: 'side', label: 'Side (X=0)' },
+          { id: 'front-truck', label: '🔧 3/4 Hero' },
+          { id: 'iso', label: '🛹 Full 3/4' }
+        ].map(pr => makeElement('button', {
+          className: 'sk-btn-sm',
+          onclick: () => this.setCameraPreset(pr.id)
+        }, pr.label)));
+
+        const advViewSlot = makeElement('div', { className: 'sk-row' });
+        const renderAdvViewControls = () => {
+          advViewSlot.innerHTML = '';
+          advViewSlot.append(
+            orthoBtn,
+            makeElement('button', {
+              className: 'sk-btn-sm',
+              onclick: async () => {
+                await this._ensureAdvancedViewLoaded();
+                this.setViewDepthAtCursor();
+              }
+            }, '🎯 Depth'),
+            makeElement('button', {
+              className: 'sk-btn-sm' + (this._viewSettings.oscillationEnabled ? ' active' : ''),
+              onclick: async () => {
+                await this._ensureAdvancedViewLoaded();
+                this._viewSettings.oscillationEnabled = !this._viewSettings.oscillationEnabled;
+                renderAdvViewControls();
+                renderMidiSculptControls();
+              }
+            }, this._viewSettings.oscillationEnabled ? '🌊 Wobble ON' : '🌊 Wobble')
+          );
+        };
+        this._renderAdvViewControls = renderAdvViewControls;
+        renderAdvViewControls();
+
+        const viewSection = makeElement('div', { className: 'sk-section' }, [
+          makeElement('details', { className: 'sk-details' }, [
+            makeElement('summary', {}, '▸ 📷 Camera Views & Ortho Projection'),
+            makeElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, [
+              makeElement('div', { className: 'sk-row' }, [
+                this._makeCheckbox('sk-flip-photo', 'Flipped (Upside-Down)', p.flippedForPhoto, (checked) => {
+                  this.truckBuilder.updateParams({ flippedForPhoto: checked });
+                  this._rebuildTruck();
+                  this.setCameraPreset(this.assemblyMode === 'full' ? 'iso' : 'front-truck');
+                }),
+                this._makeCheckbox('sk-show-grid', 'Floor Grid', this.grid ? this.grid.visible : true, (checked) => {
+                  if (this.grid) this.grid.visible = checked;
+                })
+              ]),
+              presetRow,
+              advViewSlot,
+              this._makeSlider('Camera FOV', 18, 70, 1, st.fov ?? 48, '°', (v) => {
+                st.fov = v;
+                if (this._perspCamera) {
+                  this._perspCamera.fov = v;
+                  this._perspCamera.updateProjectionMatrix();
+                }
+              }).el
+            ])
+          ])
+        ]);
+
+        // --- COLLAPSIBLE DRAWER 4: Truck Millimeter Dimensions ---
+        const bindParam = (key, label, min, max, step, unit) => {
+          const s = this._makeSlider(label, min, max, step, p[key], unit, (v) => {
+            this.truckBuilder.updateParams({ [key]: v });
+            this._rebuildTruck();
+          });
+          this._sliderBindings[key] = s;
+          return s.el;
+        };
+
+        const paramSection = makeElement('div', { className: 'sk-section' }, [
+          makeElement('details', { className: 'sk-details' }, [
+            makeElement('summary', {}, '▸ 📏 Baseplate & Armature Dimensions (mm)'),
+            makeElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } }, [
+              bindParam('kingpinRingArcDeg', 'Kingpin Ring Arc', 60, 360, 5, '°'),
+              bindParam('baseWidth', 'Baseplate Width', 48, 64, 0.2, 'mm'),
+              bindParam('baseLength', 'Baseplate Length', 66, 82, 0.2, 'mm'),
+              bindParam('baseThick', 'Flange Thickness', 4.0, 9.0, 0.1, 'mm'),
+              bindParam('kingpinAngleDeg', 'Kingpin Angle', 10, 26, 0.2, '°'),
+              bindParam('kingpinBaseZ', 'Kingpin Base Z', -28, -12, 0.2, 'mm'),
+              bindParam('kingpinSeatH', 'Kingpin Seat H', 10, 24, 0.2, 'mm'),
+              bindParam('axleHeight', 'Axle Height', 40, 56, 0.2, 'mm'),
+              bindParam('axleOffsetZ', 'Axle Offset Z', 4, 20, 0.2, 'mm'),
+              bindParam('hangerWidth', 'Hanger Width', 125, 160, 0.5, 'mm')
+            ])
+          ])
+        ]);
+
+        const content = makeElement('div', { className: 'sk-ctrl-group' }, [
+          midiSculptSlot,
+          assemblySection,
+          cadDrawer,
+          viewSection,
+          paramSection,
+          feedback
+        ]);
+
+        const dlgW = isMobile ? Math.min(280, window.innerWidth - 16) : 292;
+        const dlgH = Math.min(540, Math.max(280, window.innerHeight - 100));
+
+        this.controlsDialog = UITools.makeDialog({
+          env: this.env,
+          title: '🛹 Ruckus Truck CAD',
+          contentElement: content,
+          size: [dlgW, dlgH],
+          position: [isMobile ? 8 : 14, 56],
+          onClose: () => {
+            this.controlsDialog = null;
+            if (this._controlsBtn) this._controlsBtn.classList.remove('active');
+          }
+        });
+
+        if (this._accuDrawSlice?.addKeyboardContainer && this.controlsDialog?.element) {
+          this._accuDrawSlice.addKeyboardContainer(this.controlsDialog.element);
+        }
+
+        if (this._controlsBtn) this._controlsBtn.classList.add('active');
+      }
   // =========================================================================
   // VIEW SWITCHING & LIVING DOCS
   // =========================================================================
@@ -2211,73 +2286,81 @@ class Skateboard {
   }
 
   destroy() {
-          if (this.paramRack) {
-            try { this.paramRack.destroy(); } catch (e) {}
-            this.paramRack = null;
-          }
-          if (this.midiSculpt) {
-            try { this.midiSculpt.destroy(); } catch (e) {}
-            this.midiSculpt = null;
-          }
-          if (this._plasmaShowreel) {
-            try { this._plasmaShowreel.stop(); } catch (e) {}
-            this._plasmaShowreel = null;
-          }
-          for (const fn of this._cleanupFns.splice(0)) {
-            try { fn(); } catch (e) {}
-          }
-          this._cursorZoomCleanup = null;
-          this._wobbleCleanup = null;
-          this._flyState = null;
-
-          if (this.blueprintGroup) {
-            if (this.app?.scene) this.app.scene.remove(this.blueprintGroup);
-            this._disposeGroup(this.blueprintGroup);
-            this.blueprintGroup = null;
-          }
-          if (this._accuDrawPanel) {
-            try { this._accuDrawPanel.destroy(); } catch (e) {}
-            this._accuDrawPanel = null;
-          }
-          if (this.layerManager) {
-            try { this.layerManager.dispose(); } catch (e) {}
-            this.layerManager = null;
-          }
-          if (this._manipulator) {
-            try { this._manipulator.dispose?.(); } catch (e) {}
-            this._manipulator = null;
-          }
-          if (this._accuDrawSlice) {
-            try { this._accuDrawSlice.destroy?.(); } catch (e) {}
-            this._accuDrawSlice = null;
-          }
-          if (this.controlsDialog?.close) {
-            try { this.controlsDialog.close(); } catch (e) {}
-            this.controlsDialog = null;
-          }
-          this.extraDialogs.forEach(d => { try { d.close(); } catch (e) {} });
-          this.extraDialogs = [];
-          if (this.reader?.destroy) {
-            try { this.reader.destroy(); } catch (e) {}
-            this.reader = null;
-          }
-          if (this.app?.destroy) {
-            try { this.app.destroy(); } catch (e) {}
-            this.app = null;
-          }
-          if (this.rootElement?.parentElement) {
-            this.rootElement.parentElement.removeChild(this.rootElement);
-          }
-          this.rootElement = null;
-          this.rootGroup = null;
-          this.comparisonGroup = null;
-          this.meshes = [];
-          this.grid = null;
-          this.intersected = null;
-          this.api = null;
-          this._cadToolsLoaded = false;
-          this._advancedViewLoaded = false;
+        if (this.ballSculpt) {
+          try { this.ballSculpt.destroy(); } catch (e) {}
+          this.ballSculpt = null;
         }
+        if (this.elementContextMenu) {
+          try { this.elementContextMenu.destroy(); } catch (e) {}
+          this.elementContextMenu = null;
+        }
+        if (this.paramRack) {
+          try { this.paramRack.destroy(); } catch (e) {}
+          this.paramRack = null;
+        }
+        if (this.midiSculpt) {
+          try { this.midiSculpt.destroy(); } catch (e) {}
+          this.midiSculpt = null;
+        }
+        if (this._plasmaShowreel) {
+          try { this._plasmaShowreel.stop(); } catch (e) {}
+          this._plasmaShowreel = null;
+        }
+        for (const fn of this._cleanupFns.splice(0)) {
+          try { fn(); } catch (e) {}
+        }
+        this._cursorZoomCleanup = null;
+        this._wobbleCleanup = null;
+        this._flyState = null;
+
+        if (this.blueprintGroup) {
+          if (this.app?.scene) this.app.scene.remove(this.blueprintGroup);
+          this._disposeGroup(this.blueprintGroup);
+          this.blueprintGroup = null;
+        }
+        if (this._accuDrawPanel) {
+          try { this._accuDrawPanel.destroy(); } catch (e) {}
+          this._accuDrawPanel = null;
+        }
+        if (this.layerManager) {
+          try { this.layerManager.dispose(); } catch (e) {}
+          this.layerManager = null;
+        }
+        if (this._manipulator) {
+          try { this._manipulator.dispose?.(); } catch (e) {}
+          this._manipulator = null;
+        }
+        if (this._accuDrawSlice) {
+          try { this._accuDrawSlice.destroy?.(); } catch (e) {}
+          this._accuDrawSlice = null;
+        }
+        if (this.controlsDialog?.close) {
+          try { this.controlsDialog.close(); } catch (e) {}
+          this.controlsDialog = null;
+        }
+        this.extraDialogs.forEach(d => { try { d.close(); } catch (e) {} });
+        this.extraDialogs = [];
+        if (this.reader?.destroy) {
+          try { this.reader.destroy(); } catch (e) {}
+          this.reader = null;
+        }
+        if (this.app?.destroy) {
+          try { this.app.destroy(); } catch (e) {}
+          this.app = null;
+        }
+        if (this.rootElement?.parentElement) {
+          this.rootElement.parentElement.removeChild(this.rootElement);
+        }
+        this.rootElement = null;
+        this.rootGroup = null;
+        this.comparisonGroup = null;
+        this.meshes = [];
+        this.grid = null;
+        this.intersected = null;
+        this.api = null;
+        this._cadToolsLoaded = false;
+        this._advancedViewLoaded = false;
+      }
   async _copySketchJsonForLlm() {
       if (typeof globalThis.CadSketchBridge !== 'undefined') {
         const res = await globalThis.CadSketchBridge.copyPayloadToClipboard(this._accuDrawSlice || { cadElements: [] }, {
@@ -2342,93 +2425,93 @@ class Skateboard {
     }
 
   _syncLayerManager() {
-        if (!this.layerManager && typeof globalThis.CadLayerManager !== 'undefined' && this.app) {
-          this.layerManager = new globalThis.CadLayerManager({
-            THREE: this.app.THREE,
-            scene: this.app.scene,
-            accuDrawSlice: this._accuDrawSlice
-          });
-        }
-        if (!this.layerManager) return;
-
-        this.layerManager.setScene(this.app.scene, this.app.THREE);
-        if (this._accuDrawSlice) this.layerManager.setAccuDrawSlice(this._accuDrawSlice);
-
-        const specs = this.assemblyMode === 'full' && typeof SkateboardDeckBuilder !== 'undefined'
-          ? SkateboardDeckBuilder.getLayerSpecs('full')
-          : TruckBlockout.getLayerSpecs();
-
-        const specIds = new Set(specs.map(s => s.id));
-        specIds.add('sketch');
-        specIds.add('overlay');
-        if (this.blueprintGroup) specIds.add('blueprint_4view');
-        for (const existingLayer of this.layerManager.getLayers()) {
-          if (!specIds.has(existingLayer.id)) {
-            this.layerManager.layers.delete(existingLayer.id);
-          }
-        }
-
-        specs.forEach((spec, idx) => {
-          const existing = this.layerManager.getLayer(spec.id);
-          this.layerManager.registerLayer(spec.id, {
-            ...spec,
-            order: idx * 10,
-            ...(existing ? { visible: existing.visible, mode: existing.mode, opacity: existing.opacity } : {}),
-            roots: this.rootGroup ? [this.rootGroup] : []
-          });
+      if (!this.layerManager && typeof globalThis.CadLayerManager !== 'undefined' && this.app) {
+        this.layerManager = new globalThis.CadLayerManager({
+          THREE: this.app.THREE,
+          scene: this.app.scene,
+          accuDrawSlice: this._accuDrawSlice
         });
+      }
+      if (!this.layerManager) return;
 
-        if (this.blueprintGroup) {
-          const bpExisting = this.layerManager.getLayer('blueprint_4view');
-          this.layerManager.registerLayer('blueprint_4view', {
-            label: '4-View SVG Blueprint',
-            order: 75,
-            kind: 'scene',
-            allowMode: false,
-            wireColor: 0x00f2fe,
-            visible: bpExisting ? bpExisting.visible : this.blueprintEnabled,
-            opacity: bpExisting ? bpExisting.opacity : 0.90,
-            roots: [this.blueprintGroup]
-          });
-        }
+      this.layerManager.setScene(this.app.scene, this.app.THREE);
+      if (this._accuDrawSlice) this.layerManager.setAccuDrawSlice(this._accuDrawSlice);
 
-        const skExisting = this.layerManager.getLayer('sketch');
-        this.layerManager.registerLayer('sketch', {
-          label: 'My Sketch (AccuDraw)',
-          order: 80,
-          kind: 'sketch',
-          allowMode: false,
-          visible: skExisting ? skExisting.visible : true,
-          opacity: skExisting ? skExisting.opacity : 1.0
-        });
+      const specs = this.assemblyMode === 'full' && typeof SkateboardDeckBuilder !== 'undefined'
+        ? SkateboardDeckBuilder.getLayerSpecs('full')
+        : TruckBlockout.getLayerSpecs();
 
-        if (this.comparisonGroup) {
-          this.comparisonGroup.userData.cadLayer = 'overlay';
-          const ovExisting = this.layerManager.getLayer('overlay');
-          this.layerManager.registerLayer('overlay', {
-            label: 'Comparison Overlay',
-            order: 90,
-            kind: 'scene',
-            allowMode: false,
-            wireColor: 0xff5e7e,
-            visible: ovExisting ? ovExisting.visible : true,
-            opacity: ovExisting ? ovExisting.opacity : 1.0,
-            roots: [this.comparisonGroup]
-          });
-        }
-
-        const partRoots = [];
-        if (this.rootGroup) partRoots.push(this.rootGroup);
-        if (this.blueprintGroup) partRoots.push(this.blueprintGroup);
-        if (partRoots.length > 0) {
-          this.layerManager.discoverParts(partRoots);
-        }
-
-        this.layerManager.applyAll();
-        if (this._accuDrawPanel) {
-          this._accuDrawPanel.setLayerManager(this.layerManager);
+      const specIds = new Set(specs.map(s => s.id));
+      specIds.add('sketch');
+      specIds.add('overlay');
+      if (this.blueprintGroup) specIds.add('blueprint_4view');
+      for (const existingLayer of this.layerManager.getLayers()) {
+        if (!specIds.has(existingLayer.id)) {
+          this.layerManager.layers.delete(existingLayer.id);
         }
       }
+
+      specs.forEach((spec, idx) => {
+        const existing = this.layerManager.getLayer(spec.id);
+        this.layerManager.registerLayer(spec.id, {
+          ...spec,
+          order: idx * 10,
+          ...(existing ? { visible: existing.visible, mode: existing.mode, opacity: existing.opacity } : {}),
+          roots: this.rootGroup ? [this.rootGroup] : []
+        });
+      });
+
+      if (this.blueprintGroup) {
+        const bpExisting = this.layerManager.getLayer('blueprint_4view');
+        this.layerManager.registerLayer('blueprint_4view', {
+          label: '4-View SVG Blueprint',
+          order: 75,
+          kind: 'scene',
+          allowMode: false,
+          wireColor: 0x00f2fe,
+          visible: bpExisting ? bpExisting.visible : this.blueprintEnabled,
+          opacity: bpExisting ? bpExisting.opacity : 0.55,
+          roots: [this.blueprintGroup]
+        });
+      }
+
+      const skExisting = this.layerManager.getLayer('sketch');
+      this.layerManager.registerLayer('sketch', {
+        label: 'My Sketch (AccuDraw)',
+        order: 80,
+        kind: 'sketch',
+        allowMode: false,
+        visible: skExisting ? skExisting.visible : true,
+        opacity: skExisting ? skExisting.opacity : 1.0
+      });
+
+      if (this.comparisonGroup) {
+        this.comparisonGroup.userData.cadLayer = 'overlay';
+        const ovExisting = this.layerManager.getLayer('overlay');
+        this.layerManager.registerLayer('overlay', {
+          label: 'Comparison Overlay',
+          order: 90,
+          kind: 'scene',
+          allowMode: false,
+          wireColor: 0xff5e7e,
+          visible: ovExisting ? ovExisting.visible : true,
+          opacity: ovExisting ? ovExisting.opacity : 1.0,
+          roots: [this.comparisonGroup]
+        });
+      }
+
+      const partRoots = [];
+      if (this.rootGroup) partRoots.push(this.rootGroup);
+      if (this.blueprintGroup) partRoots.push(this.blueprintGroup);
+      if (partRoots.length > 0) {
+        this.layerManager.discoverParts(partRoots);
+      }
+
+      this.layerManager.applyAll();
+      if (this._accuDrawPanel) {
+        this._accuDrawPanel.setLayerManager(this.layerManager);
+      }
+    }
   async extractMidlineCrossSection(offsetInches = 6) {
       if (!this.rootGroup || !this.app?.THREE) return null;
       await this._ensureAccuDrawLoaded();
