@@ -454,7 +454,6 @@ class BallSculptCommand {
       const reachPct = Math.round(p.reach * 100);
       const reachTag = p.reach <= 0.04 ? 'DRAW' : (p.reach < 0.78 ? 'CORAL' : 'MAG SPRAY');
       const isBlast = p.bipolar < -0.08;
-      const wobOn = Boolean(sk?._viewSettings?.oscillationEnabled);
 
       const pill = (on, col = '#fb923c') =>
         `padding:2px 6px;border-radius:999px;border:1px solid ${on ? col : '#334155'};` +
@@ -470,10 +469,11 @@ class BallSculptCommand {
         `<button type="button" data-bs-act="seed" style="${pill(false, '#34d399')}" title="Seed symmetric buttress starter spines onto the truck">🌱 Seed</button>` +
         `<button type="button" data-bs-act="commit" style="${pill(false, '#00f2fe')}" title="Promote all spheres to Roots & Save [Enter / FX2]">🔒 Commit</button>` +
         `<button type="button" data-bs-act="rescue" style="${pill(st.orphans > 0, '#ef4444')}" title="Rescue fading orphans into Roots [Key R / Cue]">🛟 Rescue${st.orphans > 0 ? ' (' + st.orphans + ')' : ''}</button>` +
+        `<button type="button" data-bs-act="slice" style="${pill(false, '#c084fc')}" title="Slice spheres along X-axis into closed snappable AccuDraw loft curves!">🔪 Slice</button>` +
         `<button type="button" data-bs-act="export" style="${pill(false, '#a3e635')}" title="Export Spines + Roots + Clay JSON (mm) to clipboard & Outbox">📋 JSON</button>` +
         `<button type="button" data-bs-act="dj" style="${pill(Boolean(sk?.midiSculpt?.djActive), '#00f2fe')}" title="Open 22-Control 2D DJ MIX-101 + Bezier Halo">🎛️ 2D DJ</button>` +
         `<button type="button" data-bs-act="clear" style="${pill(false, '#ff7b72')}" title="Clear all sculpted spheres">🧹</button>` +
-        `<span style="color:#64748b">Hold LMB on truck:Spray • RMB-Drag:Orbit • Space:Wobble</span>`;
+        `<span style="color:#64748b">Hold LMB:Spray • RMB-Drag:Orbit • Space:Wobble</span>`;
 
       const bind = (act, fn) => {
         const el = this._cheatBarEl.querySelector(`[data-bs-act="${act}"]`);
@@ -494,12 +494,12 @@ class BallSculptCommand {
       bind('seed', () => { bs.seedOnArmature(); this._updateCheatBar(true); });
       bind('commit', () => { bs.commitAllToRoots(); this._updateCheatBar(true); });
       bind('rescue', () => { bs.rescueOrphans(); this._updateCheatBar(true); });
+      bind('slice', () => { bs.sliceCrossSections({ axis: 'x', stepMM: 8.0 }); });
       bind('export', () => { bs.copyExportToClipboard(); });
       bind('dj', () => {
         sk?._ensureMidiSculptReady?.().then(() => sk.midiSculpt?.toggleDjSurface?.()).then(() => this._updateCheatBar(true));
       });
       bind('clear', () => { bs.clearAll(); this._updateCheatBar(true); });
-      void wobOn;
     }
   reset() {
     const bs = this._getSculpt();
@@ -858,6 +858,305 @@ class BallSculptCommand {
         ? `📋 Exported ${payload.count} spheres + ${payload.spines.length} spine(s) (mm) to clipboard & Outbox!`
         : `Exported ${payload.count} spheres to Outbox.`);
       return payload;
+    }
+
+  slicePlaneContours(planeOriginW, planeNormalW, opts = {}) {
+      const THREE = this.sk?.app?.THREE;
+      if (!THREE || this.N === 0) return [];
+
+      const N = new THREE.Vector3(...planeNormalW).normalize();
+      const ref = Math.abs(N.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+      const U = new THREE.Vector3().crossVectors(ref, N).normalize();
+      const V = new THREE.Vector3().crossVectors(N, U).normalize();
+      const O = new THREE.Vector3(...planeOriginW);
+
+      // 1. Project every sphere intersected by the plane into 2D circles (u, v, rc)
+      const circles = [];
+      let minU = 1e9, maxU = -1e9, minV = 1e9, maxV = -1e9;
+      for (let i = 0; i < this.N; i++) {
+        const r = this.PR[i];
+        if (r <= 0) continue;
+        const dx = this.PX[3 * i] - O.x;
+        const dy = this.PX[3 * i + 1] - O.y;
+        const dz = this.PX[3 * i + 2] - O.z;
+        const distN = dx * N.x + dy * N.y + dz * N.z;
+        if (Math.abs(distN) >= r) continue;
+
+        const rc = Math.sqrt(Math.max(0, r * r - distN * distN));
+        if (rc < 0.00025) continue;
+        const cu = dx * U.x + dy * U.y + dz * U.z;
+        const cv = dx * V.x + dy * V.y + dz * V.z;
+        circles.push([cu, cv, rc]);
+        if (cu - rc < minU) minU = cu - rc;
+        if (cu + rc > maxU) maxU = cu + rc;
+        if (cv - rc < minV) minV = cv - rc;
+        if (cv + rc > maxV) maxV = cv + rc;
+      }
+      if (circles.length === 0) return [];
+
+      // 2. Evaluate 2D smooth-union SDF on a crisp ~0.65mm grid
+      const cellM = Math.max(0.00045, (opts.gridStepMM || 0.65) * 0.001);
+      const smoothK = Math.max(0, (opts.smoothMM !== undefined ? opts.smoothMM : 0.75) * 0.001);
+      const pad = cellM * 2.5 + smoothK;
+      minU -= pad; maxU += pad; minV -= pad; maxV += pad;
+
+      const nu = Math.min(180, Math.max(12, Math.ceil((maxU - minU) / cellM) + 1));
+      const nv = Math.min(180, Math.max(12, Math.ceil((maxV - minV) / cellM) + 1));
+      const du = (maxU - minU) / (nu - 1);
+      const dv = (maxV - minV) / (nv - 1);
+
+      const field = new Float32Array(nu * nv);
+      const smin = (a, b, k) => {
+        if (k <= 1e-7) return a < b ? a : b;
+        const h = Math.max(k - Math.abs(a - b), 0) / k;
+        return Math.min(a, b) - h * h * k * 0.25;
+      };
+
+      for (let iv = 0; iv < nv; iv++) {
+        const v = minV + iv * dv;
+        const rowOff = iv * nu;
+        for (let iu = 0; iu < nu; iu++) {
+          const u = minU + iu * du;
+          let d = 1e9;
+          for (let c = 0; c < circles.length; c++) {
+            const ci = circles[c];
+            const dc = Math.hypot(u - ci[0], v - ci[1]) - ci[2];
+            d = c === 0 ? dc : smin(d, dc, smoothK);
+          }
+          field[rowOff + iu] = d;
+        }
+      }
+
+      // 3. 2D Marching Squares segment extraction
+      const segs = [];
+      const interp = (a, b, va, vb) => {
+        const denom = va - vb;
+        const t = Math.abs(denom) > 1e-9 ? Math.max(0, Math.min(1, va / denom)) : 0.5;
+        return a + (b - a) * t;
+      };
+
+      const edgePt = (eId, iu, iv, f00, f10, f11, f01) => {
+        const u0 = minU + iu * du, u1 = u0 + du;
+        const v0 = minV + iv * dv, v1 = v0 + dv;
+        if (eId === 0) return [interp(u0, u1, f00, f10), v0]; // bottom
+        if (eId === 1) return [u1, interp(v0, v1, f10, f11)]; // right
+        if (eId === 2) return [interp(u0, u1, f01, f11), v1]; // top
+        return [u0, interp(v0, v1, f00, f01)];                 // left
+      };
+
+      // Standard lookup table (bit0=00, bit1=10, bit2=11, bit3=01; inside = < 0)
+      const MS_TABLE = [
+        [], [[3, 0]], [[0, 1]], [[3, 1]],
+        [[1, 2]], [[3, 2], [0, 1]], [[0, 2]], [[3, 2]],
+        [[2, 3]], [[2, 0]], [[0, 3], [1, 2]], [[2, 1]],
+        [[1, 3]], [[1, 0]], [[0, 3]], []
+      ];
+
+      for (let iv = 0; iv < nv - 1; iv++) {
+        const r0 = iv * nu;
+        const r1 = (iv + 1) * nu;
+        for (let iu = 0; iu < nu - 1; iu++) {
+          const f00 = field[r0 + iu];
+          const f10 = field[r0 + iu + 1];
+          const f11 = field[r1 + iu + 1];
+          const f01 = field[r1 + iu];
+          let code = 0;
+          if (f00 < 0) code |= 1;
+          if (f10 < 0) code |= 2;
+          if (f11 < 0) code |= 4;
+          if (f01 < 0) code |= 8;
+          const pairs = MS_TABLE[code];
+          for (let k = 0; k < pairs.length; k++) {
+            const [eA, eB] = pairs[k];
+            segs.push([
+              edgePt(eA, iu, iv, f00, f10, f11, f01),
+              edgePt(eB, iu, iv, f00, f10, f11, f01)
+            ]);
+          }
+        }
+      }
+      if (segs.length < 3) return [];
+
+      // 4. Stitch segments into closed loops
+      const pKey = (pt) => `${Math.round(pt[0] * 1e5)},${Math.round(pt[1] * 1e5)}`;
+      const adj = new Map();
+      segs.forEach(([a, b], sIdx) => {
+        const ka = pKey(a), kb = pKey(b);
+        if (!adj.has(ka)) adj.set(ka, []);
+        if (!adj.has(kb)) adj.set(kb, []);
+        adj.get(ka).push({ sIdx, next: b, nextKey: kb });
+        adj.get(kb).push({ sIdx, next: a, nextKey: ka });
+      });
+
+      const used = new Uint8Array(segs.length);
+      const loops2D = [];
+
+      for (let i = 0; i < segs.length; i++) {
+        if (used[i]) continue;
+        used[i] = 1;
+        const [startPt, secondPt] = segs[i];
+        const startKey = pKey(startPt);
+        const loop = [startPt, secondPt];
+        let curKey = pKey(secondPt);
+
+        let guard = segs.length + 2;
+        while (curKey !== startKey && guard-- > 0) {
+          const list = adj.get(curKey);
+          if (!list) break;
+          let stepped = false;
+          for (const cand of list) {
+            if (used[cand.sIdx]) continue;
+            used[cand.sIdx] = 1;
+            loop.push(cand.next);
+            curKey = cand.nextKey;
+            stepped = true;
+            break;
+          }
+          if (!stepped) break;
+        }
+        if (loop.length >= 6) loops2D.push(loop);
+      }
+
+      // 5. Light Laplacian smooth + Ramer-Douglas-Peucker simplification -> 3D world coords
+      const simplifyTol = Math.max(0.00012, (opts.simplifyMM || 0.22) * 0.001);
+      const rdp = (pts, eps) => {
+        if (pts.length <= 3) return pts;
+        let maxD = 0, maxIdx = 0;
+        const a = pts[0], b = pts[pts.length - 1];
+        const abx = b[0] - a[0], aby = b[1] - a[1];
+        const abLen = Math.hypot(abx, aby) || 1;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const d = Math.abs(aby * pts[i][0] - abx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / abLen;
+          if (d > maxD) { maxD = d; maxIdx = i; }
+        }
+        if (maxD > eps) {
+          const left = rdp(pts.slice(0, maxIdx + 1), eps);
+          const right = rdp(pts.slice(maxIdx), eps);
+          return [...left.slice(0, -1), ...right];
+        }
+        return [a, b];
+      };
+
+      const loops3D = [];
+      for (const rawLoop of loops2D) {
+        // Remove duplicate closing point before smoothing
+        const pts = rawLoop.slice(0, rawLoop.length - 1);
+        if (pts.length < 5) continue;
+        // 1-pass circular smooth
+        const smoothed = pts.map((pt, idx) => {
+          const prev = pts[(idx - 1 + pts.length) % pts.length];
+          const next = pts[(idx + 1) % pts.length];
+          return [
+            pt[0] * 0.5 + (prev[0] + next[0]) * 0.25,
+            pt[1] * 0.5 + (prev[1] + next[1]) * 0.25
+          ];
+        });
+        // Split into two halves for closed RDP so loop stays balanced
+        const half = Math.floor(smoothed.length * 0.5);
+        const partA = rdp(smoothed.slice(0, half + 1), simplifyTol);
+        const partB = rdp([...smoothed.slice(half), smoothed[0]], simplifyTol);
+        const clean2D = [...partA.slice(0, -1), ...partB.slice(0, -1)];
+        if (clean2D.length < 4) continue;
+
+        const pts3D = clean2D.map(([u, v]) => [
+          O.x + U.x * u + V.x * v,
+          O.y + U.y * u + V.y * v,
+          O.z + U.z * u + V.z * v
+        ]);
+        loops3D.push(pts3D);
+      }
+      return loops3D;
+    }
+
+  async sliceCrossSections(opts = {}) {
+      const sk = this.sk;
+      if (!sk || this.N === 0) {
+        sk?._setStatus?.('No clay spheres to slice yet — spray or click 🌱 Seed first!');
+        return { count: 0, slices: [] };
+      }
+
+      await sk._ensureAccuDrawLoaded?.();
+      const slice = sk._accuDrawSlice;
+      const adapter = slice?.adapter;
+      if (!adapter) return { count: 0, slices: [] };
+      if (typeof globalThis.PathElement === 'undefined' && typeof slice.loadTool === 'function') {
+        await slice.loadTool('path', false);
+      }
+
+      const axis = String(opts.axis || 'x').toLowerCase();
+      const axisIdx = axis === 'y' ? 1 : (axis === 'z' ? 2 : 0);
+      const normal = axis === 'y' ? [0, 1, 0] : (axis === 'z' ? [0, 0, 1] : [1, 0, 0]);
+      const stepM = Math.max(0.002, (opts.stepMM || 8.0) * 0.001);
+
+      // Find bounding span along chosen axis
+      let minA = 1e9, maxA = -1e9;
+      for (let i = 0; i < this.N; i++) {
+        const r = this.PR[i];
+        if (r <= 0) continue;
+        const val = this.PX[3 * i + axisIdx];
+        if (val - r < minA) minA = val - r;
+        if (val + r > maxA) maxA = val + r;
+      }
+      if (minA >= maxA) return { count: 0, slices: [] };
+
+      // Remove previous auto-generated ball-sculpt slices if replace !== false
+      if (opts.replace !== false && Array.isArray(adapter.cadElements)) {
+        for (let i = adapter.cadElements.length - 1; i >= 0; i--) {
+          const el = adapter.cadElements[i];
+          if (el?.userData?.fromBallSculptSlice) {
+            if (el.threejsObject && adapter.view?.scene) {
+              adapter.view.scene.remove(el.threejsObject);
+              el.threejsObject.traverse?.(c => { c.geometry?.dispose?.(); c.material?.dispose?.(); });
+            }
+            adapter.cadElements.splice(i, 1);
+          }
+        }
+      }
+
+      // Build symmetric stations around 0 for X-axis, or evenly spaced for Y/Z
+      const stations = [];
+      if (axis === 'x') {
+        const maxAbs = Math.max(Math.abs(minA), Math.abs(maxA));
+        const nHalf = Math.floor(maxAbs / stepM);
+        for (let k = -nHalf; k <= nHalf; k++) stations.push(k * stepM);
+      } else {
+        for (let v = minA + stepM * 0.5; v <= maxA - stepM * 0.25; v += stepM) stations.push(v);
+      }
+
+      const palette = [0x00f2fe, 0x38bdf8, 0x34d399, 0xa3e635, 0xfacc15, 0xfb923c];
+      const created = [];
+
+      for (let sIdx = 0; sIdx < stations.length; sIdx++) {
+        const stVal = stations[sIdx];
+        const org = [0, 0, 0];
+        org[axisIdx] = stVal;
+        const loops = this.slicePlaneContours(org, normal, opts);
+        const colHex = palette[sIdx % palette.length];
+
+        loops.forEach((pts3D, lIdx) => {
+          const pathEl = new globalThis.PathElement();
+          pathEl.closed = true;
+          pathEl.color = colHex;
+          pathEl.lineWidth = sk.layerState?.sketchLineWidth || 3;
+          pathEl.author = 'ball-sculpt-slicer';
+          pathEl.name = `Slice_${axis.toUpperCase()}_${(stVal * 1000).toFixed(1)}mm${loops.length > 1 ? '_' + (lIdx + 1) : ''}`;
+          pathEl.userData = { fromBallSculptSlice: true, axis, stationMM: Number((stVal * 1000).toFixed(2)) };
+          pathEl.vertices = pts3D.map(pt => ({ point: [...pt], radius: 0, bulge: 0 }));
+          pathEl.points = pts3D.map(pt => [...pt]);
+          pathEl.updateDimensions?.();
+
+          adapter.cadElements.push(pathEl);
+          if (typeof globalThis.ElementOperations !== 'undefined') {
+            globalThis.ElementOperations.rebuildPermanentVisual(adapter, pathEl);
+          }
+          created.push(pathEl);
+        });
+      }
+
+      sk._accuDrawPanel?.refreshPartsAndMarkup?.();
+      sk._applyLayerAppearance?.();
+      sk._setStatus?.(`🔪 Generated ${created.length} closed loft slice curve(s) along ${axis.toUpperCase()} (${(stepM * 1000).toFixed(0)}mm spacing)!`);
+      return { count: created.length, slices: created };
     }
 }
 

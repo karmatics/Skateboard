@@ -762,6 +762,7 @@ class Skateboard {
           setDepthMode: (m) => this.midiSculpt?.setDepthMode(m),
           saveOfficialCurves: () => this.midiSculpt?.saveOfficialCurves(),
           exportBallSculpt: () => this.ballSculpt?.exportJsonPayload?.(),
+          sliceBallSculpt: (opts = {}) => this.ballSculpt?.sliceCrossSections?.(opts),
           exportElementNotes: () => this.elementContextMenu?.exportNotesJson?.(),
           exportSketch: () => this.exportSketchPayload(),
           importSketch: (json, asOverlay = false) => this._loadSketchOrOverlayJson(json, asOverlay),
@@ -774,7 +775,6 @@ class Skateboard {
           openDj: (mode = '2d') => this.api.openDj(mode)
         };
       }
-
   _rebuildTruck() {
         if (!this.app?.THREE || !this.app?.scene) return;
         if (this.rootGroup) {
